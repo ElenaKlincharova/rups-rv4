@@ -5,7 +5,7 @@ import type { AuthResponse, AuthUser, LoginData, RegistrationData } from '@/api/
 
 const TOKEN_KEY = 'meridiani.token';
 
-export function useAuth() {
+export function useAuthState() {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const logout = () => {
@@ -20,7 +20,6 @@ export function useAuth() {
     setUser(signedInUser);
   };
 
-  // Ob ponovnem obisku preverimo, ali shranjeni žeton še velja
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_KEY);
     if (!token) return;
@@ -29,7 +28,6 @@ export function useAuth() {
     void getCurrentUser()
       .then(setUser)
       .catch((error: unknown) => {
-        // Če je strežnik samo nedosegljiv, žeton obdržimo za naslednji obisk
         if (error instanceof ApiError && error.status === 401) {
           localStorage.removeItem(TOKEN_KEY);
           clearAuthorization();

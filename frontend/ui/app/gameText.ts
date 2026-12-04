@@ -4,6 +4,7 @@ export const gameText = {
   metadata: {
     title: 'Meridiani | Geografski izzivi sveta',
     description: 'Preveri in poglobi svoje znanje geografije in zgodovine z interaktivnimi izzivi na zemljevidu sveta.',
+    template: '%s | Meridiani',
   },
   modes: {
     capitalCities: {
@@ -57,6 +58,38 @@ export const gameText = {
     correctAnswerLabel: (answer: string) => `Odgovor: ${answer}`,
     pointsUnit: 'točk',
     replayLabel: 'Ponovi izziv',
+  },
+  nav: {
+    label: 'Glavna navigacija',
+    brandName: 'Meridiani',
+    brandTagline: 'Šolski projekt',
+    home: 'Domov',
+    daily: 'Dnevni izziv',
+    leaderboard: 'Lestvica',
+    profile: 'Profil',
+  },
+  resultsNav: {
+    backToMap: 'Nazaj na zemljevid',
+    classLeaderboard: 'Razredna lestvica',
+  },
+  dailyPage: {
+    eyebrow: 'DNEVNI IZZIV',
+    title: 'Dnevni izziv',
+    description: 'Vsak dan nov niz vprašanj za vse igralce. En poskus na dan.',
+    countdownLabel: 'Naslednji izziv čez',
+    notAvailable: 'Dnevni izziv še ni na voljo. Do takrat lahko vadiš na zemljevidu.',
+    mapAction: 'Odpri zemljevid',
+  },
+  profilePage: {
+    eyebrow: 'PROFIL',
+    title: 'Tvoj profil',
+    guestTitle: 'Nisi prijavljen',
+    guestDescription: 'Prijavi se, da se tvoji rezultati shranjujejo in da te vidijo na lestvici.',
+    emailLabel: 'E-pošta',
+    memberSinceLabel: 'Član od',
+  },
+  leaderboardPage: {
+    title: 'Lestvica',
   },
   playerName: 'Igralec',
   playerPointsLabel: 'Točke',
@@ -187,3 +220,9 @@ export const formatCoordinates = ({ lng, lat }: LngLat) => `${lat.toFixed(2)}, $
 
 export const formatPlaceName = (city: string | undefined, country: string | undefined, coordinates: LngLat) =>
   city && country ? `${city}, ${country}` : (country ?? formatCoordinates(coordinates));
+
+export const formatCountdown = (milliseconds: number) => {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const part = (value: number) => String(value).padStart(2, '0');
+  return `${part(Math.floor(totalSeconds / 3600))}:${part(Math.floor(totalSeconds / 60) % 60)}:${part(totalSeconds % 60)}`;
+};
