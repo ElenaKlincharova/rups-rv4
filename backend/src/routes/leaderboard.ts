@@ -1,6 +1,8 @@
 import { Router } from "express";
+import { optionalAuth } from "../auth.js";
 
 export const leaderboardRouter = Router();
+leaderboardRouter.use(optionalAuth);
 
 // Rezultatov še ne shranjujemo, zato je lestvica prazna
 leaderboardRouter.get("/", (req, res) => {
