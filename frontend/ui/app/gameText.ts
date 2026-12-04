@@ -2,40 +2,40 @@ import type { LngLat } from '@/api/types';
 
 export const gameText = {
   metadata: {
-    title: 'Meridiani | Razišči Evropo',
-    description: 'Razišči Evropo z interaktivnimi kvizi na zemljevidu.',
+    title: 'Meridiani | Geografski izzivi sveta',
+    description: 'Preveri in poglobi svoje znanje geografije in zgodovine z interaktivnimi izzivi na zemljevidu sveta.',
   },
   modes: {
     capitalCities: {
       name: 'Glavna mesta',
-      description: 'Razišči glavna mesta Evrope.',
+      description: 'Prepoznaj glavna mesta po svetu in preveri njihovo geografsko lego.',
       icon: '🏙️',
     },
     countriesAndRegions: {
       name: 'Države in regije',
-      description: 'Odkrij države in njihove regije.',
+      description: 'Preveri poznavanje držav in regij vseh celin ter njihovega geografskega položaja.',
       icon: '🗺️',
     },
     guessCountry: {
       name: 'Ugotovi državo',
-      description: 'Na zemljevidu je označena država. Čim hitreje vpiši njeno ime.',
+      description: 'Na podlagi geografske lege prepoznaj označeno državo in vnesi njeno ime.',
       icon: '⏱️',
     },
-    startAction: 'Začni igrati',
+    startAction: 'Začni izziv',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
   },
   leaderboard: {
     tabsLabel: 'Lestvice po načinu igre',
     loadingState: 'Nalaganje lestvice…',
-    eyebrow: 'RAZREDNI IZZIV',
-    title: 'Najboljši raziskovalci',
-    subtitle: 'Vsak kviz te približa vrhu.',
+    eyebrow: 'REZULTATI IGRALCEV',
+    title: 'Najuspešnejši igralci',
+    subtitle: 'S pravilnimi odgovori izboljšuješ svoj rezultat in napreduješ na lestvici.',
     periodLabel: 'TEDENSKO',
-    scoreNote: 'Z raziskovanjem zemljevida zbiraš točke',
+    scoreNote: 'Točke pridobivaš s pravilnimi odgovori.',
     youLabel: 'TI',
     pointsLabel: 'točk',
-    emptyState: 'Na lestvici še ni rezultatov. Bodi prvi, ki bo igral!',
+    emptyState: 'Lestvica še nima rezultatov. Reši izziv in prispevaj svoj prvi rezultat.',
     currentPlayerSummary: (rank: number) => `Trenutno si na ${rank}. mestu.`,
   },
   map: {
@@ -46,7 +46,7 @@ export const gameText = {
     pointsLabel: (maximumPoints: number) => `od ${maximumPoints} točk`,
     resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
       percentage === 100
-        ? 'Odlično — pravilno si odgovoril na vsa vprašanja.'
+        ? 'Odlično — dosegel si 100 % pravilnih odgovorov.'
         : `Pravilno si odgovoril na ${correctAnswers} od ${totalQuestions} vprašanj.`,
     correctLabel: 'Pravilno',
     partiallyCorrectLabel: 'Deloma',
@@ -56,9 +56,9 @@ export const gameText = {
     questionLabel: (questionNumber: number) => `Vprašanje ${questionNumber}`,
     correctAnswerLabel: (answer: string) => `Odgovor: ${answer}`,
     pointsUnit: 'točk',
-    replayLabel: 'Igraj znova',
+    replayLabel: 'Ponovi izziv',
   },
-  playerName: 'Raziskovalec',
+  playerName: 'Igralec',
   playerPointsLabel: 'Točke',
   question: {
     label: (questionNumber: number, totalQuestions: number) => `Vprašanje ${questionNumber} od ${totalQuestions}`,
@@ -69,14 +69,14 @@ export const gameText = {
   },
   countryGuess: {
     label: (questionNumber: number, totalQuestions: number) => `Država ${questionNumber} od ${totalQuestions}`,
-    prompt: 'Katera država je označena?',
+    prompt: 'Katera država je označena na zemljevidu?',
     inputLabel: 'Ime označene države',
     placeholder: 'Vpiši ime države',
     skipLabel: 'Naprej',
-    wrongAnswer: 'To ni prava država. Poskusi znova ali pojdi naprej.',
+    wrongAnswer: 'Odgovor ni pravilen. Poskusi znova ali nadaljuj z naslednjo državo.',
     previousCorrect: (country: string) => `Pravilno: ${country}`,
     previousSkipped: (country: string) => `Prejšnji odgovor: ${country}`,
-    skippedAnswer: 'Brez odgovora',
+    skippedAnswer: 'Preskočeno',
     submittedAnswer: (answer: string) => `Tvoj odgovor: ${answer}`,
     hitsLabel: 'Zadetki',
     timeLabel: 'Čas',
@@ -84,43 +84,43 @@ export const gameText = {
       pointsLabel: (totalQuestions: number) => `od ${totalQuestions} zadetkov`,
       resultMessage: (correctAnswers: number, totalQuestions: number, percentage: number) =>
         percentage === 100
-          ? 'Odlično — prepoznal si vse države.'
+          ? 'Odlično — prepoznal si vse označene države.'
           : `Prepoznal si ${correctAnswers} od ${totalQuestions} držav.`,
       pointsUnit: 'od 1',
     },
   },
   errors: {
-    unknown: 'Prišlo je do napake. Poskusi znova.',
+    unknown: 'Prišlo je do nepričakovane napake. Poskusi znova.',
     mapApiFallback: (error: string) =>
       `Podatkov zemljevida ni bilo mogoče naložiti iz API-ja. Uporabljen bo priloženi zemljevid. ${error}`,
     leaderboardUnavailable: (error: string) => `Lestvica trenutno ni na voljo. ${error}`,
-    noQuestions: 'Za ta način igre še ni na voljo vprašanj.',
+    noQuestions: 'Za izbrani način trenutno ni na voljo vprašanj.',
     loadQuestions: (error: string) => `Vprašanj ni bilo mogoče naložiti. ${error}`,
     checkAnswer: (error: string) => `Odgovora ni bilo mogoče preveriti. ${error}`,
     updateGame: (error: string) => `Igre ni bilo mogoče posodobiti. ${error}`,
   },
   feedback: {
-    correct: 'Pravilno!',
-    partiallyCorrect: 'Skoraj — odgovor je delno pravilen.',
+    correct: 'Pravilen odgovor!',
+    partiallyCorrect: 'Odgovor je delno pravilen.',
     correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
   },
   instructions: {
     backLabel: 'Nazaj',
     eyebrow: 'KAKO IGRATI',
-    title: 'Razišči Evropo, vprašanje za vprašanjem.',
-    description: 'Izberi izziv, poišči odgovor na zemljevidu in ga oddaj za točke.',
+    title: 'Preveri svoje znanje geografije in zgodovine sveta, izziv za izzivom.',
+    description: 'Izberi geografski izziv, analiziraj zemljevid in oddaj odgovor. Za pravilne odgovore pridobivaš točke.',
     steps: [
       {
-        title: 'Izberi izziv.',
-        description: 'Za začetek izberi način igre.',
+        title: 'Izberi način igre.',
+        description: 'Izberi področje, na katerem želiš preveriti svoje znanje.',
       },
       {
-        title: 'Poišči odgovor.',
-        description: 'Preberi vprašanje in namig, nato na zemljevidu izberi kraj.',
+        title: 'Reši vprašanje.',
+        description: 'Analiziraj vprašanje in morebitni namig, nato na zemljevidu določi ustrezno lokacijo.',
       },
       {
-        title: 'Oddaj odgovor in zbiraj točke.',
-        description: 'Za pravilne odgovore na vprašanja v izbranem načinu igre osvoji točke.',
+        title: 'Preveri rezultat.',
+        description: 'Za vsak pravilen odgovor pridobiš točke. Končni rezultat odraža tvojo uspešnost pri reševanju.',
       },
     ],
   },
@@ -129,11 +129,11 @@ export const gameText = {
     stop: 'Končaj igro',
     back: 'Nazaj',
     pausedEyebrow: 'IGRA JE ZAČASNO USTAVLJENA',
-    readyEyebrow: 'SI PRIPRAVLJEN NA RAZISKOVANJE?',
+    readyEyebrow: 'PRIPRAVLJEN NA IZZIV?',
     pausedTitle: 'Igra je začasno ustavljena',
     chooseModeTitle: 'Izberi način igre',
-    pausedDescription: 'Nadaljuj trenutno igro ali začni novo.',
-    chooseModeDescription: 'Izberi izziv in začni raziskovati Evropo.',
+    pausedDescription: 'Nadaljuj začeto igro ali zaženi nov izziv.',
+    chooseModeDescription: 'Izberi način igre in preveri svoje poznavanje svetovne geografije.',
     resume: 'Nadaljuj igro',
     newGame: 'Začni novo igro',
   },
@@ -157,7 +157,7 @@ export const gameText = {
     },
     register: {
       title: 'Nov račun',
-      description: 'Igraj pod svojim uporabniškim imenom.',
+      description: 'Ustvari račun, shranjuj rezultate in spremljaj svoj napredek.',
       submit: 'Ustvari račun',
       switchQuestion: 'Že imaš račun?',
       switchAction: 'Prijavi se',
@@ -172,7 +172,7 @@ export const gameText = {
   },
   footer: {
     name: 'Meridiani',
-    description: 'Šolski projekt',
+    description: 'Interaktivno okolje za raziskovanje geografije in zgodovine sveta',
   },
 } as const;
 
