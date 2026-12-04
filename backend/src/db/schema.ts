@@ -68,6 +68,11 @@ export const gameSessions = pgTable("game_sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
   gameMode: varchar("game_mode", { length: 30 }).notNull(),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp("finished_at", {
+    withTimezone: true,
+  }),
+  totalPoints: integer("total_points").notNull().default(0),
+  correctAnswers: integer("correct_answers").notNull().default(0),
 });
 
 export const gameSessionQuestions = pgTable(

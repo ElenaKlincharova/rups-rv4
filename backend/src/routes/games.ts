@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
-import { gameSessionQuestions, gameSessions, questions } from "../db/schema.js";
+import { gameSessionQuestions, gameSessions, questions, gameAnswers } from "../db/schema.js";
 
 const QUESTIONS_PER_GAME = 10;
 
@@ -64,4 +64,89 @@ gamesRouter.post("/", async (req, res) => {
   });
 
   res.status(201).json(result);
+});
+
+// POST api/games/:id/finish
+gamesRouter.post("/:id/finish", async (req, res, next) => {
+  const { id } = req.params;
+
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+  ) {
+    return res.status(400).json({
+      error: "Neveljaven ID igralne seje",
+    });
+  }
+
+  try {
+    const result = await db.transaction(async (tx) => {
+      // Zaklenemo igralno sejo, da med zaključevanjem ne more biti dodan nov odgovor.
+      const [session] = await tx
+        .select()
+        .from(gameSessions)
+        .where(eq(gameSessions.id, id))
+        .for("update");
+
+      if (!session) {
+        return {
+          status: 404,
+          body: {
+            error: "Igralna seja ne obstaja",
+          },
+        };
+      }
+
+      if (session.finishedAt) {
+        return {
+          status: 409,
+          body: {
+            error: "Igralna seja je že zaključena",
+          },
+        };
+      }
+
+      // Izračunamo rezultat iz shranjenih odgovorov
+      const [stats] = await tx
+        .select({
+          totalPoints: sql<number>`
+            COALESCE(SUM(${gameAnswers.points}), 0)::int
+          `,
+          correctAnswers: sql<number>`
+            COUNT(*) FILTER (
+              WHERE ${gameAnswers.correctness} = 'yes'
+            )::int
+          `,
+        })
+        .from(gameAnswers)
+        .where(eq(gameAnswers.gameId, id));
+
+      const totalPoints = Number(stats.totalPoints);
+      const correctAnswers = Number(stats.correctAnswers);
+      const finishedAt = new Date();
+
+      // Shranimo končni rezultat in čas zaključka
+      await tx
+        .update(gameSessions)
+        .set({
+          finishedAt,
+          totalPoints,
+          correctAnswers,
+        })
+        .where(eq(gameSessions.id, id));
+
+      return {
+        status: 200,
+        body: {
+          id,
+          finishedAt,
+          totalPoints,
+          correctAnswers,
+        },
+      };
+    });
+
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    next(error);
+  }
 });
