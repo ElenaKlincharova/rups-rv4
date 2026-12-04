@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
-import { gameAnswers, gameSessionQuestions, questions } from "../db/schema.js";
+import { gameAnswers, gameSessionQuestions, questions, gameSessions } from "../db/schema.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
@@ -69,6 +69,27 @@ questionsRouter.post("/check", async (req, res) => {
   }
 
   const result = await db.transaction(async (tx) => {
+    // Preverimo in zaklenemo igralno sejo
+    const [session] = await tx
+      .select()
+      .from(gameSessions)
+      .where(eq(gameSessions.id, gameId))
+      .for("update");
+
+    if (!session) {
+      return {
+        status: 404 as const,
+        body: { error: "Igralna seja ne obstaja" },
+      };
+    }
+
+    if (session.finishedAt) {
+      return {
+        status: 409 as const,
+        body: { error: "Igralna seja je že zaključena" },
+      };
+    }
+
     // Vprašanje mora biti vključeno v točno to igralno sejo
     const [sessionQuestion] = await tx
       .select({ questionId: gameSessionQuestions.questionId })
