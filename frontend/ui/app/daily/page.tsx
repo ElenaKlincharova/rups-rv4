@@ -4,6 +4,6 @@ import { gameText } from '../gameText';
 
 export const metadata: Metadata = { title: gameText.dailyPage.title };
 
-export default function Page() {
+export default function DailyChallengeRoute() {
   return <DailyChallenge />;
 }

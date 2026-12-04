@@ -42,9 +42,10 @@ const toFeature = (country, geometry, extra = {}) => ({
 
 const buildFeatures = (f) => {
   const country = f.properties.name;
-  if (country !== 'Antarctica') {
-    return [toFeature(country, fixGeometry(splitGeometryAtAntimeridian(f.geometry)))];
+  if (country === 'Antarctica') {
+    return [toFeature(country, fixGeometry(f.geometry))];
   }
+  return [toFeature(country, fixGeometry(splitGeometryAtAntimeridian(f.geometry)))];
 };
 
 const world = {
