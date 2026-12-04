@@ -19,10 +19,10 @@ Import the components you need and include the library stylesheet once in your a
 ```tsx
 import europeGeoJson from './europe.geo.json';
 import type { FeatureCollection } from 'geojson';
-import { EuropeMap, type EuropeMapProps } from 'map-component';
+import { GameMap, type GameMapProps } from 'map-component';
 import 'map-component/style.css';
 
-const mapProps: EuropeMapProps = {
+const mapProps: GameMapProps = {
   display: { country: true, city: true },
   geojson: europeGeoJson as FeatureCollection,
   style: { width: '100%', height: '500px' },
@@ -30,11 +30,11 @@ const mapProps: EuropeMapProps = {
 };
 
 export function MapView() {
-  return <EuropeMap {...mapProps} />;
+  return <GameMap {...mapProps} />;
 }
 ```
 
-Available exports: `Card`, `CardsModal`, `EuropeMap`, `FloatingPanel`, `GameButton`,
+Available exports: `Card`, `CardsModal`, `GameMap`, `FloatingPanel`, `GameButton`,
 `GameplayInstructions`, `Leaderboards`, `LoadingSpinner`, `Modal`, `Overlay`,
 `PlayerScore`, `QuestionPanel`, and `ResultSummary`.
 
@@ -127,3 +127,17 @@ npm run lint
 component, including interactive examples for the map, dialogs, question flow,
 and results. `npm run build` generates an ESM bundle and TypeScript declarations
 in `dist/`.
+
+## Map configuration
+
+`GameMap` is region-agnostic. The initial view, zoom limits and country colours
+come from the `config` prop (default: `EUROPE_MAP_CONFIG`), and the shapes from `geojson`:
+
+```tsx
+import { GameMap, WORLD_MAP_CONFIG } from 'map-component';
+
+<GameMap geojson={worldGeoJson} config={WORLD_MAP_CONFIG} />;
+```
+
+Without `countryColors` in the config, countries get a stable colour derived from their name.
+Features need a `country` property.

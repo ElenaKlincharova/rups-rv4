@@ -6,7 +6,6 @@ import {
   Popup,
   LngLatBounds,
   type Point,
-  type FilterSpecification,
   type LayerSpecification,
   type LngLat,
   type ExpressionSpecification,
@@ -15,98 +14,105 @@ import styles from './EuropeMap.module.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, LineString, Position } from 'geojson';
 
-const INITIAL_VIEW = {
-  center: [4, 52.5] as [number, number],
-  zoom: 3.6,
-};
-const NOTHING_FILTER: FilterSpecification = ['==', ['get', 'country'], ''];
-
-const COUNTRY_FILL_COLOR: ExpressionSpecification = [
-  'match',
+const NOTHING_FILTER: ExpressionSpecification = [
+  '==',
   ['get', 'country'],
-
-  ['Albania', 'Cyprus No Mans Area', 'Czechia', 'Finland', 'Iceland', 'Italy', 'Lithuania', 'Netherlands', 'Republic of Serbia', 'Ukraine'],
-  '#4bd472',
-
-  ['Estonia', 'France', 'Greece', 'Hungary', 'Kosovo', 'Malta', 'Norway', 'Poland', 'Portugal', 'Vatican'],
-  '#da0468',
-
-  ['Austria', 'Belgium', 'Cyprus', 'Denmark', 'Montenegro', 'Romania', 'Russia', 'Spain', 'Sweden', 'United Kingdom'],
-  '#d22a04',
-
-  ['Croatia', 'Latvia', 'Luxembourg', 'Moldova', 'Monaco', 'North Macedonia', 'Northern Cyprus', 'San Marino', 'Switzerland', 'Turkey'],
-  '#3807dc',
-
-  ['Andorra', 'Belarus', 'Bosnia and Herzegovina', 'Bulgaria', 'Germany', 'Ireland', 'Liechtenstein', 'Slovakia', 'Slovenia'],
-  '#d89206',
-
-  '#daa208',
+  '',
 ];
+
+const NOT_SLICE: ExpressionSpecification = [
+  '!',
+  ['to-boolean', ['get', 'slice']],
+];
+
+const lineFilter = (
+  filter: ExpressionSpecification,
+): ExpressionSpecification => ['all', filter, NOT_SLICE];
+
 const COUNTRY_OUTLINE_COLOR = '#f5f5f5';
+const DEFAULT_COUNTRY_COLOR = '#daa208';
 
-const COUNTRY_COLORS: Record<string, string> = {
-  Albania: '#4bd472',
-  'Cyprus No Mans Area': '#4bd472',
-  Czechia: '#4bd472',
-  Finland: '#4bd472',
-  Iceland: '#4bd472',
-  Italy: '#4bd472',
-  Lithuania: '#4bd472',
-  Netherlands: '#4bd472',
-  'Republic of Serbia': '#4bd472',
-  Ukraine: '#4bd472',
-
-  Estonia: '#da0468',
-  France: '#da0468',
-  Greece: '#da0468',
-  Hungary: '#da0468',
-  Kosovo: '#da0468',
-  Malta: '#da0468',
-  Norway: '#da0468',
-  Poland: '#da0468',
-  Portugal: '#da0468',
-  Vatican: '#da0468',
-
-  Austria: '#d22a04',
-  Belgium: '#d22a04',
-  Cyprus: '#d22a04',
-  Denmark: '#d22a04',
-  Montenegro: '#d22a04',
-  Romania: '#d22a04',
-  Russia: '#d22a04',
-  Spain: '#d22a04',
-  Sweden: '#d22a04',
-  'United Kingdom': '#d22a04',
-
-  Croatia: '#3807dc',
-  Latvia: '#3807dc',
-  Luxembourg: '#3807dc',
-  Moldova: '#3807dc',
-  Monaco: '#3807dc',
-  'North Macedonia': '#3807dc',
-  'Northern Cyprus': '#3807dc',
-  'San Marino': '#3807dc',
-  Switzerland: '#3807dc',
-  Turkey: '#3807dc',
-
-  Andorra: '#d89206',
-  Belarus: '#d89206',
-  'Bosnia and Herzegovina': '#d89206',
-  Bulgaria: '#d89206',
-  Germany: '#d89206',
-  Ireland: '#d89206',
-  Liechtenstein: '#d89206',
-  Slovakia: '#d89206',
-  Slovenia: '#d89206',
+export type GameMapView = {
+  center: [number, number];
+  zoom: number;
+  minZoom?: number;
+  maxZoom?: number;
 };
 
-const getCountryColor = (country: unknown) =>
-  typeof country === 'string' ? COUNTRY_COLORS[country] ?? '#daa208' : '#daa208';
+export type GameMapConfig = {
+  view: GameMapView;
+  countryColors?: Record<string, string>;
+  defaultCountryColor?: string;
+};
+
+export const EUROPE_MAP_CONFIG: GameMapConfig = {
+  view: { center: [4, 52.5], zoom: 3.6, minZoom: 3, maxZoom: 10 },
+  defaultCountryColor: DEFAULT_COUNTRY_COLOR,
+  countryColors: {
+    ...Object.fromEntries(
+      ['Albania', 'Cyprus No Mans Area', 'Czechia', 'Finland', 'Iceland', 'Italy', 'Lithuania', 'Netherlands', 'Republic of Serbia', 'Ukraine'].map((c) => [c, '#4bd472']),
+    ),
+    ...Object.fromEntries(
+      ['Estonia', 'France', 'Greece', 'Hungary', 'Kosovo', 'Malta', 'Norway', 'Poland', 'Portugal', 'Vatican'].map((c) => [c, '#da0468']),
+    ),
+    ...Object.fromEntries(
+      ['Austria', 'Belgium', 'Cyprus', 'Denmark', 'Montenegro', 'Romania', 'Russia', 'Spain', 'Sweden', 'United Kingdom'].map((c) => [c, '#d22a04']),
+    ),
+    ...Object.fromEntries(
+      ['Croatia', 'Latvia', 'Luxembourg', 'Moldova', 'Monaco', 'North Macedonia', 'Northern Cyprus', 'San Marino', 'Switzerland', 'Turkey'].map((c) => [c, '#3807dc']),
+    ),
+    ...Object.fromEntries(
+      ['Andorra', 'Belarus', 'Bosnia and Herzegovina', 'Bulgaria', 'Germany', 'Ireland', 'Liechtenstein', 'Slovakia', 'Slovenia'].map((c) => [c, '#d89206']),
+    ),
+  },
+};
+
+export const WORLD_MAP_CONFIG: GameMapConfig = {
+  view: { center: [10, 25], zoom: 1.6, minZoom: 1, maxZoom: 10 },
+  defaultCountryColor: DEFAULT_COUNTRY_COLOR,
+};
+
+const PALETTE = ['#4bd472', '#da0468', '#d22a04', '#3807dc', '#d89206'];
+
+
+const hashColor = (country: string) => {
+  let hash = 0;
+  for (const char of country) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return PALETTE[hash % PALETTE.length];
+};
+
+const buildCountryFillColor = (
+  geojson: FeatureCollection<Geometry, GeoJsonProperties>,
+  config: GameMapConfig,
+): ExpressionSpecification => {
+  const fallback = config.defaultCountryColor ?? DEFAULT_COUNTRY_COLOR;
+  const byColor = new Map<string, string[]>();
+  for (const feature of geojson.features) {
+    const country = feature.properties?.country;
+    if (typeof country !== 'string') continue;
+    const color = resolveCountryColor(country, config);
+    byColor.set(color, [...(byColor.get(color) ?? []), country]);
+  }
+  if (byColor.size === 0) return ['literal', fallback] as unknown as ExpressionSpecification;
+
+  const expression: unknown[] = ['match', ['get', 'country']];
+  for (const [color, countries] of byColor) {
+    expression.push([...new Set(countries)], color);
+  }
+  expression.push(fallback);
+  return expression as ExpressionSpecification;
+};
+
+const resolveCountryColor = (country: unknown, config: GameMapConfig) => {
+  if (typeof country !== 'string') return config.defaultCountryColor ?? DEFAULT_COUNTRY_COLOR;
+  if (config.countryColors) return config.countryColors[country] ?? config.defaultCountryColor ?? DEFAULT_COUNTRY_COLOR;
+  return hashColor(country);
+};
 
 const ANSWER_LINE_SOURCE = 'answer-connector-source';
 const ANSWER_LINE_LAYER = 'answer-connector-layer';
 
-export interface EuropeMapRefHandle {
+export interface GameMapRefHandle {
   remove: (r: Marker | Popup) => void;
   addMarker: (lngLat: LngLat) => Marker | null;
   addPopup: (lngLat: LngLat, content: string) => Popup | null;
@@ -125,30 +131,31 @@ export interface EuropeMapRefHandle {
   ) => Popup | null;
 }
 
-export type EuropeMapClickEvent = {
+export type GameMapClickEvent = {
   country?: string;
   city?: string;
   point: Point;
   lngLat: LngLat;
 };
 
-export type EuropeMapDisplay = {
+export type GameMapDisplay = {
   country?: boolean;
   city?: boolean;
   navigation?: boolean;
 };
 
 type MapProps = {
-  display?: EuropeMapDisplay;
+  display?: GameMapDisplay;
   geojson: FeatureCollection<Geometry, GeoJsonProperties>;
+  config?: GameMapConfig;
 
   onLoaded?: () => void;
-  onClick?: (data: EuropeMapClickEvent) => void;
+  onClick?: (data: GameMapClickEvent) => void;
 };
 
-export type EuropeMapProps = MapProps &
+export type GameMapProps = MapProps &
   Omit<React.ComponentProps<'div'>, keyof MapProps | 'ref'> & {
-    ref?: React.Ref<EuropeMapRefHandle>;
+    ref?: React.Ref<GameMapRefHandle>;
   };
 
 const updateSymbolVisibility = (map: MapGL, layer: LayerSpecification) => {
@@ -248,15 +255,17 @@ const containsPoint = (
 
 const createMap = (
   container: HTMLDivElement,
-  { display, geojson }: MapProps,
+  { display, geojson, config = EUROPE_MAP_CONFIG }: MapProps,
 ): MapGL => {
+  const { view } = config;
+  const countryFillColor = buildCountryFillColor(geojson, config);
   const map = new MapGL({
     container,
     style: 'https://tiles.openfreemap.org/styles/liberty',
-    center: INITIAL_VIEW.center,
-    zoom: INITIAL_VIEW.zoom,
-    minZoom: 3,
-    maxZoom: 10,
+    center: view.center,
+    zoom: view.zoom,
+    minZoom: view.minZoom ?? 3,
+    maxZoom: view.maxZoom ?? 10,
     dragPan: true,
     scrollZoom: true,
     boxZoom: false,
@@ -302,7 +311,7 @@ const createMap = (
       type: 'fill',
       source: 'data',
       paint: {
-        'fill-color': COUNTRY_FILL_COLOR,
+        'fill-color': countryFillColor,
         'fill-opacity': 0.38,
       },
     }, 'water');
@@ -322,9 +331,9 @@ const createMap = (
       id: 'highlight-fill',
       type: 'fill',
       source: 'data',
-      filter: NOTHING_FILTER,
+      filter: NOT_SLICE,
       paint: {
-        'fill-color': COUNTRY_FILL_COLOR,
+        'fill-color': countryFillColor,
         'fill-opacity': 0.73,
       },
     });
@@ -333,7 +342,7 @@ const createMap = (
       id: 'highlight-line',
       type: 'line',
       source: 'data',
-      filter: NOTHING_FILTER,
+      filter: lineFilter(NOTHING_FILTER),
       paint: {
         'line-color': COUNTRY_OUTLINE_COLOR,
         'line-width': 3.7,
@@ -345,8 +354,8 @@ const createMap = (
   return map;
 };
 
-const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
-  const { display, geojson, onClick, onLoaded, ...rest } = props;
+const GameMap = ({ ref, ...props }: GameMapProps) => {
+  const { display, geojson, config = EUROPE_MAP_CONFIG, onClick, onLoaded, ...rest } = props;
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<MapGL>(null);
@@ -354,13 +363,14 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   const popups = useRef<Popup[]>([]);
   const handlersRef = useRef({ onClick, onLoaded });
   const geojsonRef = useRef(geojson);
-  const answerColorRef = useRef('#daa208');
+  const configRef = useRef(config);
+  const answerColorRef = useRef(config.defaultCountryColor ?? DEFAULT_COUNTRY_COLOR);
 
   const getAnswerColor = (lngLat: LngLat) => {
     const feature = geojsonRef.current.features.find((feature) =>
       containsPoint(feature, lngLat),
     );
-    const color = getCountryColor(feature?.properties?.country);
+    const color = resolveCountryColor(feature?.properties?.country, configRef.current);
     answerColorRef.current = color;
     return color;
   };
@@ -369,11 +379,12 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
     handlersRef.current.onClick = onClick;
     handlersRef.current.onLoaded = onLoaded;
     geojsonRef.current = geojson;
-  }, [onClick, onLoaded, geojson]);
+    configRef.current = config;
+  }, [onClick, onLoaded, geojson, config]);
 
   useEffect(() => {
     if (mapContainer.current && !mapInstance.current) {
-      const instance = createMap(mapContainer.current, { display, geojson });
+      const instance = createMap(mapContainer.current, { display, geojson, config });
 
       instance.on('idle', () => handlersRef.current.onLoaded?.());
       instance.on('click', (event) => {
@@ -430,12 +441,12 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
 
         if (map?.getLayer('highlight-fill')) {
           map.setFilter('highlight-fill', NOTHING_FILTER);
-          map.setFilter('highlight-line', NOTHING_FILTER);
+          map.setFilter('highlight-line', lineFilter(NOTHING_FILTER));
         }
 
         map?.easeTo({
-          center: INITIAL_VIEW.center,
-          zoom: INITIAL_VIEW.zoom,
+          center: configRef.current.view.center,
+          zoom: configRef.current.view.zoom,
           duration: 650,
         });
       },
@@ -450,13 +461,13 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
         const country = feature?.properties?.country;
         getAnswerColor(lngLat);
 
-        const filter: FilterSpecification =
+        const filter: ExpressionSpecification =
           typeof country === 'string'
             ? ['==', ['get', 'country'], country]
             : NOTHING_FILTER;
 
         map.setFilter('highlight-fill', filter);
-        map.setFilter('highlight-line', filter);
+        map.setFilter('highlight-line', lineFilter(filter));
 
         map.easeTo({
           center: lngLat,
@@ -582,12 +593,12 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
         const map = mapInstance.current;
         if (!map?.getLayer('highlight-fill')) return;
 
-        const filter: FilterSpecification = countries
+        const filter: ExpressionSpecification = countries
           ? ['in', ['get', 'country'], ['literal', countries]]
           : NOTHING_FILTER;
 
         map.setFilter('highlight-fill', filter);
-        map.setFilter('highlight-line', filter);
+        map.setFilter('highlight-line', lineFilter(filter));
 
         if (!countries) {
           return;
@@ -647,4 +658,4 @@ const EuropeMap = ({ ref, ...props }: EuropeMapProps) => {
   return <div {...rest} ref={mapContainer} />;
 };
 
-export default EuropeMap;
+export default GameMap;

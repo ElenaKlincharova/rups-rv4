@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, Position } from 'geojson';
-import europeGeoData from './europe.geo.json';
+import europeGeoData from './world.geo.json';
 import { requestJson } from './api';
 import type { MapGeoData } from './types';
 
