@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2180 1254" width="2180" height="1254" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-label="ER diagram of the Meridiani app">
+<rect width="2180" height="1254" fill="#FFFFFF"/>
+<text x="40" y="70" font-size="26" font-weight="700" fill="#1F2530">Meridiani – ER diagram</text>
+<text x="40" y="98" font-size="14" fill="#4A5361">13 entities · crow’s foot notation</text>
+<polyline points="290,196 410,196" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="299.0" y1="189.0" x2="299.0" y2="203.0"/><line x1="305.0" y1="189.0" x2="305.0" y2="203.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="396.0" y1="196.0" x2="410.0" y2="189.0"/><line x1="396.0" y1="196.0" x2="410.0" y2="196.0"/><line x1="396.0" y1="196.0" x2="410.0" y2="203.0"/><circle cx="390.0" cy="196.0" r="5" fill="#FFFFFF"/></g>
+<text x="350" y="190" font-size="12" fill="#6B7480" text-anchor="middle">answered in</text>
+<polyline points="780,176 660,176" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="771.0" y1="183.0" x2="771.0" y2="169.0"/><line x1="765.0" y1="183.0" x2="765.0" y2="169.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="674.0" y1="176.0" x2="660.0" y2="183.0"/><line x1="674.0" y1="176.0" x2="660.0" y2="176.0"/><line x1="674.0" y1="176.0" x2="660.0" y2="169.0"/><circle cx="680.0" cy="176.0" r="5" fill="#FFFFFF"/></g>
+<text x="720" y="170" font-size="12" fill="#6B7480" text-anchor="middle">contains</text>
+<polyline points="1030,256 1150,256" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1039.0" y1="249.0" x2="1039.0" y2="263.0"/><circle cx="1050.0" cy="256.0" r="5" fill="#FFFFFF"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1136.0" y1="256.0" x2="1150.0" y2="249.0"/><line x1="1136.0" y1="256.0" x2="1150.0" y2="256.0"/><line x1="1136.0" y1="256.0" x2="1150.0" y2="263.0"/><circle cx="1130.0" cy="256.0" r="5" fill="#FFFFFF"/></g>
+<text x="1090" y="250" font-size="12" fill="#6B7480" text-anchor="middle">source of</text>
+<polyline points="1520,196 1400,196" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1511.0" y1="203.0" x2="1511.0" y2="189.0"/><line x1="1505.0" y1="203.0" x2="1505.0" y2="189.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1414.0" y1="196.0" x2="1400.0" y2="203.0"/><line x1="1414.0" y1="196.0" x2="1400.0" y2="196.0"/><line x1="1414.0" y1="196.0" x2="1400.0" y2="189.0"/><circle cx="1420.0" cy="196.0" r="5" fill="#FFFFFF"/></g>
+<text x="1460" y="190" font-size="12" fill="#6B7480" text-anchor="middle">receives</text>
+<polyline points="1520,320 1030,320" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1511.0" y1="327.0" x2="1511.0" y2="313.0"/><circle cx="1500.0" cy="320.0" r="5" fill="#FFFFFF"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1044.0" y1="320.0" x2="1030.0" y2="327.0"/><line x1="1044.0" y1="320.0" x2="1030.0" y2="320.0"/><line x1="1044.0" y1="320.0" x2="1030.0" y2="313.0"/><circle cx="1050.0" cy="320.0" r="5" fill="#FFFFFF"/></g>
+<text x="1275" y="335" font-size="12" fill="#6B7480" text-anchor="middle">plays</text>
+<polyline points="1770,176 1890,176" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1779.0" y1="169.0" x2="1779.0" y2="183.0"/><line x1="1785.0" y1="169.0" x2="1785.0" y2="183.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1876.0" y1="176.0" x2="1890.0" y2="169.0"/><line x1="1876.0" y1="176.0" x2="1890.0" y2="176.0"/><line x1="1876.0" y1="176.0" x2="1890.0" y2="183.0"/><circle cx="1870.0" cy="176.0" r="5" fill="#FFFFFF"/></g>
+<text x="1830" y="170" font-size="12" fill="#6B7480" text-anchor="middle">earns</text>
+<polyline points="2015,320 2015,234" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="2008.0" y1="311.0" x2="2022.0" y2="311.0"/><line x1="2008.0" y1="305.0" x2="2022.0" y2="305.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="2015.0" y1="248.0" x2="2008.0" y2="234.0"/><line x1="2015.0" y1="248.0" x2="2015.0" y2="234.0"/><line x1="2015.0" y1="248.0" x2="2022.0" y2="234.0"/><circle cx="2015.0" cy="254.0" r="5" fill="#FFFFFF"/></g>
+<text x="2023" y="281" font-size="12" fill="#6B7480">awarded as</text>
+<polyline points="980,374 980,506 1150,506" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="987.0" y1="383.0" x2="973.0" y2="383.0"/><line x1="987.0" y1="389.0" x2="973.0" y2="389.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1141.0" y1="513.0" x2="1141.0" y2="499.0"/><circle cx="1130.0" cy="506.0" r="5" fill="#FFFFFF"/></g>
+<text x="1065" y="500" font-size="12" fill="#6B7480" text-anchor="middle">played as</text>
+<polyline points="1560,334 1560,466 1400,466" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1567.0" y1="343.0" x2="1553.0" y2="343.0"/><line x1="1567.0" y1="349.0" x2="1553.0" y2="349.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1414.0" y1="466.0" x2="1400.0" y2="473.0"/><line x1="1414.0" y1="466.0" x2="1400.0" y2="466.0"/><line x1="1414.0" y1="466.0" x2="1400.0" y2="459.0"/><circle cx="1420.0" cy="466.0" r="5" fill="#FFFFFF"/></g>
+<text x="1480" y="460" font-size="12" fill="#6B7480" text-anchor="middle">solves</text>
+<polyline points="1275,650 1275,564" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1268.0" y1="641.0" x2="1282.0" y2="641.0"/><line x1="1268.0" y1="635.0" x2="1282.0" y2="635.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1275.0" y1="578.0" x2="1268.0" y2="564.0"/><line x1="1275.0" y1="578.0" x2="1275.0" y2="564.0"/><line x1="1275.0" y1="578.0" x2="1282.0" y2="564.0"/><circle cx="1275.0" cy="584.0" r="5" fill="#FFFFFF"/></g>
+<text x="1283" y="611" font-size="12" fill="#6B7480">has attempts</text>
+<polyline points="920,374 920,1006 1150,1006" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="927.0" y1="383.0" x2="913.0" y2="383.0"/><circle cx="920.0" cy="394.0" r="5" fill="#FFFFFF"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1136.0" y1="1006.0" x2="1150.0" y2="999.0"/><line x1="1136.0" y1="1006.0" x2="1150.0" y2="1006.0"/><line x1="1136.0" y1="1006.0" x2="1150.0" y2="1013.0"/><circle cx="1130.0" cy="1006.0" r="5" fill="#FFFFFF"/></g>
+<text x="1035" y="1000" font-size="12" fill="#6B7480" text-anchor="middle">played in</text>
+<polyline points="1600,334 1600,906 1400,906" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1607.0" y1="343.0" x2="1593.0" y2="343.0"/><line x1="1607.0" y1="349.0" x2="1593.0" y2="349.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1414.0" y1="906.0" x2="1400.0" y2="913.0"/><line x1="1414.0" y1="906.0" x2="1400.0" y2="906.0"/><line x1="1414.0" y1="906.0" x2="1400.0" y2="899.0"/><circle cx="1420.0" cy="906.0" r="5" fill="#FFFFFF"/></g>
+<text x="1500" y="900" font-size="12" fill="#6B7480" text-anchor="middle">challenges</text>
+<polyline points="1640,334 1640,926 1400,926" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1647.0" y1="343.0" x2="1633.0" y2="343.0"/><line x1="1647.0" y1="349.0" x2="1633.0" y2="349.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1414.0" y1="926.0" x2="1400.0" y2="933.0"/><line x1="1414.0" y1="926.0" x2="1400.0" y2="926.0"/><line x1="1414.0" y1="926.0" x2="1400.0" y2="919.0"/><circle cx="1420.0" cy="926.0" r="5" fill="#FFFFFF"/></g>
+<text x="1520" y="941" font-size="12" fill="#6B7480" text-anchor="middle">is challenged</text>
+<polyline points="1680,334 1680,1086 1400,1086" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1687.0" y1="343.0" x2="1673.0" y2="343.0"/><circle cx="1680.0" cy="354.0" r="5" fill="#FFFFFF"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1414.0" y1="1086.0" x2="1400.0" y2="1093.0"/><line x1="1414.0" y1="1086.0" x2="1400.0" y2="1086.0"/><line x1="1414.0" y1="1086.0" x2="1400.0" y2="1079.0"/><circle cx="1420.0" cy="1086.0" r="5" fill="#FFFFFF"/></g>
+<text x="1540" y="1080" font-size="12" fill="#6B7480" text-anchor="middle">wins</text>
+<polyline points="1730,334 1730,626 1890,626" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1737.0" y1="343.0" x2="1723.0" y2="343.0"/><circle cx="1730.0" cy="354.0" r="5" fill="#FFFFFF"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="1876.0" y1="626.0" x2="1890.0" y2="619.0"/><line x1="1876.0" y1="626.0" x2="1890.0" y2="626.0"/><line x1="1876.0" y1="626.0" x2="1890.0" y2="633.0"/><circle cx="1870.0" cy="626.0" r="5" fill="#FFFFFF"/></g>
+<text x="1810" y="620" font-size="12" fill="#6B7480" text-anchor="middle">plays</text>
+<polyline points="2015,764 2015,850" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="2022.0" y1="773.0" x2="2008.0" y2="773.0"/><line x1="2022.0" y1="779.0" x2="2008.0" y2="779.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="2015.0" y1="836.0" x2="2022.0" y2="850.0"/><line x1="2015.0" y1="836.0" x2="2015.0" y2="850.0"/><line x1="2015.0" y1="836.0" x2="2008.0" y2="850.0"/><circle cx="2015.0" cy="830.0" r="5" fill="#FFFFFF"/></g>
+<text x="2023" y="811" font-size="12" fill="#6B7480">contains</text>
+<polyline points="2015,1080 2015,994" fill="none" stroke="#4A5361" stroke-width="1.5" stroke-linejoin="round"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="2008.0" y1="1071.0" x2="2022.0" y2="1071.0"/><line x1="2008.0" y1="1065.0" x2="2022.0" y2="1065.0"/></g>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="2015.0" y1="1008.0" x2="2008.0" y2="994.0"/><line x1="2015.0" y1="1008.0" x2="2015.0" y2="994.0"/><line x1="2015.0" y1="1008.0" x2="2022.0" y2="994.0"/><circle cx="2015.0" cy="1014.0" r="5" fill="#FFFFFF"/></g>
+<text x="2023" y="1041" font-size="12" fill="#6B7480">asked in</text>
+<rect x="40" y="130" width="250" height="304" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M40,160 V136 Q40,130 46,130 H284 Q290,130 290,136 V160 Z" fill="#2F6DB5"/>
+<text x="165" y="150" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">questions</text>
+<text x="50" y="180" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="92" y="180" font-size="13" fill="#1F2530">id</text>
+<text x="92" y="200" font-size="13" fill="#1F2530">category</text>
+<text x="92" y="220" font-size="13" fill="#1F2530">prompt</text>
+<text x="92" y="240" font-size="13" fill="#1F2530">hint</text>
+<text x="92" y="260" font-size="13" fill="#1F2530">fact</text>
+<text x="92" y="280" font-size="13" fill="#1F2530">answer</text>
+<text x="92" y="300" font-size="13" fill="#1F2530">lng</text>
+<text x="92" y="320" font-size="13" fill="#1F2530">lat</text>
+<text x="92" y="340" font-size="13" fill="#1F2530">country</text>
+<text x="92" y="360" font-size="13" fill="#1F2530">answer_type</text>
+<text x="92" y="380" font-size="13" fill="#1F2530">difficulty (1–3)</text>
+<text x="92" y="400" font-size="13" fill="#1F2530">image_url</text>
+<text x="92" y="420" font-size="13" fill="#1F2530">continent</text>
+<rect x="410" y="130" width="250" height="224" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M410,160 V136 Q410,130 416,130 H654 Q660,130 660,136 V160 Z" fill="#B85C1E"/>
+<text x="535" y="150" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">game_answers</text>
+<text x="420" y="180" font-size="10" font-weight="700" fill="#6B7480">PK FK</text>
+<text x="462" y="180" font-size="13" fill="#1F2530">session_id</text>
+<text x="420" y="200" font-size="10" font-weight="700" fill="#6B7480">PK FK</text>
+<text x="462" y="200" font-size="13" fill="#1F2530">question_id</text>
+<text x="462" y="220" font-size="13" fill="#1F2530">answer_lng</text>
+<text x="462" y="240" font-size="13" fill="#1F2530">answer_lat</text>
+<text x="462" y="260" font-size="13" fill="#1F2530">answer_text</text>
+<text x="462" y="280" font-size="13" fill="#1F2530">distance_km</text>
+<text x="462" y="300" font-size="13" fill="#1F2530">points</text>
+<text x="462" y="320" font-size="13" fill="#1F2530">correctness (yes/partially/no)</text>
+<text x="462" y="340" font-size="13" fill="#1F2530">answered_at</text>
+<rect x="780" y="130" width="250" height="244" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M780,160 V136 Q780,130 786,130 H1024 Q1030,130 1030,136 V160 Z" fill="#B85C1E"/>
+<text x="905" y="150" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">game_sessions</text>
+<text x="790" y="180" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="832" y="180" font-size="13" fill="#1F2530">id</text>
+<text x="790" y="200" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="832" y="200" font-size="13" fill="#1F2530">user_id (NULL = guest)</text>
+<text x="832" y="220" font-size="13" fill="#1F2530">game_mode</text>
+<text x="832" y="240" font-size="13" fill="#1F2530">question_ids</text>
+<text x="832" y="260" font-size="13" fill="#1F2530">difficulty</text>
+<text x="832" y="280" font-size="13" fill="#1F2530">continent</text>
+<text x="832" y="300" font-size="13" fill="#1F2530">started_at</text>
+<text x="832" y="320" font-size="13" fill="#1F2530">finished_at</text>
+<text x="832" y="340" font-size="13" fill="#1F2530">total_points</text>
+<text x="832" y="360" font-size="13" fill="#1F2530">correct_answers</text>
+<rect x="1150" y="130" width="250" height="164" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1150,160 V136 Q1150,130 1156,130 H1394 Q1400,130 1400,136 V160 Z" fill="#7B52AB"/>
+<text x="1275" y="150" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">xp_events</text>
+<text x="1160" y="180" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1202" y="180" font-size="13" fill="#1F2530">id</text>
+<text x="1160" y="200" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="200" font-size="13" fill="#1F2530">user_id</text>
+<text x="1202" y="220" font-size="13" fill="#1F2530">amount</text>
+<text x="1202" y="240" font-size="13" fill="#1F2530">reason</text>
+<text x="1160" y="260" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="260" font-size="13" fill="#1F2530">session_id</text>
+<text x="1202" y="280" font-size="13" fill="#1F2530">created_at</text>
+<rect x="1520" y="130" width="250" height="204" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1520,160 V136 Q1520,130 1526,130 H1764 Q1770,130 1770,136 V160 Z" fill="#7B52AB"/>
+<text x="1645" y="150" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">users</text>
+<text x="1530" y="180" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1572" y="180" font-size="13" fill="#1F2530">id</text>
+<text x="1572" y="200" font-size="13" fill="#1F2530">email</text>
+<text x="1572" y="220" font-size="13" fill="#1F2530">username</text>
+<text x="1572" y="240" font-size="13" fill="#1F2530">password_hash</text>
+<text x="1572" y="260" font-size="13" fill="#1F2530">xp</text>
+<text x="1572" y="280" font-size="13" fill="#1F2530">level</text>
+<text x="1572" y="300" font-size="13" fill="#1F2530">created_at</text>
+<text x="1572" y="320" font-size="13" fill="#1F2530">updated_at</text>
+<rect x="1890" y="130" width="250" height="104" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1890,160 V136 Q1890,130 1896,130 H2134 Q2140,130 2140,136 V160 Z" fill="#7B52AB"/>
+<text x="2015" y="150" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">user_achievements</text>
+<text x="1900" y="180" font-size="10" font-weight="700" fill="#6B7480">PK FK</text>
+<text x="1942" y="180" font-size="13" fill="#1F2530">user_id</text>
+<text x="1900" y="200" font-size="10" font-weight="700" fill="#6B7480">PK FK</text>
+<text x="1942" y="200" font-size="13" fill="#1F2530">achievement_id</text>
+<text x="1942" y="220" font-size="13" fill="#1F2530">unlocked_at</text>
+<rect x="1890" y="320" width="250" height="144" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1890,350 V326 Q1890,320 1896,320 H2134 Q2140,320 2140,326 V350 Z" fill="#7B52AB"/>
+<text x="2015" y="340" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">achievements</text>
+<text x="1900" y="370" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1942" y="370" font-size="13" fill="#1F2530">id</text>
+<text x="1942" y="390" font-size="13" fill="#1F2530">name</text>
+<text x="1942" y="410" font-size="13" fill="#1F2530">description</text>
+<text x="1942" y="430" font-size="13" fill="#1F2530">icon</text>
+<text x="1942" y="450" font-size="13" fill="#1F2530">xp_reward</text>
+<rect x="1150" y="420" width="250" height="144" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1150,450 V426 Q1150,420 1156,420 H1394 Q1400,420 1400,426 V450 Z" fill="#2E8B6A"/>
+<text x="1275" y="440" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">daily_challenge_attempts</text>
+<text x="1160" y="470" font-size="10" font-weight="700" fill="#6B7480">PK FK</text>
+<text x="1202" y="470" font-size="13" fill="#1F2530">user_id</text>
+<text x="1160" y="490" font-size="10" font-weight="700" fill="#6B7480">PK FK</text>
+<text x="1202" y="490" font-size="13" fill="#1F2530">challenge_date</text>
+<text x="1160" y="510" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="510" font-size="13" fill="#1F2530">session_id</text>
+<text x="1202" y="530" font-size="13" fill="#1F2530">score</text>
+<text x="1202" y="550" font-size="13" fill="#1F2530">finished_at</text>
+<rect x="1150" y="650" width="250" height="104" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1150,680 V656 Q1150,650 1156,650 H1394 Q1400,650 1400,656 V680 Z" fill="#2E8B6A"/>
+<text x="1275" y="670" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">daily_challenges</text>
+<text x="1160" y="700" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1202" y="700" font-size="13" fill="#1F2530">challenge_date</text>
+<text x="1202" y="720" font-size="13" fill="#1F2530">question_ids</text>
+<text x="1202" y="740" font-size="13" fill="#1F2530">created_at</text>
+<rect x="1150" y="840" width="250" height="324" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1150,870 V846 Q1150,840 1156,840 H1394 Q1400,840 1400,846 V870 Z" fill="#2E8B6A"/>
+<text x="1275" y="860" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">challenges</text>
+<text x="1160" y="890" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1202" y="890" font-size="13" fill="#1F2530">id</text>
+<text x="1160" y="910" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="910" font-size="13" fill="#1F2530">challenger_id</text>
+<text x="1160" y="930" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="930" font-size="13" fill="#1F2530">opponent_id</text>
+<text x="1202" y="950" font-size="13" fill="#1F2530">game_mode</text>
+<text x="1202" y="970" font-size="13" fill="#1F2530">question_ids</text>
+<text x="1202" y="990" font-size="13" fill="#1F2530">status</text>
+<text x="1160" y="1010" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="1010" font-size="13" fill="#1F2530">challenger_session_id</text>
+<text x="1160" y="1030" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="1030" font-size="13" fill="#1F2530">opponent_session_id</text>
+<text x="1202" y="1050" font-size="13" fill="#1F2530">challenger_score</text>
+<text x="1202" y="1070" font-size="13" fill="#1F2530">opponent_score</text>
+<text x="1160" y="1090" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1202" y="1090" font-size="13" fill="#1F2530">winner_id</text>
+<text x="1202" y="1110" font-size="13" fill="#1F2530">created_at</text>
+<text x="1202" y="1130" font-size="13" fill="#1F2530">expires_at</text>
+<text x="1202" y="1150" font-size="13" fill="#1F2530">finished_at</text>
+<rect x="1890" y="560" width="250" height="204" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1890,590 V566 Q1890,560 1896,560 H2134 Q2140,560 2140,566 V590 Z" fill="#B85C1E"/>
+<text x="2015" y="580" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">country_guess_games</text>
+<text x="1900" y="610" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1942" y="610" font-size="13" fill="#1F2530">id</text>
+<text x="1900" y="630" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1942" y="630" font-size="13" fill="#1F2530">user_id</text>
+<text x="1942" y="650" font-size="13" fill="#1F2530">started_at</text>
+<text x="1942" y="670" font-size="13" fill="#1F2530">paused_at</text>
+<text x="1942" y="690" font-size="13" fill="#1F2530">paused_ms</text>
+<text x="1942" y="710" font-size="13" fill="#1F2530">finished_at</text>
+<text x="1942" y="730" font-size="13" fill="#1F2530">correct_count</text>
+<text x="1942" y="750" font-size="13" fill="#1F2530">duration_ms</text>
+<rect x="1890" y="850" width="250" height="144" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1890,880 V856 Q1890,850 1896,850 H2134 Q2140,850 2140,856 V880 Z" fill="#B85C1E"/>
+<text x="2015" y="870" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">country_guess_rounds</text>
+<text x="1900" y="900" font-size="10" font-weight="700" fill="#6B7480">PK FK</text>
+<text x="1942" y="900" font-size="13" fill="#1F2530">game_id</text>
+<text x="1900" y="920" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1942" y="920" font-size="13" fill="#1F2530">position</text>
+<text x="1900" y="940" font-size="10" font-weight="700" fill="#6B7480">FK</text>
+<text x="1942" y="940" font-size="13" fill="#1F2530">country_id</text>
+<text x="1942" y="960" font-size="13" fill="#1F2530">status</text>
+<text x="1942" y="980" font-size="13" fill="#1F2530">last_answer</text>
+<rect x="1890" y="1080" width="250" height="124" rx="6" fill="#FFFFFF" stroke="#C9CFD8" stroke-width="1.5"/>
+<path d="M1890,1110 V1086 Q1890,1080 1896,1080 H2134 Q2140,1080 2140,1086 V1110 Z" fill="#2F6DB5"/>
+<text x="2015" y="1100" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">guess_countries</text>
+<text x="1900" y="1130" font-size="10" font-weight="700" fill="#6B7480">PK</text>
+<text x="1942" y="1130" font-size="13" fill="#1F2530">id</text>
+<text x="1942" y="1150" font-size="13" fill="#1F2530">name</text>
+<text x="1942" y="1170" font-size="13" fill="#1F2530">map_countries</text>
+<text x="1942" y="1190" font-size="13" fill="#1F2530">aliases</text>
+<rect x="40" y="560" width="600" height="190" rx="6" fill="#F6F7F9" stroke="#E2E5EA"/>
+<text x="60" y="588" font-size="13" font-weight="700" fill="#1F2530">Entity colors</text>
+<text x="370" y="588" font-size="13" font-weight="700" fill="#1F2530">Relationships</text>
+<rect x="60" y="600" width="16" height="16" rx="3" fill="#2F6DB5"/>
+<text x="86" y="613" font-size="13" fill="#1F2530">Content (questions)</text>
+<rect x="60" y="624" width="16" height="16" rx="3" fill="#B85C1E"/>
+<text x="86" y="637" font-size="13" fill="#1F2530">Games and answers</text>
+<rect x="60" y="648" width="16" height="16" rx="3" fill="#7B52AB"/>
+<text x="86" y="661" font-size="13" fill="#1F2530">Users, XP and achievements</text>
+<rect x="60" y="672" width="16" height="16" rx="3" fill="#2E8B6A"/>
+<text x="86" y="685" font-size="13" fill="#1F2530">Daily and friend challenges</text>
+<line x1="370" y1="608" x2="426" y2="608" stroke="#4A5361" stroke-width="1.5"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="379.0" y1="601.0" x2="379.0" y2="615.0"/><line x1="385.0" y1="601.0" x2="385.0" y2="615.0"/></g>
+<text x="440" y="612" font-size="13" fill="#1F2530">exactly one</text>
+<line x1="370" y1="632" x2="426" y2="632" stroke="#4A5361" stroke-width="1.5"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="379.0" y1="625.0" x2="379.0" y2="639.0"/><circle cx="390.0" cy="632.0" r="5" fill="#FFFFFF"/></g>
+<text x="440" y="636" font-size="13" fill="#1F2530">zero or one</text>
+<line x1="370" y1="656" x2="426" y2="656" stroke="#4A5361" stroke-width="1.5"/>
+<g stroke="#4A5361" stroke-width="1.5" fill="none"><line x1="384.0" y1="656.0" x2="370.0" y2="663.0"/><line x1="384.0" y1="656.0" x2="370.0" y2="656.0"/><line x1="384.0" y1="656.0" x2="370.0" y2="649.0"/><circle cx="390.0" cy="656.0" r="5" fill="#FFFFFF"/></g>
+<text x="440" y="660" font-size="13" fill="#1F2530">zero or many</text>
+<text x="60" y="728" font-size="12" fill="#6B7480">PK = primary key · FK = foreign key · NULL user_id = guest player</text>
+</svg>
