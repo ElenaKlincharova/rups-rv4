@@ -6,12 +6,14 @@ export { default as CardsModal } from './components/CardsModal';
 export type { CardsModalProps } from './components/CardsModal';
 export { default as CountryGuessPanel } from './components/CountryGuessPanel';
 export type { CountryGuessPanelProps } from './components/CountryGuessPanel';
-export { default as EuropeMap } from './components/EuropeMap';
+export { default as GameMap, EUROPE_MAP_CONFIG, WORLD_MAP_CONFIG } from './components/EuropeMap';
 export type {
-  EuropeMapClickEvent,
-  EuropeMapDisplay,
-  EuropeMapProps,
-  EuropeMapRefHandle,
+  GameMapClickEvent,
+  GameMapConfig,
+  GameMapDisplay,
+  GameMapProps,
+  GameMapRefHandle,
+  GameMapView,
 } from './components/EuropeMap';
 export { default as FloatingPanel } from './components/FloatingPanel';
 export type { FloatingPanelPosition, FloatingPanelProps } from './components/FloatingPanel';

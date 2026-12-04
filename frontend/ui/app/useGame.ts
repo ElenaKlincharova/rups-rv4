@@ -2,7 +2,7 @@ import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
 import type { ReactNode } from "react";
 import { QuestionType, type CountryGuessQuestion, type LngLat, type Question } from "@/api/types";
-import type { EuropeMapDisplay } from "@meridiani/components";
+import type { GameMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
 
 export const GAME_MODES = [
@@ -31,7 +31,7 @@ export const GAME_MODES = [
   name: string;
   description: string;
   icon: string;
-  display: EuropeMapDisplay;
+  display: GameMapDisplay;
 } & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" }))[];
 
 export type GameMode = (typeof GAME_MODES)[number];

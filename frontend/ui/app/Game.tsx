@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type {
-  EuropeMapClickEvent,
-  EuropeMapDisplay,
-  EuropeMapRefHandle,
+  GameMapClickEvent,
+  GameMapDisplay,
+  GameMapRefHandle,
   QuestionFeedback,
 } from '@meridiani/components';
 import {
   Card,
   CardsModal,
   CountryGuessPanel,
-  EuropeMap,
+  GameMap,
   FloatingPanel,
   GameButton,
   GameplayInstructions,
@@ -21,6 +21,7 @@ import {
   PlayerScore,
   QuestionPanel,
   ResultSummary,
+  WORLD_MAP_CONFIG,
 } from '@meridiani/components';
 import type {
   LeaderboardContent,
@@ -46,6 +47,8 @@ import AppLoadingSpinner from './AppLoadingSpinner';
 import AuthDialog from './AuthDialog';
 import PointsAward from './PointsAward';
 import styles from './page.module.css';
+import worldGeo from '@/api/world.geo.json';
+import type { FeatureCollection } from 'geojson';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl('maplibre-gl-worker.mjs');
@@ -71,7 +74,7 @@ const LEADERBOARD_TABS = GAME_MODES.filter((mode) => mode.kind === 'map').map(({
 const maxPointsPerQuestion = 1000;
 const pointsPerCountryHit = 1;
 const STOPWATCH_INTERVAL_MS = 100;
-const DEFAULT_DISPLAY: EuropeMapDisplay = { country: true };
+const DEFAULT_DISPLAY: GameMapDisplay = { country: true };
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 
@@ -79,13 +82,13 @@ function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
   const currentPlayer = auth.user?.username ?? gameText.playerName;
-  const mapRef = useRef<EuropeMapRefHandle>(null);
+  const mapRef = useRef<GameMapRefHandle>(null);
   const gameStateRef = useRef(game.phase);
   const selectedMarker = useRef<Marker | null>(null);
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
-  const [geojson, setGeojson] = useState(getBundledMapGeoData);
+  const [geojson, setGeojson] = useState(() => worldGeo as FeatureCollection);
   const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -207,7 +210,7 @@ function Game() {
     }
   };
 
-  const selectMapLocation = (data: EuropeMapClickEvent) => {
+  const selectMapLocation = (data: GameMapClickEvent) => {
     if (game.phase !== 'started' || isCountryGuess || isAnswerSubmitted || checkingAnswer.current) {
       return;
     }
@@ -499,10 +502,11 @@ function Game() {
   return (
     <main className={styles.shell}>
       <div className={styles.map}>
-        <EuropeMap
+        <GameMap
           key={mapDataVersion}
           ref={mapRef}
           geojson={geojson}
+          config={WORLD_MAP_CONFIG}
           display={display}
           style={{ width: '100vw', height: '100vh' }}
           onClick={selectMapLocation}
