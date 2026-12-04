@@ -62,6 +62,28 @@ export const questions = pgTable("questions", {
   country: text("country"),
 });
 
+// Ena seja predstavlja eno začeto igro. Vprašanja so shranjena ločeno,
+// da lahko strežnik preveri, ali odgovor pripada tej igri
+export const gameSessions = pgTable("game_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  gameMode: varchar("game_mode", { length: 30 }).notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const gameSessionQuestions = pgTable(
+  "game_session_questions",
+  {
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => gameSessions.id, { onDelete: "cascade" }),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.gameId, t.position] })],
+);
+
 export const guessCountries = pgTable("guess_countries", {
   // Brez samodejnega štetja, ker seed določi stalne številke držav
   id: integer("id").primaryKey(),
@@ -74,14 +96,15 @@ export const guessCountries = pgTable("guess_countries", {
 
 export const countryGuessGames = pgTable("country_guess_games", {
   id: uuid("id").primaryKey().defaultRandom(),
-  // Gostujoče igre nimajo uporabnika; prijavljene igre se povežejo z računom
-  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   // Nastavljen, dokler je igra začasno ustavljena
   pausedAt: timestamp("paused_at", { withTimezone: true }),
   // Skupen čas prejšnjih pavz, ki se ne šteje v čas igre
   pausedMs: integer("paused_ms").notNull().default(0),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
+  userId: uuid("user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
 });
 
 export const countryGuessRoundStatus = pgEnum("country_guess_round_status", ["pending", "correct", "skipped"]);

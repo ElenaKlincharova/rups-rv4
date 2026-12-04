@@ -1,11 +1,11 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { Router } from "express";
-import { optionalAuth } from "../auth.js";
 import { db } from "../db/index.js";
-import { questions } from "../db/schema.js";
+import { gameSessionQuestions, questions } from "../db/schema.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Način igre na frontendu in kategorija vprašanj, ki jo uporablja
 const gameModeCategories = {
@@ -27,7 +27,6 @@ const isLngLat = (value: unknown): value is LngLat => {
 };
 
 export const questionsRouter = Router();
-questionsRouter.use(optionalAuth);
 
 questionsRouter.get("/", async (req, res) => {
   const { type } = req.query;
@@ -53,9 +52,21 @@ questionsRouter.get("/", async (req, res) => {
 });
 
 questionsRouter.post("/check", async (req, res) => {
-  const { questionId, answer } = (req.body ?? {}) as Record<string, unknown>;
-  if (!Number.isInteger(questionId) || !isLngLat(answer)) {
-    res.status(400).json({ error: "Telo zahteve mora vsebovati questionId in answer z lng in lat" });
+  const { gameId, questionId, answer } = (req.body ?? {}) as Record<string, unknown>;
+  if (typeof gameId !== "string" || !UUID_PATTERN.test(gameId) || !Number.isInteger(questionId) || !isLngLat(answer)) {
+    res.status(400).json({ error: "Telo zahteve mora vsebovati gameId, questionId in answer z lng in lat" });
+    return;
+  }
+
+  // Preveri, da je vprašanje del seje, ki jo je začel uporabnik
+  const [sessionQuestion] = await db
+    .select({ questionId: gameSessionQuestions.questionId })
+    .from(gameSessionQuestions)
+    .where(and(eq(gameSessionQuestions.gameId, gameId), eq(gameSessionQuestions.questionId, questionId as number)))
+    .limit(1);
+
+  if (!sessionQuestion) {
+    res.status(404).json({ error: "Vprašanje ne pripada tej igralni seji" });
     return;
   }
 
