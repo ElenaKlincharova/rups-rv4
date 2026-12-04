@@ -1,0 +1,38 @@
+.toggle {
+  composes: focusRing from '../shared.module.css';
+
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: var(--border-glass);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-floating);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 140ms;
+}
+
+.toggle:hover {
+  transform: translateY(-2px);
+}
+
+.toggle svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    transition: none;
+  }
+}

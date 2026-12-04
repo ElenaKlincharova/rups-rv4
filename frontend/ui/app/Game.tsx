@@ -21,6 +21,7 @@ import {
   PlayerScore,
   QuestionPanel,
   ResultSummary,
+  ThemeToggle,
   WORLD_MAP_CONFIG,
 } from '@meridiani/components';
 import type {
@@ -579,6 +580,9 @@ function Game() {
           <AccountControls user={auth.user} onLogin={() => setIsAuthOpen(true)} onLogout={auth.logout} />
         </FloatingPanel>
       )}
+      <FloatingPanel position="bottom-right" priority="high" className={styles.bottomControls}>
+        <ThemeToggle label={gameText.controls.themeToggleLabel} />
+      </FloatingPanel>
       {gameState === 'started' && (
         <FloatingPanel position="top-left" priority="high" className={styles.gameControls}>
           <span className={styles.activeMode}>{game.activeMode?.name}</span>

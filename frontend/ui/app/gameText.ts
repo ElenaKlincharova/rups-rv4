@@ -125,6 +125,7 @@ export const gameText = {
     ],
   },
   controls: {
+    themeToggleLabel: 'Preklopi temni način',
     pause: 'Začasno ustavi igro',
     stop: 'Končaj igro',
     back: 'Nazaj',

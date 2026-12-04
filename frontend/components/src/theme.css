@@ -1,16 +1,314 @@
 :root {
+  color-scheme: light;
   --color-primary: #4568d4;
   --color-primary-hover: #3455bd;
+  --color-on-primary: #fff;
   --color-focus: #ffd66b;
+  --color-eyebrow: #526bc0;
+  --color-accent-text: #385eae;
+
+  /* Text */
   --color-text: #17213d;
-  --color-muted: #68738e;
   --color-text-strong: #28334f;
-  --color-border: #e4e9f4;
+  --color-text-soft: #424a56;
+  --color-muted: #68738e;
+  --color-subtle: #8790a7;
+
+  /* Surfaces and lines */
+  --color-background: #fff;
   --color-surface: #fff;
   --color-card: #f7f9ff;
+  --color-results-panel: transparent;
+  --color-results-card: rgb(255 255 255 / 84%);
+  --color-border: #e4e9f4;
+  --color-divider: #edf0f7;
+  --color-scrim: rgb(17 28 54 / 48%);
+  --color-card-translucent: rgb(255 255 255 / 84%);
+  --color-track: rgb(40 45 55 / 12%);
+  --color-track-empty: #d7d9de;
+  --color-tint: rgb(40 45 55 / 8%);
+  --color-halo: rgb(255 255 255 / 85%);
+
+  /* Form fields */
+  --color-field: #fff;
+  --color-field-border: #d5dcec;
+  --color-field-border-hover: #b9c4dc;
+
+  /* Accents, chips and selection */
+  --color-chip: #e8edff;
+  --color-selected: #eff6ff;
+  --color-selected-border: #b6d2ff;
+  --color-badge: #dceaff;
+  --color-badge-text: #4167b7;
+  --color-badge-border: #d8e6ff;
+  --color-hover-border: #9eb4f6;
+  --color-score: #2878c7;
+  --color-score-bg: #e8f1fa;
+  --color-avatar-bg: #e4e9f4;
+  --color-avatar-text: #4559a4;
+  --color-gold: #e4a300;
+  --color-gold-bg: #fff9e8;
+  --color-gold-icon-bg: #fff3cc;
+  --color-bronze-bg: #fff4ed;
+
+  /* Buttons */
+  --color-disabled: #aeb8d0;
+  --color-on-disabled: #fff;
+  --color-help: #28334f;
+  --color-help-hover: #17213d;
+  --color-on-help: #fff;
+  --color-stop: #b9414b;
+  --color-stop-hover: #96313a;
+  --color-on-stop: #fff;
+  --color-action-strong: #111;
+  --color-action-strong-hover: #303030;
+  --color-spinner-track: #d1d5db;
+  --color-spinner: #2563eb;
+
+  /* Status */
+  --color-success: #16845b;
+  --color-success-fill: #16845b;
+  --color-success-bg: #e6f4ea;
+  --color-success-border: #9acfac;
+  --color-success-container: #dcfce7;
+  --color-on-success-container: #166534;
+  --color-warning: #a8750e;
+  --color-warning-fill: #d99a19;
+  --color-warning-bg: #fff5d6;
+  --color-warning-border: #e5c76b;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #92400e;
+  --color-error: #b3261e;
+  --color-error-fill: #d64b4b;
+  --color-error-bg: #fbe9e9;
+  --color-error-border: #e4a0a5;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #991b1b;
+
+  /* Borders, radius and shadows */
+  --radius-card: 1rem;
   --border-glass: 1px solid rgb(255 255 255 / 80%);
   --shadow-button: 0 0.75rem 2rem rgb(35 57 125 / 28%);
   --shadow-floating: 0 0.5rem 1.5rem rgb(20 37 74 / 15%);
   --shadow-panel: 0 1.5rem 5rem rgb(9 20 48 / 30%);
-  --radius-card: 1rem;
+  --shadow-card: 0 8px 28px rgb(20 30 45 / 15%);
+  --shadow-card-hover: 0 0.75rem 2rem rgb(54 78 145 / 12%);
+  --shadow-question: 0 0.75rem 2rem rgb(20 37 74 / 18%);
+
+  /* Map controls and popup */
+  --map-control-bg: #fff;
+  --map-attribution-bg: rgb(255 255 255 / 50%);
+  --map-attribution-text: rgb(0 0 0 / 75%);
+  --map-control-filter: none;
+  --popup-accent-mix: 100%;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* Brand */
+  --color-primary: #bac3ff;
+  --color-primary-hover: #d6dbff;
+  --color-on-primary: #0b1f8f;
+  --color-eyebrow: #bac3ff;
+  --color-accent-text: #bac3ff;
+
+  /* Text */
+  --color-text: #e3e1ec;
+  --color-text-strong: #f4f2fb;
+  --color-text-soft: #cfd0df;
+  --color-muted: #b4b5c5;
+  --color-subtle: #8f90a0;
+
+  /* Surfaces and lines */
+  --color-background: #12131a;
+  --color-surface: #0d0e15;
+  --color-card: #1a1b23;
+  --color-results-panel: rgb(0 0 0 / 70%);
+  --color-results-card: rgb(0 0 0 / 70%);
+  --color-border: #444654;
+  --color-divider: #282a34;
+  --color-scrim: rgb(0 0 0 / 62%);
+  --color-card-translucent: rgb(26 27 35 / 84%);
+  --color-track: rgb(255 255 255 / 14%);
+  --color-track-empty: #444654;
+  --color-tint: rgb(255 255 255 / 8%);
+  --color-halo: rgb(0 0 0 / 65%);
+
+  /* Form fields */
+  --color-field: #12131a;
+  --color-field-border: #444654;
+  --color-field-border-hover: #8f90a0;
+
+  /* Accents, chips and selection */
+  --color-chip: #3a4375;
+  --color-selected: #1f2340;
+  --color-selected-border: #4a5599;
+  --color-badge: #3a4375;
+  --color-badge-text: #dde1ff;
+  --color-badge-border: #3a4375;
+  --color-hover-border: #6b7be0;
+  --color-score: #bac3ff;
+  --color-score-bg: #3a4375;
+  --color-avatar-bg: #292932;
+  --color-avatar-text: #bac3ff;
+  --color-gold: #f2c46d;
+  --color-gold-bg: #221e12;
+  --color-gold-icon-bg: #3a2f10;
+  --color-bronze-bg: #241a15;
+
+  /* Buttons */
+  --color-disabled: #33343d;
+  --color-on-disabled: #8f90a0;
+  --color-help: #33343d;
+  --color-help-hover: #444654;
+  --color-on-help: #e3e1ec;
+  --color-stop: #ffb4ab;
+  --color-stop-hover: #ffcdc7;
+  --color-on-stop: #690005;
+  --color-action-strong: #bac3ff;
+  --color-action-strong-hover: #d6dbff;
+  --color-spinner-track: #444654;
+  --color-spinner: #bac3ff;
+
+  /* Status */
+  --color-success: #7fd9a8;
+  --color-success-fill: #35a373;
+  --color-success-bg: #12281d;
+  --color-success-border: #1b6b46;
+  --color-success-container: #1b6b46;
+  --color-on-success-container: #d6f3e3;
+  --color-warning: #f2c46d;
+  --color-warning-fill: #e8a93a;
+  --color-warning-bg: #2b2008;
+  --color-warning-border: #9a5b00;
+  --color-warning-container: #9a5b00;
+  --color-on-warning-container: #ffe8c2;
+  --color-error: #ffb4ab;
+  --color-error-fill: #ff8f86;
+  --color-error-bg: #2e1013;
+  --color-error-border: #93000a;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+
+  /* Borders, radius and shadows */
+  --border-glass: 1px solid #444654;
+  --shadow-button: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+  --shadow-floating: 0 0.5rem 1.5rem rgb(0 0 0 / 45%);
+  --shadow-panel: 0 1.5rem 5rem rgb(0 0 0 / 60%);
+  --shadow-card: 0 8px 28px rgb(0 0 0 / 50%);
+  --shadow-card-hover: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+  --shadow-question: 0 0.75rem 2rem rgb(0 0 0 / 50%);
+
+  /* Map controls and popup */
+  --map-control-bg: #0d0e15;
+  --map-attribution-bg: rgb(13 14 21 / 70%);
+  --map-attribution-text: rgb(227 225 236 / 75%);
+  --map-control-filter: invert(1) brightness(0.9);
+  --popup-accent-mix: 55%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    /* Brand */
+    --color-primary: #bac3ff;
+    --color-primary-hover: #d6dbff;
+    --color-on-primary: #0b1f8f;
+    --color-eyebrow: #bac3ff;
+    --color-accent-text: #bac3ff;
+
+    /* Text */
+    --color-text: #e3e1ec;
+    --color-text-strong: #f4f2fb;
+    --color-text-soft: #cfd0df;
+    --color-muted: #b4b5c5;
+    --color-subtle: #8f90a0;
+
+    /* Surfaces and lines */
+    --color-background: #12131a;
+    --color-surface: #0d0e15;
+    --color-card: #1a1b23;
+    --color-results-panel: rgb(0 0 0 / 70%);
+    --color-results-card: rgb(0 0 0 / 70%);
+    --color-border: #444654;
+    --color-divider: #282a34;
+    --color-scrim: rgb(0 0 0 / 62%);
+    --color-card-translucent: rgb(26 27 35 / 84%);
+    --color-track: rgb(255 255 255 / 14%);
+    --color-track-empty: #444654;
+    --color-tint: rgb(255 255 255 / 8%);
+    --color-halo: rgb(0 0 0 / 65%);
+
+    /* Form fields */
+    --color-field: #12131a;
+    --color-field-border: #444654;
+    --color-field-border-hover: #8f90a0;
+
+    /* Accents, chips and selection */
+    --color-chip: #3a4375;
+    --color-selected: #1f2340;
+    --color-selected-border: #4a5599;
+    --color-badge: #3a4375;
+    --color-badge-text: #dde1ff;
+    --color-badge-border: #3a4375;
+    --color-hover-border: #6b7be0;
+    --color-score: #bac3ff;
+    --color-score-bg: #3a4375;
+    --color-avatar-bg: #292932;
+    --color-avatar-text: #bac3ff;
+    --color-gold: #f2c46d;
+    --color-gold-bg: #221e12;
+    --color-gold-icon-bg: #3a2f10;
+    --color-bronze-bg: #241a15;
+
+    /* Buttons */
+    --color-disabled: #33343d;
+    --color-on-disabled: #8f90a0;
+    --color-help: #33343d;
+    --color-help-hover: #444654;
+    --color-on-help: #e3e1ec;
+    --color-stop: #ffb4ab;
+    --color-stop-hover: #ffcdc7;
+    --color-on-stop: #690005;
+    --color-action-strong: #bac3ff;
+    --color-action-strong-hover: #d6dbff;
+    --color-spinner-track: #444654;
+    --color-spinner: #bac3ff;
+
+    /* Status */
+    --color-success: #7fd9a8;
+    --color-success-fill: #35a373;
+    --color-success-bg: #12281d;
+    --color-success-border: #1b6b46;
+    --color-success-container: #1b6b46;
+    --color-on-success-container: #d6f3e3;
+    --color-warning: #f2c46d;
+    --color-warning-fill: #e8a93a;
+    --color-warning-bg: #2b2008;
+    --color-warning-border: #9a5b00;
+    --color-warning-container: #9a5b00;
+    --color-on-warning-container: #ffe8c2;
+    --color-error: #ffb4ab;
+    --color-error-fill: #ff8f86;
+    --color-error-bg: #2e1013;
+    --color-error-border: #93000a;
+    --color-error-container: #93000a;
+    --color-on-error-container: #ffdad6;
+
+    /* Borders, radius and shadows */
+    --border-glass: 1px solid #444654;
+    --shadow-button: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+    --shadow-floating: 0 0.5rem 1.5rem rgb(0 0 0 / 45%);
+    --shadow-panel: 0 1.5rem 5rem rgb(0 0 0 / 60%);
+    --shadow-card: 0 8px 28px rgb(0 0 0 / 50%);
+    --shadow-card-hover: 0 0.75rem 2rem rgb(0 0 0 / 45%);
+    --shadow-question: 0 0.75rem 2rem rgb(0 0 0 / 50%);
+
+    /* Map controls and popup */
+    --map-control-bg: #0d0e15;
+    --map-attribution-bg: rgb(13 14 21 / 70%);
+    --map-attribution-text: rgb(227 225 236 / 75%);
+    --map-control-filter: invert(1) brightness(0.9);
+    --popup-accent-mix: 55%;
+  }
 }
