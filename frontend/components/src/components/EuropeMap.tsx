@@ -13,6 +13,8 @@ import {
 import styles from './EuropeMap.module.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, LineString, Position } from 'geojson';
+import { useTheme } from '../theme';
+import { applyMapTheme } from './mapTheme';
 
 const NOTHING_FILTER: ExpressionSpecification = [
   '==',
@@ -356,6 +358,7 @@ const createMap = (
 
 const GameMap = ({ ref, ...props }: GameMapProps) => {
   const { display, geojson, config = EUROPE_MAP_CONFIG, onClick, onLoaded, ...rest } = props;
+  const { theme } = useTheme();
 
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<MapGL>(null);
@@ -412,6 +415,21 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
       }
     };
   }, []);
+
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map) return;
+
+    const applyTheme = () => applyMapTheme(map, theme);
+    map.on('style.load', applyTheme);
+    map.on('load', applyTheme);
+    if (map.isStyleLoaded()) applyTheme();
+
+    return () => {
+      map.off('style.load', applyTheme);
+      map.off('load', applyTheme);
+    };
+  }, [theme]);
 
   useImperativeHandle(
     ref,
