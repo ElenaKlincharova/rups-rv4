@@ -5,6 +5,7 @@ import type {
   LngLat,
   Question,
   QuestionAnswerFeedback,
+  QuestionGame,
 } from "./types";
 import {
   isInsideCountry,
@@ -118,6 +119,17 @@ export const getMockQuestionsForType = async (
       locationName,
     }),
   );
+
+let nextMockQuestionGameId = 0;
+
+export const createMockQuestionGame = async (
+  type: QuestionType,
+): Promise<QuestionGame> => ({
+  id: `mock-question-game-${++nextMockQuestionGameId}`,
+  questions: await getMockQuestionsForType(type),
+});
+
+export const finishMockQuestionGame = async (): Promise<void> => {};
 
 const MAX_POINTS = 1000;
 

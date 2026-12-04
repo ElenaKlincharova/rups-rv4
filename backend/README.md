@@ -49,7 +49,9 @@ API je na voljo na `http://localhost:8080/api`.
 | `POST /api/auth/login` | Preveri e-pošto in geslo ter vrne žeton in uporabnika |
 | `GET /api/auth/me` | Vrne prijavljenega uporabnika, potreben je žeton |
 | `GET /api/questions?type=cities\|countries` | Vrne 10 naključnih vprašanj brez pravilnega odgovora |
-| `POST /api/questions/check` | Preveri odgovor ter vrne pravilni odgovor in točke |
+| `POST /api/games` | Ustvari igralno sejo za način `cities` ali `countries` in vrne vprašanja |
+| `POST /api/questions/check` | Preveri odgovor v igralni seji; zahteva `gameId`, `questionId` ter `answer` z `lng` in `lat` |
+| `POST /api/games/:id/finish` | Zaključi igralno sejo in shrani končni rezultat |
 | `GET /api/leaderboard?gameModeId=1` | Za zdaj vrne prazen seznam, ker rezultatov še ne shranjujemo |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |

@@ -36,7 +36,11 @@ import {
   skipCountry,
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
-import { checkQuestionAnswer, getQuestionsForType } from '@/service/questionsService';
+import {
+  checkQuestionAnswer,
+  createQuestionGame,
+  finishQuestionGame,
+} from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
 import { useAuth } from './AuthProvider';
@@ -166,13 +170,20 @@ function Game() {
     dispatch({ type: 'loading', modeId: mode.id });
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
-      const questions = mode.kind === 'countryGuess' ? (countryGuessGame?.questions ?? []) : await getQuestionsForType(mode.type);
+      const questionGame = mode.kind === 'map' ? await createQuestionGame(mode.type) : null;
+      const questions = countryGuessGame?.questions ?? questionGame?.questions ?? [];
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
         return;
       }
-      dispatch({ type: 'modeLoaded', mode, questions, countryGuessGameId: countryGuessGame?.id });
+      dispatch({
+        type: 'modeLoaded',
+        mode,
+        questions,
+        mapGameId: questionGame?.id,
+        countryGuessGameId: countryGuessGame?.id,
+      });
     } catch (error) {
       if (requestId === modeRequestId.current) {
         dispatch({
@@ -204,6 +215,7 @@ function Game() {
     if (
       game.phase !== 'started' ||
       !currentQuestion ||
+      !game.mapGameId ||
       !game.selectedCoordinates ||
       !answer ||
       isAnswerSubmitted ||
@@ -217,6 +229,7 @@ function Game() {
     dispatch({ type: 'error', message: null });
     try {
       const result = await checkQuestionAnswer({
+        gameId: game.mapGameId,
         questionId: currentQuestion.id,
         answer: game.selectedCoordinates,
       });
@@ -301,10 +314,32 @@ function Game() {
     }
   };
 
-  const nextQuestion = () => {
+  const nextQuestion = async () => {
     if (!isAnswerSubmitted || checkingAnswer.current) return;
     if (game.questionIndex === game.questions.length - 1) {
-      dispatch({ type: 'phase', phase: 'completed' });
+      const gameId = game.mapGameId;
+      if (!gameId) return;
+
+      checkingAnswer.current = true;
+      const requestId = ++answerRequestId.current;
+      dispatch({ type: 'error', message: null });
+      try {
+        await finishQuestionGame(gameId);
+        if (requestId === answerRequestId.current) {
+          dispatch({ type: 'phase', phase: 'completed' });
+        }
+      } catch (error) {
+        if (requestId === answerRequestId.current) {
+          dispatch({
+            type: 'error',
+            message: gameText.errors.updateGame(errorMessage(error)),
+          });
+        }
+      } finally {
+        if (requestId === answerRequestId.current) {
+          checkingAnswer.current = false;
+        }
+      }
       return;
     }
     clearMap();
