@@ -1,5 +1,6 @@
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
+import { optionalAuth } from "../auth.js";
 import { db } from "../db/index.js";
 import { countryGuessGames, countryGuessRounds, guessCountries } from "../db/schema.js";
 import { isAcceptedCountryName } from "../countryGuess.js";
@@ -79,6 +80,7 @@ const endRound = async (
 };
 
 export const countryGuessRouter = Router();
+countryGuessRouter.use(optionalAuth);
 
 // Generira novo igro z naključnimi državami. Imena za odgovor ne pošlje, mapCountries pa frontend rabi za označevanje.
 countryGuessRouter.post("/games", async (_req, res) => {
@@ -92,7 +94,7 @@ countryGuessRouter.post("/games", async (_req, res) => {
       throw httpError(503, "V bazi ni držav. Poženi npm run db:seed.");
     }
 
-    const [game] = await tx.insert(countryGuessGames).values({}).returning({ id: countryGuessGames.id });
+    const [game] = await tx.insert(countryGuessGames).values({ userId: res.locals.userId ?? null }).returning({ id: countryGuessGames.id });
     await tx.insert(countryGuessRounds).values(
       countries.map(({ id }, position) => ({ gameId: game.id, position, countryId: id })),
     );

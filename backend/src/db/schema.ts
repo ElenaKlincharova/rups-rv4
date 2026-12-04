@@ -74,6 +74,8 @@ export const guessCountries = pgTable("guess_countries", {
 
 export const countryGuessGames = pgTable("country_guess_games", {
   id: uuid("id").primaryKey().defaultRandom(),
+  // Gostujoče igre nimajo uporabnika; prijavljene igre se povežejo z računom
+  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   // Nastavljen, dokler je igra začasno ustavljena
   pausedAt: timestamp("paused_at", { withTimezone: true }),

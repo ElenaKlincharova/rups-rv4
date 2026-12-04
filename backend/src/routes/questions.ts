@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { Router } from "express";
+import { optionalAuth } from "../auth.js";
 import { db } from "../db/index.js";
 import { questions } from "../db/schema.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
@@ -26,6 +27,7 @@ const isLngLat = (value: unknown): value is LngLat => {
 };
 
 export const questionsRouter = Router();
+questionsRouter.use(optionalAuth);
 
 questionsRouter.get("/", async (req, res) => {
   const { type } = req.query;
