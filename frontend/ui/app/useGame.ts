@@ -61,6 +61,7 @@ export type GameData = {
   loadingModeId: number | null;
   error: string | null;
   elapsedMs: number;
+  mapGameId: string | null;
   countryGuessGameId: string | null;
 };
 
@@ -69,7 +70,13 @@ export type GameAction =
   | { type: "phase"; phase: GamePhase }
   | { type: "error"; message: string | null }
   | { type: "loading"; modeId: number | null }
-  | { type: "modeLoaded"; mode: GameMode; questions: GameData["questions"]; countryGuessGameId?: string }
+  | {
+      type: "modeLoaded";
+      mode: GameMode;
+      questions: GameData["questions"];
+      mapGameId?: string;
+      countryGuessGameId?: string;
+    }
   | { type: "selectAnswer"; coordinates: LngLat; answer: string }
   | {
       type: "submitAnswer";
@@ -100,6 +107,7 @@ export const initialGameData = (phase: GamePhase = "ready"): GameData => ({
   loadingModeId: null,
   error: null,
   elapsedMs: 0,
+  mapGameId: null,
   countryGuessGameId: null,
 });
 
@@ -119,6 +127,7 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
         phase: "started",
         activeMode: action.mode,
         questions: action.questions,
+        mapGameId: action.mapGameId ?? null,
         countryGuessGameId: action.countryGuessGameId ?? null,
       };
     case "selectAnswer":

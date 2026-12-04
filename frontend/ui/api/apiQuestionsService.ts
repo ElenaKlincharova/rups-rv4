@@ -5,6 +5,7 @@ import type {
   LngLat,
   Question,
   QuestionAnswerFeedback,
+  QuestionGame,
   QuestionType,
 } from './types';
 
@@ -66,6 +67,45 @@ export const checkQuestionAnswer = async (
     points: data.points,
     distanceKm: data.distanceKm,
   };
+};
+
+export const createQuestionGame = async (type: QuestionType): Promise<QuestionGame> => {
+  const data = await requestJson('/games', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type }),
+  });
+
+  if (
+    !isRecord(data) ||
+    typeof data.id !== 'string' ||
+    !Array.isArray(data.questions) ||
+    !data.questions.every(isQuestion)
+  ) {
+    throw new TypeError('Invalid question game returned by the API');
+  }
+
+  return { id: data.id, questions: data.questions };
+};
+
+export const finishQuestionGame = async (gameId: string): Promise<void> => {
+  const data = await requestJson(`/games/${encodeURIComponent(gameId)}/finish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+
+  if (
+    !isRecord(data) ||
+    data.id !== gameId ||
+    typeof data.finishedAt !== 'string' ||
+    typeof data.totalPoints !== 'number' ||
+    !Number.isFinite(data.totalPoints) ||
+    typeof data.correctAnswers !== 'number' ||
+    !Number.isFinite(data.correctAnswers)
+  ) {
+    throw new TypeError('Invalid question game result returned by the API');
+  }
 };
 
 export const getQuestionsForType = async (type: QuestionType): Promise<Question[]> => {

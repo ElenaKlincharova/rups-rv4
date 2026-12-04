@@ -47,6 +47,16 @@
   outline: 2px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
 }
 
+:global(:root[data-theme='dark']) .input {
+  color: #000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme='light'])) .input {
+    color: #000;
+  }
+}
+
 /* Na telefonu napis zemljevida (MapLibre) sicer prekrije vnosno polje */
 @media (max-width: 600px) {
   .panel {

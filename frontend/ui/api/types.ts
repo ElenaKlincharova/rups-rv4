@@ -46,7 +46,13 @@ export interface Question {
   locationName?: string;
 }
 
+export interface QuestionGame {
+  id: string;
+  questions: Question[];
+}
+
 export interface CheckQuestionAnswer {
+  gameId: string;
   questionId: number;
   answer: LngLat;
 }
