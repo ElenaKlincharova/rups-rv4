@@ -11,12 +11,10 @@ const QUESTIONS_PER_GAME = 10;
 type MockCountry = {
   id: number;
   name: string;
-  // Imena držav v europe.geo.json. Ciper je tam razdeljen na tri dele.
   mapCountries: string[];
   aliases?: string[];
 };
 
-// Mikrodržave (Monako, Vatikan, San Marino, Lihtenštajn) so na zemljevidu premajhne za označevanje
 const MOCK_COUNTRIES: readonly MockCountry[] = [
   { id: 1, name: "Albanija", mapCountries: ["Albania"] },
   { id: 2, name: "Andora", mapCountries: ["Andorra"] },
@@ -70,9 +68,9 @@ const MOCK_COUNTRIES: readonly MockCountry[] = [
     mapCountries: ["United Kingdom"],
     aliases: ["Velika Britanija", "VB"],
   },
+  { id: 44, name: "Antarktika", mapCountries: ["Antarctica"], aliases: ["Antarctica"] },
 ];
 
-// Velike črke, strešice in odvečni presledki ne štejejo kot napaka
 const normalizeAnswer = (answer: string) =>
   answer
     .normalize("NFD")

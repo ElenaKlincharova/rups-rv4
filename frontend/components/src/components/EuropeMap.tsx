@@ -1,13 +1,12 @@
-import React, { useEffect, useRef, useImperativeHandle } from 'react';
+import React, { useEffect, useMemo, useRef, useImperativeHandle } from 'react';
 import {
   Map as MapGL,
   NavigationControl,
   Marker,
   Popup,
-  LngLatBounds,
   type Point,
   type LayerSpecification,
-  type LngLat,
+  LngLat,
   type ExpressionSpecification,
 } from 'maplibre-gl';
 import styles from './EuropeMap.module.css';
@@ -15,6 +14,17 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import type { Feature, FeatureCollection, GeoJsonProperties, Geometry, LineString, Position } from 'geojson';
 import { useTheme } from '../theme';
 import { applyMapTheme } from './mapTheme';
+import {
+  buildSmallPieces,
+  combinedFocusBounds,
+  isOnVisibleSide,
+  isPolarBounds,
+  nearestLng,
+  padBounds,
+  resolveCountryNames,
+  type Bounds,
+  type SmallPiece,
+} from './mapGeometry';
 
 const NOTHING_FILTER: ExpressionSpecification = [
   '==',
@@ -39,13 +49,27 @@ export type GameMapView = {
   zoom: number;
   minZoom?: number;
   maxZoom?: number;
+  fitWorld?: boolean;
 };
 
 export type GameMapConfig = {
   view: GameMapView;
   countryColors?: Record<string, string>;
   defaultCountryColor?: string;
+  focusPaddingRatio?: number;
+  focusMaxZoom?: number;
 };
+
+const DEFAULT_FOCUS_PADDING_RATIO = 0.5;
+const DEFAULT_FOCUS_MAX_ZOOM = 9;
+const FOCUS_DURATION_MS = 650;
+const SMALL_HIT_RADIUS_PX = 14;
+const SMALL_HIT_RADIUS_NEAR_POLYGON_PX = 6;
+const GLOBE_FILL_RATIO = 0.86;
+const GLOBE_MIN_ZOOM_SLACK = 0.3;
+
+const fitGlobeZoom = (width: number, height: number) =>
+  Math.log2((GLOBE_FILL_RATIO * Math.min(width, height) * Math.PI) / 512);
 
 export const EUROPE_MAP_CONFIG: GameMapConfig = {
   view: { center: [4, 52.5], zoom: 3.6, minZoom: 3, maxZoom: 10 },
@@ -70,8 +94,10 @@ export const EUROPE_MAP_CONFIG: GameMapConfig = {
 };
 
 export const WORLD_MAP_CONFIG: GameMapConfig = {
-  view: { center: [10, 25], zoom: 1.6, minZoom: 1, maxZoom: 10 },
+  view: { center: [15, 22], zoom: 1.8, minZoom: 1, maxZoom: 12, fitWorld: true },
   defaultCountryColor: DEFAULT_COUNTRY_COLOR,
+  focusPaddingRatio: DEFAULT_FOCUS_PADDING_RATIO,
+  focusMaxZoom: DEFAULT_FOCUS_MAX_ZOOM,
 };
 
 const PALETTE = ['#4bd472', '#da0468', '#d22a04', '#3807dc', '#d89206'];
@@ -120,7 +146,7 @@ export interface GameMapRefHandle {
   addPopup: (lngLat: LngLat, content: string) => Popup | null;
   clear: () => void;
   highlightCountries: (countries: string[] | null) => void;
-  showAnswerLocation: (lngLat: LngLat) => void;
+  showAnswerLocation: (lngLat: LngLat, guess?: LngLat) => void;
   addDottedLine: (start: LngLat, end: LngLat) => void;
 
   addAnswerMarker: (lngLat: LngLat) => Marker | null;
@@ -185,34 +211,6 @@ const updateSymbolVisibility = (map: MapGL, layer: LayerSpecification) => {
   }
 };
 
-const ringArea = (ring: Position[]) =>
-  Math.abs(
-    ring.reduce((sum, [lng, lat], index) => {
-      const [nextLng, nextLat] = ring[(index + 1) % ring.length];
-      return sum + lng * nextLat - nextLng * lat;
-    }, 0),
-  ) / 2;
-
-// Samo največji del države, da čezmorska ozemlja (npr. Francije) ne odmaknejo pogleda iz Evrope
-const countryBounds = (feature: Feature<Geometry, GeoJsonProperties>): LngLatBounds | null => {
-  const { geometry } = feature;
-  if (geometry.type !== 'Polygon' && geometry.type !== 'MultiPolygon') {
-    return null;
-  }
-
-  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
-  const mainland = polygons.reduce((largest, polygon) =>
-    ringArea(polygon[0]) > ringArea(largest[0]) ? polygon : largest,
-  );
-
-  const bounds = new LngLatBounds();
-  for (const [lng, lat] of mainland[0]) {
-    bounds.extend([lng, lat]);
-  }
-
-  return bounds;
-};
-
 const pointInRing = (point: LngLat, ring: Position[]) => {
   let inside = false;
 
@@ -233,8 +231,9 @@ const pointInRing = (point: LngLat, ring: Position[]) => {
 
 const containsPoint = (
   feature: Feature<Geometry, GeoJsonProperties>,
-  point: LngLat,
+  rawPoint: LngLat,
 ) => {
+  const point = rawPoint.wrap();
   const geometry = feature.geometry;
 
   if (geometry.type === 'Polygon') {
@@ -255,27 +254,129 @@ const containsPoint = (
   return false;
 };
 
+const mercatorY = (lat: number) => {
+  const sin = Math.sin((lat * Math.PI) / 180);
+  return 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
+};
+
+const zoomForBounds = (map: MapGL, bounds: Bounds) => {
+  const { clientWidth, clientHeight } = map.getContainer();
+  const widthFraction = Math.max((bounds.east - bounds.west) / 360, 1e-9);
+  const heightFraction = Math.max(Math.abs(mercatorY(bounds.south) - mercatorY(bounds.north)), 1e-9);
+  return Math.min(
+    Math.log2(clientWidth / (512 * widthFraction)),
+    Math.log2(clientHeight / (512 * heightFraction)),
+  );
+};
+
+type Camera = { center: [number, number]; zoom: number };
+
+const cameraForCountry = (map: MapGL, rawBounds: Bounds, config: GameMapConfig): Camera => {
+  const currentLng = map.getCenter().lng;
+  const maxZoom = Math.min(config.focusMaxZoom ?? DEFAULT_FOCUS_MAX_ZOOM, map.getMaxZoom());
+
+  if (isPolarBounds(rawBounds)) {
+    const pole = rawBounds.south <= -75 ? -1 : 1;
+    return { center: [nearestLng(0, currentLng), pole * 72], zoom: map.getMinZoom() };
+  }
+
+  const bounds = padBounds(rawBounds, config.focusPaddingRatio ?? DEFAULT_FOCUS_PADDING_RATIO);
+  let center: [number, number] = [(bounds.west + bounds.east) / 2, (bounds.south + bounds.north) / 2];
+  let zoom = zoomForBounds(map, bounds);
+
+  try {
+    const camera = map.cameraForBounds(
+      [
+        [bounds.west, bounds.south],
+        [bounds.east, bounds.north],
+      ],
+      { padding: 0 },
+    );
+    if (camera?.center && typeof camera.zoom === 'number' && Number.isFinite(camera.zoom)) {
+      const cameraCenter = LngLat.convert(camera.center);
+      center = [cameraCenter.lng, cameraCenter.lat];
+      zoom = camera.zoom;
+    }
+  } catch {
+  }
+
+  return {
+    center: [nearestLng(center[0], currentLng), center[1]],
+    zoom: Math.min(Math.max(zoom, map.getMinZoom()), maxZoom),
+  };
+};
+
+const baseZoom = (map: MapGL, config: GameMapConfig) => {
+  const { view } = config;
+  if (!view.fitWorld) return view.zoom;
+  const { clientWidth, clientHeight } = map.getContainer();
+  return Math.max(map.getMinZoom(), fitGlobeZoom(clientWidth, clientHeight));
+};
+
+const easeToBaseView = (map: MapGL, config: GameMapConfig) => {
+  const [lng, lat] = config.view.center;
+  map.easeTo({
+    center: [nearestLng(lng, map.getCenter().lng), lat],
+    zoom: baseZoom(map, config),
+    duration: FOCUS_DURATION_MS,
+  });
+};
+
+const findSmallPiece = (map: MapGL, point: Point, pieces: SmallPiece[], radius: number): SmallPiece | null => {
+  const center = map.getCenter();
+  let best: SmallPiece | null = null;
+  let bestScore = Infinity;
+
+  for (const piece of pieces) {
+    if (!isOnVisibleSide(center.lng, center.lat, piece.lng, piece.lat)) continue;
+
+    const lng = nearestLng(piece.lng, center.lng);
+    const middle = map.project([lng, piece.lat]);
+    const halfLng = map.project([lng + (piece.east - piece.west) / 2, piece.lat]);
+    const halfLat = map.project([lng, Math.min(85, piece.lat + (piece.north - piece.south) / 2)]);
+    const halfDiagonal = Math.hypot(halfLng.x - middle.x, halfLat.y - middle.y);
+
+    const distance = Math.hypot(middle.x - point.x, middle.y - point.y);
+    const score = distance - halfDiagonal;
+    if (score <= radius && score < bestScore) {
+      best = piece;
+      bestScore = score;
+    }
+  }
+
+  return best;
+};
+
 const createMap = (
   container: HTMLDivElement,
   { display, geojson, config = EUROPE_MAP_CONFIG }: MapProps,
 ): MapGL => {
   const { view } = config;
   const countryFillColor = buildCountryFillColor(geojson, config);
+  const fitZoom = view.fitWorld ? fitGlobeZoom(container.clientWidth, container.clientHeight) : null;
   const map = new MapGL({
     container,
     style: 'https://tiles.openfreemap.org/styles/liberty',
     center: view.center,
-    zoom: view.zoom,
-    minZoom: view.minZoom ?? 3,
+    zoom: fitZoom ?? view.zoom,
+    minZoom: fitZoom !== null ? Math.max(0.5, fitZoom - GLOBE_MIN_ZOOM_SLACK) : (view.minZoom ?? 3),
     maxZoom: view.maxZoom ?? 10,
     dragPan: true,
     scrollZoom: true,
     boxZoom: false,
     doubleClickZoom: false,
     keyboard: false,
-    touchZoomRotate: false,
+    touchZoomRotate: true,
     dragRotate: false,
   });
+  map.touchZoomRotate.disableRotation();
+
+  if (fitZoom !== null) {
+    map.on('resize', () => {
+      const nextFit = fitGlobeZoom(container.clientWidth, container.clientHeight);
+      map.setMinZoom(Math.max(0.5, nextFit - GLOBE_MIN_ZOOM_SLACK));
+    });
+  }
 
   map.once('style.load', () => {
     map.setProjection({ type: 'globe' });
@@ -367,6 +468,19 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
   const handlersRef = useRef({ onClick, onLoaded });
   const geojsonRef = useRef(geojson);
   const configRef = useRef(config);
+  const smallPiecesRef = useRef<SmallPiece[]>([]);
+  const countryNamesRef = useRef<Set<string>>(new Set());
+  const hasFocusedCountryRef = useRef(false);
+  const smallPieces = useMemo(() => buildSmallPieces(geojson), [geojson]);
+  const countryNames = useMemo(
+    () =>
+      new Set(
+        geojson.features
+          .map((feature) => feature.properties?.country)
+          .filter((name): name is string => typeof name === 'string'),
+      ),
+    [geojson],
+  );
   const answerColorRef = useRef(config.defaultCountryColor ?? DEFAULT_COUNTRY_COLOR);
 
   const getAnswerColor = (lngLat: LngLat) => {
@@ -383,7 +497,9 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
     handlersRef.current.onLoaded = onLoaded;
     geojsonRef.current = geojson;
     configRef.current = config;
-  }, [onClick, onLoaded, geojson, config]);
+    smallPiecesRef.current = smallPieces;
+    countryNamesRef.current = countryNames;
+  }, [onClick, onLoaded, geojson, config, smallPieces, countryNames]);
 
   useEffect(() => {
     if (mapContainer.current && !mapInstance.current) {
@@ -397,11 +513,25 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
           relevantFeatures.find((feature) => 'city' in feature.properties && 'country' in feature.properties) ??
           relevantFeatures.find((feature) => 'city' in feature.properties || 'country' in feature.properties);
 
+        let country: string | undefined = clickedFeature?.properties.country;
+        let lngLat = event.lngLat.wrap();
+
+        const nearSmall = findSmallPiece(
+          instance,
+          event.point,
+          smallPiecesRef.current,
+          country ? SMALL_HIT_RADIUS_NEAR_POLYGON_PX : SMALL_HIT_RADIUS_PX,
+        );
+        if (nearSmall && nearSmall.country !== country) {
+          country = nearSmall.country;
+          lngLat = new LngLat(nearSmall.lng, nearSmall.lat);
+        }
+
         handlersRef.current.onClick?.({
-          lngLat: event.lngLat,
+          lngLat,
           point: event.point,
           city: clickedFeature?.properties.city,
-          country: clickedFeature?.properties.country,
+          country,
         });
       });
 
@@ -462,16 +592,14 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
           map.setFilter('highlight-line', lineFilter(NOTHING_FILTER));
         }
 
-        map?.easeTo({
-          center: configRef.current.view.center,
-          zoom: configRef.current.view.zoom,
-          duration: 650,
-        });
+        hasFocusedCountryRef.current = false;
+        if (map) easeToBaseView(map, configRef.current);
       },
-      showAnswerLocation: (lngLat: LngLat) => {
+      showAnswerLocation: (answerLngLat: LngLat, guess?: LngLat) => {
         const map = mapInstance.current;
         if (!map?.getLayer('highlight-fill')) return;
 
+        const lngLat = answerLngLat.wrap();
         const feature = geojsonRef.current.features.find((feature) =>
           containsPoint(feature, lngLat),
         );
@@ -487,11 +615,33 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
         map.setFilter('highlight-fill', filter);
         map.setFilter('highlight-line', lineFilter(filter));
 
-        map.easeTo({
-          center: lngLat,
-          zoom: Math.min(map.getZoom() + 0.45, 6),
-          duration: 650,
-        });
+        const countryBoundsValue = feature ? combinedFocusBounds([feature]) : null;
+        hasFocusedCountryRef.current = true;
+
+        if (!countryBoundsValue) {
+          map.easeTo({
+            center: [nearestLng(lngLat.lng, map.getCenter().lng), lngLat.lat],
+            zoom: Math.min(Math.max(5, map.getMinZoom()), map.getMaxZoom()),
+            duration: FOCUS_DURATION_MS,
+          });
+          return;
+        }
+
+        let camera = cameraForCountry(map, countryBoundsValue, configRef.current);
+
+        if (guess) {
+          const guessLng = nearestLng(guess.wrap().lng, (countryBoundsValue.west + countryBoundsValue.east) / 2);
+          const withGuess: Bounds = {
+            west: Math.min(countryBoundsValue.west, guessLng),
+            east: Math.max(countryBoundsValue.east, guessLng),
+            south: Math.min(countryBoundsValue.south, guess.lat),
+            north: Math.max(countryBoundsValue.north, guess.lat),
+          };
+          const widened = cameraForCountry(map, withGuess, configRef.current);
+          if (camera.zoom - widened.zoom <= 1.5) camera = widened;
+        }
+
+        map.easeTo({ center: camera.center, zoom: camera.zoom, duration: FOCUS_DURATION_MS });
       },
       addDottedLine: (start, end) => {
         const map = mapInstance.current;
@@ -611,32 +761,31 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
         const map = mapInstance.current;
         if (!map?.getLayer('highlight-fill')) return;
 
-        const filter: ExpressionSpecification = countries
-          ? ['in', ['get', 'country'], ['literal', countries]]
+        const resolved = countries ? resolveCountryNames(countries, countryNamesRef.current) : null;
+
+        const filter: ExpressionSpecification = resolved
+          ? ['in', ['get', 'country'], ['literal', resolved]]
           : NOTHING_FILTER;
 
         map.setFilter('highlight-fill', filter);
         map.setFilter('highlight-line', lineFilter(filter));
 
-        if (!countries) {
+        if (!resolved) {
+          if (hasFocusedCountryRef.current) {
+            hasFocusedCountryRef.current = false;
+            easeToBaseView(map, configRef.current);
+          }
           return;
         }
 
-        const bounds = new LngLatBounds();
+        const bounds = combinedFocusBounds(
+          geojsonRef.current.features.filter((feature) => resolved.includes(feature.properties?.country)),
+        );
 
-        for (const feature of geojsonRef.current.features) {
-          if (countries.includes(feature.properties?.country)) {
-            const featureBounds = countryBounds(feature);
-            if (featureBounds) bounds.extend(featureBounds);
-          }
-        }
-
-        if (!bounds.isEmpty()) {
-          map.easeTo({
-            center: bounds.getCenter(),
-            zoom: Math.min(map.getZoom() + 0.65, 6),
-            duration: 600,
-          });
+        if (bounds) {
+          const camera = cameraForCountry(map, bounds, configRef.current);
+          hasFocusedCountryRef.current = true;
+          map.easeTo({ center: camera.center, zoom: camera.zoom, duration: FOCUS_DURATION_MS });
         }
       },
       addPopup: (lngLat, content) => {

@@ -233,7 +233,7 @@ function Game() {
     mapRef.current?.addDottedLine(guessedLocation, correctLocation);
   }
 
-  mapRef.current?.showAnswerLocation(correctLocation);
+  mapRef.current?.showAnswerLocation(correctLocation, guessedLocation);
   mapRef.current?.addAnswerMarker(correctLocation);
 
   const distance = result.distanceKm;
