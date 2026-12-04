@@ -36,6 +36,13 @@
       "when": 1796500000000,
       "tag": "0004_country_guess_game_user",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796590000000,
+      "tag": "0005_game_answers",
+      "breakpoints": true
     }
   ]
 }

@@ -84,6 +84,29 @@ export const gameSessionQuestions = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
+// En odgovor na posamezno vprašanje se lahko shrani samo enkrat v isti seji
+export const gameAnswers = pgTable(
+  "game_answers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => gameSessions.id, { onDelete: "cascade" }),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+    answerLng: doublePrecision("answer_lng").notNull(),
+    answerLat: doublePrecision("answer_lat").notNull(),
+    distanceKm: doublePrecision("distance_km").notNull(),
+    correctness: varchar("correctness", { length: 20 }).notNull(),
+    points: integer("points").notNull(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("game_answers_game_id_question_id_idx").on(t.gameId, t.questionId),
+  ],
+);
+
 export const guessCountries = pgTable("guess_countries", {
   // Brez samodejnega štetja, ker seed določi stalne številke držav
   id: integer("id").primaryKey(),

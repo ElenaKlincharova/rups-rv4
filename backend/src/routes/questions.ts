@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
-import { gameSessionQuestions, questions } from "../db/schema.js";
+import { gameAnswers, gameSessionQuestions, questions } from "../db/schema.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
@@ -20,7 +20,9 @@ const isLngLat = (value: unknown): value is LngLat => {
   const { lng, lat } = (value ?? {}) as Record<string, unknown>;
   return (
     typeof lng === "number" &&
+    Number.isFinite(lng) &&
     typeof lat === "number" &&
+    Number.isFinite(lat) &&
     Math.abs(lng) <= 180 &&
     Math.abs(lat) <= 90
   );
@@ -53,37 +55,80 @@ questionsRouter.get("/", async (req, res) => {
 
 questionsRouter.post("/check", async (req, res) => {
   const { gameId, questionId, answer } = (req.body ?? {}) as Record<string, unknown>;
-  if (typeof gameId !== "string" || !UUID_PATTERN.test(gameId) || !Number.isInteger(questionId) || !isLngLat(answer)) {
-    res.status(400).json({ error: "Telo zahteve mora vsebovati gameId, questionId in answer z lng in lat" });
+
+  if (
+    typeof gameId !== "string" ||
+    !UUID_PATTERN.test(gameId) ||
+    !Number.isInteger(questionId) ||
+    !isLngLat(answer)
+  ) {
+    res.status(400).json({
+      error: "Telo zahteve mora vsebovati veljaven gameId, questionId in answer z lng in lat",
+    });
     return;
   }
 
-  // Preveri, da je vprašanje del seje, ki jo je začel uporabnik
-  const [sessionQuestion] = await db
-    .select({ questionId: gameSessionQuestions.questionId })
-    .from(gameSessionQuestions)
-    .where(and(eq(gameSessionQuestions.gameId, gameId), eq(gameSessionQuestions.questionId, questionId as number)))
-    .limit(1);
+  const result = await db.transaction(async (tx) => {
+    // Vprašanje mora biti vključeno v točno to igralno sejo
+    const [sessionQuestion] = await tx
+      .select({ questionId: gameSessionQuestions.questionId })
+      .from(gameSessionQuestions)
+      .where(
+        and(
+          eq(gameSessionQuestions.gameId, gameId),
+          eq(gameSessionQuestions.questionId, questionId as number),
+        ),
+      )
+      .limit(1);
 
-  if (!sessionQuestion) {
-    res.status(404).json({ error: "Vprašanje ne pripada tej igralni seji" });
-    return;
-  }
+    if (!sessionQuestion) {
+      return { status: 404 as const, body: { error: "Vprašanje ne pripada tej igralni seji" } };
+    }
 
-  const [question] = await db
-    .select({ lng: questions.lng, lat: questions.lat, country: questions.country })
-    .from(questions)
-    .where(eq(questions.id, questionId as number));
+    const [question] = await tx
+      .select({ lng: questions.lng, lat: questions.lat, country: questions.country })
+      .from(questions)
+      .where(eq(questions.id, questionId as number))
+      .limit(1);
 
-  if (!question) {
-    res.status(404).json({ error: `Vprašanje ${questionId} ne obstaja` });
-    return;
-  }
+    if (!question) {
+      return { status: 404 as const, body: { error: `Vprašanje ${questionId} ne obstaja` } };
+    }
 
-  const { country, ...correctAnswer } = question;
-  const score = country
-    ? scoreCountryAnswer(answer, correctAnswer, country)
-    : scoreAnswer(answer, correctAnswer);
+    const { country, ...correctAnswer } = question;
+    const score = country
+      ? scoreCountryAnswer(answer, correctAnswer, country)
+      : scoreAnswer(answer, correctAnswer);
 
-  res.json({ correctAnswer, ...score });
+    // UNIQUE(game_id, question_id) in ON CONFLICT varno preprečita podvojeni odgovor tudi pri dveh sočasnih zahtevah
+    const [savedAnswer] = await tx
+      .insert(gameAnswers)
+      .values({
+        gameId,
+        questionId: questionId as number,
+        answerLng: answer.lng,
+        answerLat: answer.lat,
+        distanceKm: score.distanceKm,
+        correctness: score.correctness,
+        points: score.points,
+      })
+      .onConflictDoNothing({
+        target: [gameAnswers.gameId, gameAnswers.questionId],
+      })
+      .returning({ id: gameAnswers.id });
+
+    if (!savedAnswer) {
+      return {
+        status: 409 as const,
+        body: { error: "Na to vprašanje je bilo v tej igralni seji že odgovorjeno" },
+      };
+    }
+
+    return {
+      status: 200 as const,
+      body: { correctAnswer, ...score },
+    };
+  });
+
+  res.status(result.status).json(result.body);
 });
