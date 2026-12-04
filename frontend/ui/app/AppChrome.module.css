@@ -1,0 +1,30 @@
+.page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--color-background);
+}
+
+.content {
+  width: min(64rem, 100%);
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 5rem;
+}
+
+.themeSlot {
+  position: fixed;
+  z-index: 5;
+  right: 1.25rem;
+  bottom: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: 1rem 0.75rem 5rem;
+  }
+
+  .themeSlot {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+}

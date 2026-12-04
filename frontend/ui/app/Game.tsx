@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import type {
   GameMapClickEvent,
   GameMapDisplay,
@@ -24,11 +25,7 @@ import {
   ThemeToggle,
   WORLD_MAP_CONFIG,
 } from '@meridiani/components';
-import type {
-  LeaderboardContent,
-  LeaderboardEntry as ComponentLeaderboardEntry,
-  ResultSummaryContent,
-} from '@meridiani/components';
+import type { ResultSummaryContent } from '@meridiani/components';
 import { getBundledMapGeoData } from '@/api/apiGeoService';
 import {
   checkCountryGuess,
@@ -39,13 +36,13 @@ import {
   skipCountry,
 } from '@/service/countryGuessService';
 import { getMapGeoData } from '@/service/geoService';
-import { checkQuestionAnswer, getLeaderboard, getQuestionsForType } from '@/service/questionsService';
+import { checkQuestionAnswer, getQuestionsForType } from '@/service/questionsService';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
-import { useAuth } from './useAuth';
-import AccountControls from './AccountControls';
+import { useAuth } from './AuthProvider';
+import { LEADERBOARD_CONTENT, LEADERBOARD_TABS, useLeaderboard } from './useLeaderboard';
+import { NavLinks } from './NavBar';
 import AppLoadingSpinner from './AppLoadingSpinner';
-import AuthDialog from './AuthDialog';
 import PointsAward from './PointsAward';
 import styles from './page.module.css';
 import worldGeo from '@/api/world.geo.json';
@@ -53,10 +50,6 @@ import type { FeatureCollection } from 'geojson';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl('maplibre-gl-worker.mjs');
-
-const LEADERBOARD_CONTENT: LeaderboardContent = {
-  ...gameText.leaderboard,
-};
 
 const RESULT_SUMMARY_CONTENT: ResultSummaryContent = {
   ...gameText.results,
@@ -66,16 +59,17 @@ const COUNTRY_GUESS_SUMMARY_CONTENT: ResultSummaryContent = {
   ...RESULT_SUMMARY_CONTENT,
   ...gameText.countryGuess.results,
 };
-// Lestvice so po točkah, igra Ugotovi državo pa za zdaj rezultatov še ne shranjuje
-const LEADERBOARD_TABS = GAME_MODES.filter((mode) => mode.kind === 'map').map(({ id, name }) => ({
-  id: String(id),
-  label: name,
-}));
 
 const maxPointsPerQuestion = 1000;
 const pointsPerCountryHit = 1;
 const STOPWATCH_INTERVAL_MS = 100;
 const DEFAULT_DISPLAY: GameMapDisplay = { country: true };
+
+const LeaderboardIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 20V11M12 20V4M19 20v-6" />
+  </svg>
+);
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 
@@ -93,28 +87,10 @@ function Game() {
   const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [leaderboardData, setLeaderboardData] = useState<{
-    modeId: number;
-    entries: ComponentLeaderboardEntry[];
-  } | null>(null);
-  const [leaderboardModeId, setLeaderboardModeId] = useState(GAME_MODES[0].id);
-  const [loadingLeaderboardModeId, setLoadingLeaderboardModeId] = useState<
-    number | null
-  >(GAME_MODES[0].id);
-  const leaderboardRequestId = useRef(0);
+  const leaderboard = useLeaderboard();
   const [mapError, setMapError] = useState<string | null>(null);
-  const [leaderboardError, setLeaderboardError] = useState<string | null>(null);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
-  const leaderboards =
-    leaderboardData?.modeId === leaderboardModeId
-      ? leaderboardData.entries
-      : [];
-  const isLoadingLeaderboards =
-    loadingLeaderboardModeId === leaderboardModeId;
-  const activeLeaderboardError =
-    loadingLeaderboardModeId === null ? leaderboardError : null;
   const currentQuestion = game.questions[game.questionIndex];
   const isAnswerSubmitted = game.questionResults[game.questionIndex] !== undefined;
   const feedback = game.answerFeedbacks[game.questionIndex];
@@ -128,7 +104,7 @@ function Game() {
       ? currentQuestion.mapCountries
       : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
-  const notices = [mapError, activeLeaderboardError, game.error].filter(
+  const notices = [mapError, leaderboard.error, game.error].filter(
     (notice): notice is string => notice !== null,
   );
 
@@ -463,43 +439,6 @@ function Game() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    const requestId = ++leaderboardRequestId.current;
-
-    void getLeaderboard(leaderboardModeId)
-      .then((entries) => {
-        if (requestId === leaderboardRequestId.current) {
-          setLeaderboardData({ modeId: leaderboardModeId, entries });
-        }
-      })
-      .catch((error: unknown) => {
-        if (requestId === leaderboardRequestId.current) {
-          setLeaderboardError(
-            gameText.errors.leaderboardUnavailable(errorMessage(error)),
-          );
-        }
-      })
-      .finally(() => {
-        if (requestId === leaderboardRequestId.current) {
-          setLoadingLeaderboardModeId(null);
-        }
-      });
-
-    return () => {
-      if (requestId === leaderboardRequestId.current) {
-        leaderboardRequestId.current += 1;
-      }
-    };
-  }, [leaderboardModeId]);
-
-  const selectLeaderboardMode = (tabId: string) => {
-    const modeId = Number(tabId);
-    if (modeId === leaderboardModeId) return;
-    setLeaderboardModeId(modeId);
-    setLoadingLeaderboardModeId(modeId);
-    setLeaderboardError(null);
-  };
-
   return (
     <main className={styles.shell}>
       <div className={styles.map}>
@@ -577,7 +516,7 @@ function Game() {
             hover
             onClick={() => setIsHelpOpen(true)}
           />
-          <AccountControls user={auth.user} onLogin={() => setIsAuthOpen(true)} onLogout={auth.logout} />
+          <NavLinks variant="floating" />
         </FloatingPanel>
       )}
       <FloatingPanel position="bottom-right" priority="high" className={styles.bottomControls}>
@@ -645,15 +584,28 @@ function Game() {
           )}
         </>
       )}
-      {(!game.activeMode || (isQuizComplete && !isCountryGuess)) && (
+      {isQuizComplete && (
+        <>
+          <FloatingPanel position="top-left" priority="high">
+            <GameButton type="back" label={gameText.resultsNav.backToMap} hover onClick={back} />
+          </FloatingPanel>
+          <FloatingPanel position="top-right" priority="high">
+            <Link href="/leaderboard" className={styles.pillLink}>
+              <LeaderboardIcon />
+              {gameText.resultsNav.classLeaderboard}
+            </Link>
+          </FloatingPanel>
+        </>
+      )}
+      {!game.activeMode && (
         <Leaderboards
-          entries={leaderboards}
+          entries={leaderboard.entries}
           currentPlayerName={currentPlayer}
           content={LEADERBOARD_CONTENT}
           tabs={LEADERBOARD_TABS}
-          activeTabId={String(leaderboardModeId)}
-          onTabChange={selectLeaderboardMode}
-          isLoading={isLoadingLeaderboards}
+          activeTabId={leaderboard.activeTabId}
+          onTabChange={leaderboard.selectTab}
+          isLoading={leaderboard.isLoading}
           loadingLabel={<AppLoadingSpinner label={gameText.leaderboard.loadingState} />}
         />
       )}
@@ -692,9 +644,6 @@ function Game() {
             </Card>
           ))}
       </CardsModal>
-      {isAuthOpen && (
-        <AuthDialog onClose={() => setIsAuthOpen(false)} onLogin={auth.login} onRegister={auth.register} />
-      )}
       <footer className={styles.projectFooter}>
         <strong>{gameText.footer.name}</strong>
         <span>{gameText.footer.description}</span>

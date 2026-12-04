@@ -55,6 +55,7 @@
 
 .readyControls {
   display: flex;
+  max-width: calc(100vw - 2.5rem);
   align-items: center;
   gap: 0.6rem;
 }
@@ -66,12 +67,12 @@
   gap: 0.6rem;
 }
 
-.account {
-  display: flex;
+.pillLink {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   height: 2.75rem;
-  padding: 0 1rem 0 0.8rem;
+  padding: 0 1.1rem 0 0.9rem;
   border: var(--border-glass);
   border-radius: 999px;
   background: var(--color-surface);
@@ -79,9 +80,11 @@
   color: var(--color-text-strong);
   font-size: 0.85rem;
   font-weight: 750;
+  text-decoration: none;
+  transition: transform 140ms;
 }
 
-.account svg {
+.pillLink svg {
   flex: none;
   width: 1.2rem;
   height: 1.2rem;
@@ -92,40 +95,11 @@
   stroke-width: 2;
 }
 
-button.account {
-  cursor: pointer;
-  transition: transform 140ms;
-}
-
-button.account:hover {
+.pillLink:hover {
   transform: translateY(-2px);
 }
 
-.accountName {
-  max-width: 10rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.logout {
-  margin-left: 0.25rem;
-  padding: 0 0 0 0.7rem;
-  border: 0;
-  border-left: 1px solid var(--color-border);
-  background: none;
-  color: var(--color-muted);
-  cursor: pointer;
-  font-size: 0.8rem;
-  font-weight: 650;
-}
-
-.logout:hover {
-  color: var(--color-primary);
-}
-
-button.account:focus-visible,
-.logout:focus-visible {
+.pillLink:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
@@ -264,7 +238,7 @@ button.account:focus-visible,
 
 @media (prefers-reduced-motion: reduce) {
   .mapBlurOverlay,
-  button.account {
+  .pillLink {
     transition: none;
   }
 }
