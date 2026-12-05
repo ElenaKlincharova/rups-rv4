@@ -31,3 +31,15 @@ export const saveDailyRecord = (dateKey: string, record: DailyRecord): void => {
   } catch {
   }
 };
+
+export const msUntilNextDay = (now = new Date()): number => {
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return nextMidnight.getTime() - now.getTime();
+};
+
+const FIRST_CHALLENGE_DAY = Date.UTC(2026, 0, 1);
+
+export const challengeNumber = (dateKey: string): number => {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  return Math.floor((Date.UTC(year, month - 1, day) - FIRST_CHALLENGE_DAY) / 86_400_000) + 1;
+};
