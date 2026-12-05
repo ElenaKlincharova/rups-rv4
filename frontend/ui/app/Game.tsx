@@ -44,13 +44,14 @@ import {
 } from '@/service/questionsService';
 import {
   checkMixedAnswer,
+  createDailyGame,
   createMixedGame,
   finishMixedGame,
   skipMixedQuestion,
 } from '@/service/mixedGameService';
 import type { MixedAnswerInput, MixedQuestion } from '@/api/mixedTypes';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
-import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { DAILY_MODE, GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
 import { useAuth } from './AuthProvider';
 import { LEADERBOARD_CONTENT, LEADERBOARD_TABS, useLeaderboard } from './useLeaderboard';
 import { NavLinks } from './NavBar';
@@ -58,6 +59,9 @@ import AppLoadingSpinner from './AppLoadingSpinner';
 import PointsAward from './PointsAward';
 import GuestSavePrompt from './GuestSavePrompt';
 import QuestionStage from './QuestionStage';
+import DailyHomeCard from './DailyHomeCard';
+import { readDailyRecord, saveDailyRecord, todayKey } from './dailyStorage';
+import { useDailyStatus } from './useDailyStatus';
 import styles from './page.module.css';
 import worldGeo from '@/api/world.geo.json';
 import type { FeatureCollection } from 'geojson';
@@ -105,6 +109,9 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
+  const daily = useDailyStatus();
+  const refreshDaily = daily.refresh;
+  const dailyAutoStarted = useRef(false);
   const currentPlayer = auth.user?.username ?? gameText.playerName;
   const mapRef = useRef<GameMapRefHandle>(null);
   const gameStateRef = useRef(game.phase);
@@ -213,7 +220,12 @@ function Game() {
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
       const questionGame = mode.kind === 'map' ? await createQuestionGame(mode.type) : null;
-      const mixedGame = mode.kind === 'mixed' ? await createMixedGame(mode.categoryId) : null;
+      const mixedGame =
+        mode.kind === 'mixed'
+          ? mode.id === DAILY_MODE.id
+            ? await createDailyGame(todayKey())
+            : await createMixedGame(mode.categoryId)
+          : null;
       const questions = countryGuessGame?.questions ?? questionGame?.questions ?? mixedGame?.questions ?? [];
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
@@ -602,6 +614,28 @@ function Game() {
   }, [isCountryGuessRunning, dispatch]);
 
   useEffect(() => {
+    if (!isQuizComplete || game.activeMode?.id !== DAILY_MODE.id) return;
+    const dateKey = todayKey();
+    if (readDailyRecord(dateKey)) return;
+    saveDailyRecord(dateKey, {
+      points: game.points,
+      correct: game.correctAnswers,
+      total: game.questions.length,
+    });
+    refreshDaily();
+  }, [isQuizComplete, game.activeMode, game.points, game.correctAnswers, game.questions.length, refreshDaily]);
+
+  // Povezava /?daily=1 s strani dnevnega izziva takoj zažene današnji izziv
+  useEffect(() => {
+    if (dailyAutoStarted.current || !daily.ready) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('daily')) return;
+    dailyAutoStarted.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!daily.record) void selectMode(DAILY_MODE);
+  }, [daily.ready, daily.record]);
+
+  useEffect(() => {
     mapRef.current?.highlightCountries(highlightedCountries);
   }, [highlightedCountries]);
 
@@ -717,6 +751,17 @@ function Game() {
             onClick={() => setIsHelpOpen(true)}
           />
           <NavLinks variant="floating" />
+        </FloatingPanel>
+      )}
+      {gameState === 'ready' && !isHelpOpen && daily.ready && (
+        <FloatingPanel position="bottom-center" mobilePosition="bottom-center" priority="high" className={styles.dailyPanel}>
+          <DailyHomeCard
+            dateKey={daily.dateKey}
+            record={daily.record}
+            remainingMs={daily.remainingMs}
+            isLoading={game.loadingModeId === DAILY_MODE.id}
+            onStart={() => void selectMode(DAILY_MODE)}
+          />
         </FloatingPanel>
       )}
       <FloatingPanel
