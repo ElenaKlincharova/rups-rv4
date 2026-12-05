@@ -38,6 +38,71 @@ export interface LeaderboardEntry {
   rank: number;
 }
 
+export type BadgeIcon = 'compass' | 'flame' | 'drop' | 'flag';
+
+export interface ProfileLevel {
+  level: number;
+  title: string;
+  xp: number;
+  xpForNextLevel: number;
+  nextLevel: number;
+  nextTitle: string;
+}
+
+export interface ProfileTotals {
+  gamesPlayed: number;
+  questionsAnswered: number;
+  accuracy: number;
+  totalPoints: number;
+}
+
+export interface ProfileTrendPoint {
+  date: string;
+  accuracy: number;
+}
+
+export interface ProfileMetric {
+  id: string;
+  name: string;
+  accuracy: number;
+}
+
+export interface ProfileHistoryEntry {
+  id: string;
+  category: string;
+  playedAt: string;
+  correct: number;
+  total: number;
+  points: number;
+}
+
+export interface ProfileBadge {
+  id: string;
+  name: string;
+  description: string;
+  unlocked: boolean;
+  icon: BadgeIcon;
+  progress?: { current: number; target: number; unit?: '%' };
+}
+
+export interface ProfileAchievement {
+  xp: number;
+  level: number;
+  levelTitle: string;
+  badgeName: string;
+}
+
+export interface ProfileStats {
+  level: ProfileLevel;
+  totals: ProfileTotals;
+  trend: ProfileTrendPoint[];
+  categories: ProfileMetric[];
+  continents: ProfileMetric[];
+  history: ProfileHistoryEntry[];
+  badges: ProfileBadge[];
+  recentAchievement?: ProfileAchievement;
+}
+
 export interface Question {
   id: number;
   prompt: string;
