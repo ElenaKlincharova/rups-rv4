@@ -7,9 +7,8 @@ import {
 } from "./scoring.js";
 import { isAcceptedCountryName } from "./countryGuess.js";
 
-// Converts a distance along the equator into a longitude difference.
-// This lets the tests exercise the scoring thresholds without relying on
-// approximate hand-picked coordinates.
+// Izračunamo koordinato na ekvatorju za določeno razdaljo v kilometrih
+// Tako lahko natančno preverimo pragove točkovanja
 const pointAtDistance = (distanceKm: number) => ({
   lng: (distanceKm / 6371) * (180 / Math.PI),
   lat: 0,
@@ -18,29 +17,34 @@ const pointAtDistance = (distanceKm: number) => ({
 const origin = { lng: 0, lat: 0 };
 
 describe("pointsForDistance", () => {
-  it("awards the maximum points up to and including 25 km", () => {
+  it("dodeli največ točk do vključno 50 km", () => {
     expect(pointsForDistance(0)).toBe(MAX_POINTS);
-    expect(pointsForDistance(25)).toBe(MAX_POINTS);
+    expect(pointsForDistance(50)).toBe(MAX_POINTS);
   });
 
-  it("reduces points after 25 km using the exponential formula", () => {
-    expect(pointsForDistance(625)).toBe(
-      Math.round(MAX_POINTS * Math.exp(-(625 - 25) / 600)),
+  it("zmanjšuje točke po 50 km z eksponentno formulo", () => {
+    expect(pointsForDistance(3050)).toBe(
+      Math.round(MAX_POINTS * Math.exp(-(3050 - 50) / 3000)),
     );
-    expect(pointsForDistance(1000)).toBeLessThan(MAX_POINTS);
-    expect(pointsForDistance(1000)).toBeGreaterThan(0);
+    expect(pointsForDistance(5000)).toBeLessThan(MAX_POINTS);
+    expect(pointsForDistance(5000)).toBeGreaterThan(0);
+  });
+
+  it("dodeli malo točk pri zelo velikih svetovnih razdaljah", () => {
+    expect(pointsForDistance(10000)).toBeLessThan(100);
+    expect(pointsForDistance(20000)).toBeGreaterThanOrEqual(0);
   });
 });
 
 describe("scoreAnswer", () => {
-  it("calculates the distance between two coordinates using the haversine formula", () => {
+  it("izračuna razdaljo med koordinatama s Haversinovo formulo", () => {
     const result = scoreAnswer(origin, { lng: 1, lat: 0 });
 
     expect(result.distanceKm).toBeCloseTo(111.195, 2);
     expect(result.correctness).toBe("partially");
   });
 
-  it("returns zero distance and maximum points for identical coordinates", () => {
+  it("vrne nič kilometrov in največ točk za enaki koordinati", () => {
     expect(scoreAnswer(origin, origin)).toEqual({
       distanceKm: 0,
       correctness: "yes",
@@ -49,55 +53,70 @@ describe("scoreAnswer", () => {
   });
 
   it.each([
-    [50, "yes"],
-    [50.01, "partially"],
-    [250, "partially"],
-    [250.01, "no"],
-  ] as const)("uses the correct correctness threshold at %s km", (distance, expected) => {
-    const result = scoreAnswer(origin, pointAtDistance(distance));
-    expect(result.correctness).toBe(expected);
+    [100, "yes"],
+    [100.01, "partially"],
+    [1000, "partially"],
+    [1000.01, "no"],
+  ] as const)(
+    "uporabi pravilen prag pravilnosti pri %s km",
+    (distance, expected) => {
+      const result = scoreAnswer(origin, pointAtDistance(distance));
+      expect(result.correctness).toBe(expected);
+    },
+  );
+
+  it("dodeli največ točk pri razdalji 50 km", () => {
+    expect(scoreAnswer(origin, pointAtDistance(50)).points).toBe(
+      MAX_POINTS,
+    );
   });
 
-  it("awards maximum points at the 25 km points threshold", () => {
-    expect(scoreAnswer(origin, pointAtDistance(25)).points).toBe(MAX_POINTS);
+  it("zmanjšuje točke pri svetovnih razdaljah", () => {
+    const result = scoreAnswer(origin, pointAtDistance(5000));
+
+    expect(result.points).toBeGreaterThan(0);
+    expect(result.points).toBeLessThan(MAX_POINTS);
   });
 });
 
 describe("scoreCountryAnswer", () => {
-  it("awards maximum points when the answer is inside the requested country", () => {
-    // Paris is inside France. The correctAnswer coordinate is not used by
-    // country scoring; the country's geographic boundary is used instead.
+  it("dodeli največ točk, če je odgovor znotraj pravilne države", () => {
+    // Pariz je znotraj Francije
     expect(
       scoreCountryAnswer(
         { lng: 2.3522, lat: 48.8566 },
         origin,
         "France",
       ),
-    ).toEqual({ distanceKm: 0, correctness: "yes", points: MAX_POINTS });
+    ).toEqual({
+      distanceKm: 0,
+      correctness: "yes",
+      points: MAX_POINTS,
+    });
   });
 
-  it("scores an answer outside the requested country by distance to its border", () => {
-    // Berlin is outside France and far beyond the 250 km correctness threshold.
+  it("ocenjuje odgovor zunaj države glede na oddaljenost od njene meje", () => {
+    // Berlin je zunaj Francije
     const result = scoreCountryAnswer(
       { lng: 13.405, lat: 52.52 },
       origin,
       "France",
     );
 
-    expect(result.distanceKm).toBeGreaterThan(250);
+    expect(result.distanceKm).toBeGreaterThan(500);
     expect(result.correctness).toBe("no");
     expect(result.points).toBeGreaterThan(0);
     expect(result.points).toBeLessThan(MAX_POINTS);
   });
 
-  it("throws an informative error for a country missing from the GeoJSON data", () => {
-    expect(() => scoreCountryAnswer(origin, origin, "Atlantis")).toThrow(
-      "Država Atlantis nima obrisa v world.geo.json",
-    );
+  it("vrže razumljivo napako za državo, ki je ni v GeoJSON", () => {
+    expect(() =>
+      scoreCountryAnswer(origin, origin, "Atlantis"),
+    ).toThrow("Država Atlantis nima obrisa v world.geo.json");
   });
 
-  it("awards maximum points when the answer is inside a country outside Europe", () => {
-    // Brasilia je znotraj Brazila
+  it("dodeli največ točk za odgovor znotraj države zunaj Evrope", () => {
+    // Brasilia je znotraj Brazilije
     expect(
       scoreCountryAnswer(
         { lng: -47.8825, lat: -15.7942 },
@@ -111,7 +130,7 @@ describe("scoreCountryAnswer", () => {
     });
   });
 
-  it("scores an answer outside a country outside Europe by distance to its border", () => {
+  it("ocenjuje oddaljenost od meje države zunaj Evrope", () => {
     // Seul je zunaj Japonske
     const result = scoreCountryAnswer(
       { lng: 126.978, lat: 37.5665 },
@@ -120,27 +139,36 @@ describe("scoreCountryAnswer", () => {
     );
 
     expect(result.distanceKm).toBeGreaterThan(250);
-    expect(result.correctness).toBe("no");
+    expect(result.correctness).toBe("partially");
     expect(result.points).toBeGreaterThan(0);
     expect(result.points).toBeLessThan(MAX_POINTS);
   });
-
 });
 
 describe("isAcceptedCountryName", () => {
-  it("accepts names regardless of letter case and surrounding whitespace", () => {
-    expect(isAcceptedCountryName("  sLoVeNiJa  ", ["Slovenija"])).toBe(true);
+  it("sprejme imena ne glede na velikost črk in okoliške presledke", () => {
+    expect(isAcceptedCountryName("  sLoVeNiJa  ", ["Slovenija"])).toBe(
+      true,
+    );
   });
 
-  it("accepts names when diacritics are omitted", () => {
-    expect(isAcceptedCountryName("Cote d Ivoire", ["Côte d Ivoire"])).toBe(true);
+  it("sprejme imena brez diakritičnih znakov", () => {
+    expect(isAcceptedCountryName("Cote d Ivoire", ["Côte d Ivoire"])).toBe(
+      true,
+    );
   });
 
-  it("normalizes repeated internal whitespace", () => {
-    expect(isAcceptedCountryName("Bosna   in    Hercegovina", ["Bosna in Hercegovina"])).toBe(true);
+  it("normalizira več zaporednih presledkov", () => {
+    expect(
+      isAcceptedCountryName("Bosna   in    Hercegovina", [
+        "Bosna in Hercegovina",
+      ]),
+    ).toBe(true);
   });
 
-  it("rejects a name that is not in the accepted names", () => {
-    expect(isAcceptedCountryName("Slovakia", ["Slovenija", "Slovaška"])).toBe(false);
+  it("zavrne ime, ki ni med sprejetimi imeni", () => {
+    expect(
+      isAcceptedCountryName("Slovakia", ["Slovenija", "Slovaška"]),
+    ).toBe(false);
   });
 });

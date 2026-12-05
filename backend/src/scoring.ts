@@ -6,12 +6,23 @@ export interface LngLat {
 }
 
 export type Correctness = "yes" | "partially" | "no";
+
 export const MAX_POINTS = 1000;
+
+// Pragovi za ugibanje točne lokacije (npr. mesta)
+const LOCATION_FULL_POINTS_DISTANCE = 50;
+const LOCATION_FALLOFF_DISTANCE = 3000;
+
+// Pragovi za oddaljenost od meje pravilne države
+const COUNTRY_YES_DISTANCE = 100;
+const COUNTRY_PARTIAL_DISTANCE = 500;
+const COUNTRY_FALLOFF_DISTANCE = 1500;
 
 const distanceInKilometers = (first: LngLat, second: LngLat) => {
   const radians = (degrees: number) => (degrees * Math.PI) / 180;
   const latitudeDifference = radians(second.lat - first.lat);
   const longitudeDifference = radians(second.lng - first.lng);
+
   const haversine =
     Math.sin(latitudeDifference / 2) ** 2 +
     Math.cos(radians(first.lat)) *
@@ -21,27 +32,76 @@ const distanceInKilometers = (first: LngLat, second: LngLat) => {
   return 6371 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
 };
 
+// Točke za ugibanje točne lokacije po razdalji
 export const pointsForDistance = (distanceKm: number) =>
-  distanceKm <= 25
+  distanceKm <= LOCATION_FULL_POINTS_DISTANCE
     ? MAX_POINTS
-    : Math.round(MAX_POINTS * Math.exp(-(distanceKm - 25) / 600));
+    : Math.round(
+        MAX_POINTS *
+          Math.exp(
+            -(distanceKm - LOCATION_FULL_POINTS_DISTANCE) /
+              LOCATION_FALLOFF_DISTANCE,
+          ),
+      );
 
-const correctnessForDistance = (distanceKm: number): Correctness =>
-  distanceKm <= 50 ? "yes" : distanceKm <= 250 ? "partially" : "no";
+// Točke za ugibanje države glede na oddaljenost od njene meje
+const pointsForCountryDistance = (distanceKm: number) =>
+  Math.round(
+    MAX_POINTS * Math.exp(-distanceKm / COUNTRY_FALLOFF_DISTANCE),
+  );
 
-const resultForDistance = (distanceKm: number) => ({
+const correctnessForLocationDistance = (
+  distanceKm: number,
+): Correctness =>
+  distanceKm <= 100
+    ? "yes"
+    : distanceKm <= 1000
+      ? "partially"
+      : "no";
+
+const correctnessForCountryDistance = (
+  distanceKm: number,
+): Correctness =>
+  distanceKm <= COUNTRY_YES_DISTANCE
+    ? "yes"
+    : distanceKm <= COUNTRY_PARTIAL_DISTANCE
+      ? "partially"
+      : "no";
+
+const resultForLocationDistance = (distanceKm: number) => ({
   distanceKm,
-  correctness: correctnessForDistance(distanceKm),
+  correctness: correctnessForLocationDistance(distanceKm),
   points: pointsForDistance(distanceKm),
 });
 
-export const scoreAnswer = (answer: LngLat, correctAnswer: LngLat) =>
-  resultForDistance(distanceInKilometers(answer, correctAnswer));
+const resultForCountryDistance = (distanceKm: number) => ({
+  distanceKm,
+  correctness: correctnessForCountryDistance(distanceKm),
+  points: pointsForCountryDistance(distanceKm),
+});
 
-export const scoreCountryAnswer = (answer: LngLat, _correctAnswer: LngLat, country: string) => {
+export const scoreAnswer = (
+  answer: LngLat,
+  correctAnswer: LngLat,
+) =>
+  resultForLocationDistance(
+    distanceInKilometers(answer, correctAnswer),
+  );
+
+export const scoreCountryAnswer = (
+  answer: LngLat,
+  _correctAnswer: LngLat,
+  country: string,
+) => {
   if (isInsideCountry(answer, country)) {
-    return { distanceKm: 0, correctness: "yes" as const, points: MAX_POINTS };
+    return {
+      distanceKm: 0,
+      correctness: "yes" as const,
+      points: MAX_POINTS,
+    };
   }
 
-  return resultForDistance(nearestCountryBoundaryDistance(answer, country));
+  return resultForCountryDistance(
+    nearestCountryBoundaryDistance(answer, country),
+  );
 };
