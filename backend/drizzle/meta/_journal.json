@@ -61,8 +61,15 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1796849200000,
-      "tag": "0008_country_guess_results",
+      "when": 1796850000000,
+      "tag": "0008_weekly_leaderboard_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796936400000,
+      "tag": "0009_country_guess_results",
       "breakpoints": true
     }
   ]

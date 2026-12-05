@@ -1,7 +1,8 @@
--- Tabele game_sessions, game_answers in game_session_questions že obstajajo (ročne migracije 0003-0007).
+-- Tabele game_sessions, game_answers in game_session_questions ter indeksi iz 0008 že obstajajo (ročne migracije).
 -- Drizzle jih je predlagal znova, ker snapshot ni bil posodobljen, zato so tukaj samo novi stolpci.
-ALTER TABLE "country_guess_games" ADD COLUMN "correct_count" integer;--> statement-breakpoint
-ALTER TABLE "country_guess_games" ADD COLUMN "duration_ms" integer;--> statement-breakpoint
+-- IF NOT EXISTS, ker je ta migracija na nekaterih lokalnih bazah že tekla pod številko 0008.
+ALTER TABLE "country_guess_games" ADD COLUMN IF NOT EXISTS "correct_count" integer;--> statement-breakpoint
+ALTER TABLE "country_guess_games" ADD COLUMN IF NOT EXISTS "duration_ms" integer;--> statement-breakpoint
 -- Rezultat za igre, ki so bile končane pred to migracijo
 UPDATE "country_guess_games" AS g
 SET

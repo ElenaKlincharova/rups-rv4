@@ -1,16 +1,5 @@
 import { sql } from "drizzle-orm";
-import {
-  doublePrecision,
-  integer,
-  pgEnum,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-  varchar,
-} from "drizzle-orm/pg-core";
+import { doublePrecision, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -76,7 +65,9 @@ export const gameSessions = pgTable("game_sessions", {
   }),
   totalPoints: integer("total_points").notNull().default(0),
   correctAnswers: integer("correct_answers").notNull().default(0),
-});
+}, (table) => [
+  index("game_sessions_finished_at_idx").on(table.finishedAt),
+]);
 
 export const gameSessionQuestions = pgTable(
   "game_session_questions",
@@ -136,9 +127,11 @@ export const countryGuessGames = pgTable("country_guess_games", {
   userId: uuid("user_id").references(() => users.id, {
     onDelete: "set null",
   }),
-  correctCount: integer("correct_count"),  // Rezultat, shranjen ob koncu igre; prazno, dokler igra teče
+ correctCount: integer("correct_count"),  // Rezultat, shranjen ob koncu igre; prazno, dokler igra teče
   durationMs: integer("duration_ms"),   // Čas igre brez pavz
-});
+},(table) => [
+  index("country_guess_games_finished_at_idx").on(table.finishedAt),
+]);
 
 export const countryGuessRoundStatus = pgEnum("country_guess_round_status", ["pending", "correct", "skipped"]);
 

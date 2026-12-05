@@ -1,5 +1,5 @@
 {
-  "id": "94c22080-c956-4c07-8afd-9cc32169230f",
+  "id": "819544bd-ed25-40d5-85e5-7891d29b5dbc",
   "prevId": "9e77f10c-1d1b-4e8c-a2e4-8e5e0e5e9f31",
   "version": "7",
   "dialect": "postgresql",
@@ -60,7 +60,23 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "country_guess_games_finished_at_idx": {
+          "name": "country_guess_games_finished_at_idx",
+          "columns": [
+            {
+              "expression": "finished_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "country_guess_games_user_id_users_id_fk": {
           "name": "country_guess_games_user_id_users_id_fk",
@@ -397,7 +413,23 @@
           "default": 0
         }
       },
-      "indexes": {},
+      "indexes": {
+        "game_sessions_finished_at_idx": {
+          "name": "game_sessions_finished_at_idx",
+          "columns": [
+            {
+              "expression": "finished_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "game_sessions_user_id_users_id_fk": {
           "name": "game_sessions_user_id_users_id_fk",
