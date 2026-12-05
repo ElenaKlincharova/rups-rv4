@@ -78,6 +78,13 @@
       "when": 1797022800000,
       "tag": "0010_question_continent",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797109200000,
+      "tag": "0011_question_schema_extension",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { doublePrecision, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index } from "drizzle-orm/pg-core";
+import { doublePrecision, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -33,7 +33,14 @@ export const questionCategory = pgEnum("question_category", [
   "rivers",
   "basins",
   "guess_country",
+  "historical_landmarks",
+  "image_recognition",
+  "geopolitics",
+  "mountains",
 ]);
+
+// Kako igralec odgovori: klik na točko, klik na državo, vpis besedila ali prepoznavanje slike
+export const answerType = pgEnum("answer_type", ["point", "country", "text", "image"]);
 
 export const continent = pgEnum("continent", [
   "europe",
@@ -59,7 +66,12 @@ export const questions = pgTable("questions", {
   // Ime v europe.geo.json, nastavljeno samo, ko je odgovor država
   country: text("country"),
   continent: continent("continent").notNull(),
-});
+  answerType: answerType("answer_type").notNull(),
+  difficulty: smallint("difficulty").notNull().default(1), // Težavnost od 1 (lahko) do 3 (težko)
+  imageUrl: text("image_url"), // Pot do slike, samo pri vprašanjih s sliko
+}, (t) => [
+  check("questions_difficulty_check", sql`${t.difficulty} between 1 and 3`),
+]);
 
 // Ena seja predstavlja eno začeto igro. Vprašanja so shranjena ločeno,
 // da lahko strežnik preveri, ali odgovor pripada tej igri
