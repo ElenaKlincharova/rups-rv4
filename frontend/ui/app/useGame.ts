@@ -74,7 +74,16 @@ export const GAME_MODES = [
   | { kind: "mixed"; categoryId: number }
 ))[];
 
-export type GameMode = (typeof GAME_MODES)[number];
+
+export const DAILY_MODE = {
+  id: 100 as number,
+  kind: "mixed",
+  categoryId: 0,
+  ...gameText.dailyMode,
+  display: { country: true },
+} satisfies { id: number; kind: "mixed"; categoryId: number; display: GameMapDisplay };
+
+export type GameMode = (typeof GAME_MODES)[number] | typeof DAILY_MODE;
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";
 
 export type QuestionResult = {

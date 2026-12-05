@@ -44,6 +44,16 @@
   transition: backdrop-filter 300ms ease;
 }
 
+.dailyPanel.dailyPanel {
+  bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 600px) {
+  .dailyPanel.dailyPanel {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .gameControls {
   display: flex;
   align-items: center;

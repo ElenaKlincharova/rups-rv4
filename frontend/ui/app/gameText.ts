@@ -51,6 +51,11 @@ export const gameText = {
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
   },
+  dailyMode: {
+    name: 'Dnevni izziv',
+    description: 'Enak niz vprašanj za vse igralce, en poskus na dan.',
+    icon: '📅',
+  },
   leaderboard: {
     tabsLabel: 'Lestvice po načinu igre',
     loadingState: 'Nalaganje lestvice…',
@@ -118,7 +123,8 @@ export const gameText = {
   dailyPage: {
     eyebrow: 'DNEVNI IZZIV',
     title: 'Dnevni izziv',
-    description: 'Vsak dan nov niz vprašanj za vse igralce, ki mešajo zemljevid, vpis odgovora in slike. En poskus na dan.',
+    description:
+      'Dnevni izziv je enak za vse uporabnike in vsebuje deset vprašanj iz različnih kategorij. Vsak dijak ima na voljo samo en poskus, rezultati pa se po zaključku shranijo za pravično primerjavo v razredu.',
     countdownLabel: 'Naslednji izziv čez',
     notAvailable: 'Dnevni izziv še ni na voljo. Do takrat lahko vadiš na zemljevidu.',
     alreadyPlayed: 'Današnji izziv si že rešil. Nov izziv te čaka jutri.',
@@ -128,6 +134,59 @@ export const gameText = {
     loading: 'Nalaganje dnevnega izziva…',
     mapAction: 'Odpri zemljevid',
     finishLabel: 'Poglej rezultat',
+    challengeTitle: 'Svetovni mozaik',
+    numberLabel: (number: number) => `DNEVNI IZZIV #${number}`,
+    playedBadge: 'ŽE ODIGRANO',
+    availableBadge: 'NA VOLJO',
+    correctSummary: (correct: number, total: number) => `${correct} / ${total} pravilno`,
+    rankInClass: (rank: number, className: string) => `${rank}. mesto v ${className}`,
+    endsInLabel: 'Izziv se konča čez',
+    unplayedLabel: 'Današnji izziv te čaka',
+    unplayedSummary: (total: number) => `${total} vprašanj · en poskus`,
+    startAction: 'Začni izziv',
+    loadingAction: 'Nalaganje…',
+    viewResults: 'Poglej rezultate',
+    comparisonTitle: (className: string) => `Primerjava današnjih rezultatov (${className})`,
+    participants: (count: number) => `${count} sodelujočih dijakov`,
+    comparisonLocked: 'Rezultate razreda vidiš, ko rešiš današnji izziv.',
+    comparisonLoading: 'Nalaganje rezultatov razreda…',
+    columns: { rank: 'Mesto', student: 'Dijak', correct: 'Pravilno', points: 'Točke' },
+    youSuffix: 'Ti',
+    duels: {
+      title: 'Izzivi med dijaki',
+      subtitle: 'Prejeti, poslani in zaključeni dvoboji na enakem naboru vprašanj.',
+      sendAction: 'Pošlji nov izziv',
+      received: (count: number) => `Prejeti izzivi (${count})`,
+      sent: (count: number) => `Poslani izzivi (${count})`,
+      finished: (count: number) => `Zaključeni izzivi (${count})`,
+      questionsMeta: (category: string, count: number) => `${category} · ${count} VPRAŠANJ`,
+      challengesYou: (name: string) => `${name} te izziva`,
+      accept: 'Sprejmi',
+      decline: 'Zavrni',
+      accepted: 'SPREJETO',
+      playNow: 'Odpri zemljevid',
+      waiting: 'ČAKA NA ODZIV',
+      yourResult: 'Tvoj rezultat:',
+      sentToday: 'Poslano danes',
+      challengeFor: (name: string) => `Izziv za ${name}`,
+      versus: (name: string) => `Proti ${name}`,
+      win: 'ZMAGA',
+      loss: 'PORAZ',
+      draw: 'IZENAČENO',
+      emptyReceived: 'Trenutno nimaš prejetih izzivov.',
+      emptySent: 'Nisi poslal nobenega izziva.',
+      emptyFinished: 'Še ni zaključenih izzivov.',
+      formTitle: 'Nov izziv',
+      opponentLabel: 'Dijak',
+      categoryLabel: 'Kategorija',
+      send: 'Pošlji',
+      cancel: 'Prekliči',
+      receivedAgo: (value: string) => `Prejeto pred ${value}`,
+    },
+    homeCard: {
+      pendingTitle: 'Dnevni izziv te čaka',
+      playedTitle: 'Današnji izziv je rešen',
+    },
   },
   profilePage: {
     eyebrow: 'PROFIL',
@@ -322,3 +381,20 @@ export const formatCountdown = (milliseconds: number) => {
   const part = (value: number) => String(value).padStart(2, '0');
   return `${part(Math.floor(totalSeconds / 3600))}:${part(Math.floor(totalSeconds / 60) % 60)}:${part(totalSeconds % 60)}`;
 };
+
+export const formatPoints = (points: number) => String(Math.round(points)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+const pluralInstrumental = (value: number, one: string, two: string, few: string, many: string) => {
+  const rest = value % 100;
+  if (rest === 1) return `${value} ${one}`;
+  if (rest === 2) return `${value} ${two}`;
+  if (rest === 3 || rest === 4) return `${value} ${few}`;
+  return `${value} ${many}`;
+};
+
+export const formatAgo = (minutes: number) =>
+  minutes < 60
+    ? pluralInstrumental(Math.max(1, minutes), 'minuto', 'minutama', 'minutami', 'minutami')
+    : minutes < 60 * 24
+      ? pluralInstrumental(Math.floor(minutes / 60), 'uro', 'urama', 'urami', 'urami')
+      : pluralInstrumental(Math.floor(minutes / (60 * 24)), 'dnevom', 'dnevoma', 'dnevi', 'dnevi');
