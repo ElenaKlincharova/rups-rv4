@@ -61,6 +61,11 @@
     padding-top: 4.5rem;
   }
 
+  .backRow {
+    top: 0.9rem;
+    left: 0.9rem;
+  }
+
   .cards {
     grid-template-columns: 1fr;
   }

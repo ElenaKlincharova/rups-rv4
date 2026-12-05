@@ -15,10 +15,16 @@
   transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
 }
 
-.card:hover {
-  transform: translateY(-4px);
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: #9eb4f6;
+    box-shadow: 0 0.75rem 2rem rgb(54 78 145 / 12%);
+  }
+}
+
+.card:active {
   border-color: #9eb4f6;
-  box-shadow: 0 0.75rem 2rem rgb(54 78 145 / 12%);
 }
 
 @media (max-width: 600px) {

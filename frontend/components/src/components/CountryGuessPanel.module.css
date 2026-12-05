@@ -57,9 +57,9 @@
   }
 }
 
-/* Na telefonu napis zemljevida (MapLibre) sicer prekrije vnosno polje */
-@media (max-width: 600px) {
-  .panel {
-    margin-bottom: 3.25rem;
+@media (pointer: coarse) {
+  .input {
+    min-height: 2.75rem;
+    font-size: 16px;
   }
 }

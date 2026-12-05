@@ -67,6 +67,39 @@ const SMALL_HIT_RADIUS_PX = 14;
 const SMALL_HIT_RADIUS_NEAR_POLYGON_PX = 6;
 const GLOBE_FILL_RATIO = 0.86;
 const GLOBE_MIN_ZOOM_SLACK = 0.3;
+const SMALL_HIT_RADIUS_TOUCH_PX = 28;
+const SMALL_HIT_RADIUS_NEAR_POLYGON_TOUCH_PX = 12;
+
+const isCoarsePointer = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
+const isCompactViewport = () =>
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 900px), (max-height: 500px)').matches;
+
+export type GameMapPadding = { top?: number; right?: number; bottom?: number; left?: number };
+
+type FullPadding = { top: number; right: number; bottom: number; left: number };
+
+const NO_PADDING: FullPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+
+const MAX_PADDING_RATIO = 0.7;
+
+const resolvePadding = (map: MapGL, padding?: GameMapPadding): FullPadding => {
+  if (!padding) return NO_PADDING;
+  const { clientWidth, clientHeight } = map.getContainer();
+  const clamp = (a = 0, b = 0, size: number): [number, number] => {
+    const total = Math.max(a, 0) + Math.max(b, 0);
+    const scale = total > size * MAX_PADDING_RATIO ? (size * MAX_PADDING_RATIO) / total : 1;
+    return [Math.max(a, 0) * scale, Math.max(b, 0) * scale];
+  };
+  const [top, bottom] = clamp(padding.top, padding.bottom, clientHeight);
+  const [left, right] = clamp(padding.left, padding.right, clientWidth);
+  return { top, right, bottom, left };
+};
+
+const paddingOffset = (padding: FullPadding): [number, number] => [
+  (padding.left - padding.right) / 2,
+  (padding.top - padding.bottom) / 2,
+];
 
 const fitGlobeZoom = (width: number, height: number) =>
   Math.log2((GLOBE_FILL_RATIO * Math.min(width, height) * Math.PI) / 512);
@@ -179,6 +212,7 @@ type MapProps = {
 
   onLoaded?: () => void;
   onClick?: (data: GameMapClickEvent) => void;
+  getFocusPadding?: () => GameMapPadding | undefined;
 };
 
 export type GameMapProps = MapProps &
@@ -259,8 +293,10 @@ const mercatorY = (lat: number) => {
   return 0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI);
 };
 
-const zoomForBounds = (map: MapGL, bounds: Bounds) => {
-  const { clientWidth, clientHeight } = map.getContainer();
+const zoomForBounds = (map: MapGL, bounds: Bounds, padding: FullPadding = NO_PADDING) => {
+  const container = map.getContainer();
+  const clientWidth = Math.max(container.clientWidth - padding.left - padding.right, 1);
+  const clientHeight = Math.max(container.clientHeight - padding.top - padding.bottom, 1);
   const widthFraction = Math.max((bounds.east - bounds.west) / 360, 1e-9);
   const heightFraction = Math.max(Math.abs(mercatorY(bounds.south) - mercatorY(bounds.north)), 1e-9);
   return Math.min(
@@ -271,7 +307,12 @@ const zoomForBounds = (map: MapGL, bounds: Bounds) => {
 
 type Camera = { center: [number, number]; zoom: number };
 
-const cameraForCountry = (map: MapGL, rawBounds: Bounds, config: GameMapConfig): Camera => {
+const cameraForCountry = (
+  map: MapGL,
+  rawBounds: Bounds,
+  config: GameMapConfig,
+  padding: FullPadding = NO_PADDING,
+): Camera => {
   const currentLng = map.getCenter().lng;
   const maxZoom = Math.min(config.focusMaxZoom ?? DEFAULT_FOCUS_MAX_ZOOM, map.getMaxZoom());
 
@@ -282,7 +323,7 @@ const cameraForCountry = (map: MapGL, rawBounds: Bounds, config: GameMapConfig):
 
   const bounds = padBounds(rawBounds, config.focusPaddingRatio ?? DEFAULT_FOCUS_PADDING_RATIO);
   let center: [number, number] = [(bounds.west + bounds.east) / 2, (bounds.south + bounds.north) / 2];
-  let zoom = zoomForBounds(map, bounds);
+  let zoom = zoomForBounds(map, bounds, padding);
 
   try {
     const camera = map.cameraForBounds(
@@ -290,7 +331,7 @@ const cameraForCountry = (map: MapGL, rawBounds: Bounds, config: GameMapConfig):
         [bounds.west, bounds.south],
         [bounds.east, bounds.north],
       ],
-      { padding: 0 },
+      { padding },
     );
     if (camera?.center && typeof camera.zoom === 'number' && Number.isFinite(camera.zoom)) {
       const cameraCenter = LngLat.convert(camera.center);
@@ -368,6 +409,8 @@ const createMap = (
     keyboard: false,
     touchZoomRotate: true,
     dragRotate: false,
+    touchPitch: false,
+    pitchWithRotate: false,
   });
   map.touchZoomRotate.disableRotation();
 
@@ -458,7 +501,7 @@ const createMap = (
 };
 
 const GameMap = ({ ref, ...props }: GameMapProps) => {
-  const { display, geojson, config = EUROPE_MAP_CONFIG, onClick, onLoaded, ...rest } = props;
+  const { display, geojson, config = EUROPE_MAP_CONFIG, onClick, onLoaded, getFocusPadding, ...rest } = props;
   const { theme } = useTheme();
 
   const mapContainer = useRef<HTMLDivElement>(null);
@@ -466,6 +509,7 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
   const markers = useRef<Marker[]>([]);
   const popups = useRef<Popup[]>([]);
   const handlersRef = useRef({ onClick, onLoaded });
+  const focusPaddingRef = useRef(getFocusPadding);
   const geojsonRef = useRef(geojson);
   const configRef = useRef(config);
   const smallPiecesRef = useRef<SmallPiece[]>([]);
@@ -495,11 +539,14 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
   useEffect(() => {
     handlersRef.current.onClick = onClick;
     handlersRef.current.onLoaded = onLoaded;
+    focusPaddingRef.current = getFocusPadding;
     geojsonRef.current = geojson;
     configRef.current = config;
     smallPiecesRef.current = smallPieces;
     countryNamesRef.current = countryNames;
-  }, [onClick, onLoaded, geojson, config, smallPieces, countryNames]);
+  }, [onClick, onLoaded, getFocusPadding, geojson, config, smallPieces, countryNames]);
+
+  const currentPadding = (map: MapGL) => resolvePadding(map, focusPaddingRef.current?.());
 
   useEffect(() => {
     if (mapContainer.current && !mapInstance.current) {
@@ -516,12 +563,15 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
         let country: string | undefined = clickedFeature?.properties.country;
         let lngLat = event.lngLat.wrap();
 
-        const nearSmall = findSmallPiece(
-          instance,
-          event.point,
-          smallPiecesRef.current,
-          country ? SMALL_HIT_RADIUS_NEAR_POLYGON_PX : SMALL_HIT_RADIUS_PX,
-        );
+        const isTouch = isCoarsePointer() || (event.originalEvent && 'changedTouches' in event.originalEvent);
+        const radius = isTouch
+          ? country
+            ? SMALL_HIT_RADIUS_NEAR_POLYGON_TOUCH_PX
+            : SMALL_HIT_RADIUS_TOUCH_PX
+          : country
+            ? SMALL_HIT_RADIUS_NEAR_POLYGON_PX
+            : SMALL_HIT_RADIUS_PX;
+        const nearSmall = findSmallPiece(instance, event.point, smallPiecesRef.current, radius);
         if (nearSmall && nearSmall.country !== country) {
           country = nearSmall.country;
           lngLat = new LngLat(nearSmall.lng, nearSmall.lat);
@@ -618,16 +668,19 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
         const countryBoundsValue = feature ? combinedFocusBounds([feature]) : null;
         hasFocusedCountryRef.current = true;
 
+        const padding = currentPadding(map);
+
         if (!countryBoundsValue) {
           map.easeTo({
             center: [nearestLng(lngLat.lng, map.getCenter().lng), lngLat.lat],
             zoom: Math.min(Math.max(5, map.getMinZoom()), map.getMaxZoom()),
+            offset: paddingOffset(padding),
             duration: FOCUS_DURATION_MS,
           });
           return;
         }
 
-        let camera = cameraForCountry(map, countryBoundsValue, configRef.current);
+        let camera = cameraForCountry(map, countryBoundsValue, configRef.current, padding);
 
         if (guess) {
           const guessLng = nearestLng(guess.wrap().lng, (countryBoundsValue.west + countryBoundsValue.east) / 2);
@@ -637,7 +690,7 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
             south: Math.min(countryBoundsValue.south, guess.lat),
             north: Math.max(countryBoundsValue.north, guess.lat),
           };
-          const widened = cameraForCountry(map, withGuess, configRef.current);
+          const widened = cameraForCountry(map, withGuess, configRef.current, padding);
           if (camera.zoom - widened.zoom <= 1.5) camera = widened;
         }
 
@@ -741,12 +794,13 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
 
         card.append(header, eyebrow, factText);
 
+        const compact = isCompactViewport();
         const popup = new Popup({
           closeButton: false,
           closeOnClick: false,
           closeOnMove: false,
-          anchor: 'left',
-          offset: [14, 0],
+          anchor: compact ? 'bottom' : 'left',
+          offset: compact ? [0, -44] : [14, 0],
           maxWidth: '340px',
           className: styles.answerPopupRoot,
         })
@@ -783,7 +837,7 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
         );
 
         if (bounds) {
-          const camera = cameraForCountry(map, bounds, configRef.current);
+          const camera = cameraForCountry(map, bounds, configRef.current, currentPadding(map));
           hasFocusedCountryRef.current = true;
           map.easeTo({ center: camera.center, zoom: camera.zoom, duration: FOCUS_DURATION_MS });
         }
@@ -822,7 +876,7 @@ const GameMap = ({ ref, ...props }: GameMapProps) => {
     [],
   );
 
-  return <div {...rest} ref={mapContainer} />;
+  return <div {...rest} className={[styles.map, rest.className].filter(Boolean).join(' ')} ref={mapContainer} />;
 };
 
 export default GameMap;

@@ -1,5 +1,9 @@
 .panel {
   --panel-gutter: 1.25rem;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 
   position: absolute;
   z-index: 1;
@@ -15,56 +19,83 @@
 
 .topLeft,
 .topRight {
-  top: var(--panel-gutter);
+  top: calc(var(--panel-gutter) + var(--safe-top));
 }
 
 .topLeft {
-  left: var(--panel-gutter);
+  left: calc(var(--panel-gutter) + var(--safe-left));
 }
 
 .topRight {
-  right: var(--panel-gutter);
+  right: calc(var(--panel-gutter) + var(--safe-right));
 }
 
 .bottomCenter {
-  bottom: var(--panel-gutter);
+  bottom: calc(var(--panel-gutter) + var(--safe-bottom));
   left: 50%;
   width: min(36rem, calc(100% - 2.5rem));
   transform: translateX(-50%);
 }
 
 .bottomRight {
-  right: var(--panel-gutter);
-  bottom: var(--panel-gutter);
+  right: calc(var(--panel-gutter) + var(--safe-right));
+  bottom: calc(var(--panel-gutter) + var(--safe-bottom));
   width: min(24rem, calc(100% - 2.5rem));
 }
 
 .leftCenter {
   top: calc(50% + 20px);
-  left: calc(var(--panel-gutter) + 20px);
+  left: calc(var(--panel-gutter) + 20px + var(--safe-left));
   width: min(36rem, calc(100% - 2.5rem));
   transform: translateY(-50%);
+}
+
+@media (min-width: 601px) and (max-width: 1100px) and (orientation: landscape) {
+  .leftCenter {
+    width: min(24rem, 42vw);
+  }
+}
+
+@media (min-width: 601px) and (max-width: 1100px) and (orientation: portrait) {
+  .leftCenter {
+    top: auto;
+    bottom: calc(var(--panel-gutter) + var(--safe-bottom));
+    left: 50%;
+    width: min(36rem, calc(100% - 2.5rem));
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .leftCenter {
+    top: auto;
+    bottom: calc(var(--panel-gutter) + var(--safe-bottom));
+    left: calc(var(--panel-gutter) + var(--safe-left));
+    width: min(24rem, 46vw);
+    transform: none;
+  }
 }
 
 @media (max-width: 600px) {
   .panel {
     --panel-gutter: 0.75rem;
+    --panel-sheet-lift: 2.5rem;
   }
 
   .bottomCenter {
-    width: calc(100% - 1.5rem);
+    width: calc(100% - 1.5rem - var(--safe-left) - var(--safe-right));
   }
 
   .bottomRight,
   .mobileBottomRight {
-    left: var(--panel-gutter);
+    left: calc(var(--panel-gutter) + var(--safe-left));
     width: auto;
     transform: none;
   }
 
   .mobileTopLeft,
   .mobileTopRight {
-    top: var(--panel-gutter);
+    top: calc(var(--panel-gutter) + var(--safe-top));
     bottom: auto;
     width: auto;
     transform: none;
@@ -72,26 +103,26 @@
 
   .mobileTopLeft {
     right: auto;
-    left: var(--panel-gutter);
+    left: calc(var(--panel-gutter) + var(--safe-left));
   }
 
   .mobileTopRight {
-    right: var(--panel-gutter);
+    right: calc(var(--panel-gutter) + var(--safe-right));
     left: auto;
   }
 
   .mobileBottomCenter {
     top: auto;
     right: auto;
-    bottom: var(--panel-gutter);
+    bottom: calc(var(--panel-gutter) + var(--safe-bottom) + var(--panel-sheet-lift));
     left: 50%;
-    width: calc(100% - 1.5rem);
+    width: calc(100% - 1.5rem - var(--safe-left) - var(--safe-right));
     transform: translateX(-50%);
   }
 
   .mobileBottomRight {
     top: auto;
-    right: var(--panel-gutter);
-    bottom: var(--panel-gutter);
+    right: calc(var(--panel-gutter) + var(--safe-right));
+    bottom: calc(var(--panel-gutter) + var(--safe-bottom));
   }
 }

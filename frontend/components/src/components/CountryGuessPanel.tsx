@@ -3,6 +3,8 @@ import GameButton from './GameButton';
 import questionStyles from './QuestionPanel.module.css';
 import styles from './CountryGuessPanel.module.css';
 
+const isCoarsePointer = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+
 export type CountryGuessPanelProps = {
   prompt: ReactNode;
   questionLabel?: ReactNode;
@@ -76,8 +78,10 @@ const CountryGuessPanel = ({
           placeholder={placeholder}
           autoComplete="off"
           autoCorrect="off"
+          autoCapitalize="words"
+          enterKeyHint="go"
           spellCheck={false}
-          autoFocus
+          autoFocus={!isCoarsePointer()}
           onKeyDown={(event) => {
             if (event.key === 'Enter') {
               event.preventDefault();

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type {
   GameMapClickEvent,
   GameMapDisplay,
+  GameMapPadding,
   GameMapRefHandle,
   QuestionFeedback,
 } from '@meridiani/components';
@@ -74,6 +75,21 @@ const LeaderboardIcon = () => (
     <path d="M5 20V11M12 20V4M19 20v-6" />
   </svg>
 );
+
+const getPanelFocusPadding = (): GameMapPadding | undefined => {
+  if (!window.matchMedia('(max-width: 1100px), (max-height: 500px)').matches) return undefined;
+  const panel = document.querySelector<HTMLElement>('[data-game-panel]');
+  if (!panel) return undefined;
+
+  const rect = panel.getBoundingClientRect();
+  const gap = 12;
+  const topControls = 64;
+  const isBottomSheet = rect.width >= window.innerWidth * 0.5;
+
+  return isBottomSheet
+    ? { top: topControls, bottom: window.innerHeight - rect.top + gap }
+    : { top: topControls, left: rect.right + gap };
+};
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 
@@ -483,7 +499,8 @@ function Game() {
           geojson={geojson}
           config={WORLD_MAP_CONFIG}
           display={display}
-          style={{ width: '100vw', height: '100vh' }}
+          style={{ width: '100%', height: '100%' }}
+          getFocusPadding={getPanelFocusPadding}
           onClick={selectMapLocation}
           onLoaded={() => setIsMapLoaded(true)}
         />
@@ -554,7 +571,11 @@ function Game() {
           <NavLinks variant="floating" />
         </FloatingPanel>
       )}
-      <FloatingPanel position="bottom-right" priority="high" className={styles.bottomControls}>
+      <FloatingPanel
+        position="bottom-right"
+        priority="high"
+        className={`${styles.bottomControls} ${gameState === 'started' ? styles.bottomControlsPlaying : ''}`}
+      >
         <ThemeToggle label={gameText.controls.themeToggleLabel} />
       </FloatingPanel>
       {gameState === 'started' && (
@@ -582,7 +603,7 @@ function Game() {
             <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
           )}
           {isCountryGuessRunning && currentQuestion && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" data-game-panel>
               <CountryGuessPanel
                 key={currentQuestion.id}
                 prompt={currentQuestion.prompt}
@@ -606,7 +627,7 @@ function Game() {
             </FloatingPanel>
           )}
           {gameState === 'started' && !isCountryGuess && (
-            <FloatingPanel position="left-center" mobilePosition="bottom-center">
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" data-game-panel>
               <QuestionPanel
                 question={currentQuestion}
                 selectedAnswer={game.selectedAnswer ?? undefined}
@@ -679,7 +700,7 @@ function Game() {
             </Card>
           ))}
       </CardsModal>
-      <footer className={styles.projectFooter}>
+      <footer className={`${styles.projectFooter} ${gameState === 'started' ? styles.footerPlaying : ''}`}>
         <strong>{gameText.footer.name}</strong>
         <span>{gameText.footer.description}</span>
       </footer>

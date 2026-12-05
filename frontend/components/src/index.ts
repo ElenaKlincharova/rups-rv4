@@ -11,6 +11,7 @@ export type {
   GameMapClickEvent,
   GameMapConfig,
   GameMapDisplay,
+  GameMapPadding,
   GameMapProps,
   GameMapRefHandle,
   GameMapView,
