@@ -6,6 +6,7 @@ import { countryGuessRouter } from "./routes/countryGuess.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
 import { gamesRouter } from "./routes/games.js";
 import { questionsRouter } from "./routes/questions.js";
+import { meRouter } from "./routes/me.js";
 
 const port = Number(process.env.PORT ?? 8080);
 
@@ -19,6 +20,7 @@ app.use("/api/questions", questionsRouter);
 app.use("/api/games", gamesRouter);
 app.use("/api/leaderboard", leaderboardRouter);
 app.use("/api/country-guess", countryGuessRouter);
+app.use("/api/me", meRouter);
 
 const handleError: ErrorRequestHandler = (error, _req, res, _next) => {
   // Napake odjemalca, npr. neveljaven JSON, imajo status že nastavljen
