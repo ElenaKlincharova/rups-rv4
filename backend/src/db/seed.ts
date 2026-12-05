@@ -1,6 +1,7 @@
 import { notInArray, sql } from "drizzle-orm";
 import { db, pool } from "./index.js";
-import { guessCountries, questions } from "./schema.js";
+import { gameModes, guessCountries, questions } from "./schema.js";
+import { seedGameModes } from "./seedGameModes.js";
 import { seedGuessCountries } from "./seedGuessCountries.js";
 import { seedQuestions } from "./seedQuestions.js";
 
@@ -51,11 +52,32 @@ try {
           aliases: sql`excluded.aliases`,
         },
       });
+        
+    await tx.delete(gameModes).where(
+      notInArray(
+        gameModes.id,
+        seedGameModes.map(({ id }) => id),
+      ),
+    );
+    await tx
+      .insert(gameModes)
+      .values(seedGameModes)
+      .onConflictDoUpdate({
+        target: gameModes.id,
+        set: {
+          slug: sql`excluded.slug`,
+          kind: sql`excluded.kind`,
+          category: sql`excluded.category`,
+          sortOrder: sql`excluded.sort_order`,
+          active: sql`excluded.active`,
+        },
+      });
   });
 
-  const count = await db.$count(questions);
+  const count = await db.$count(questions);  
   const countryCount = await db.$count(guessCountries);
-  console.log(`Seed uspešen, vprašanj v bazi: ${count}, držav za ugibanje: ${countryCount}`);
+  const modeCount = await db.$count(gameModes);
+  console.log(`Seed uspešen, vprašanj v bazi: ${count}, držav za ugibanje: ${countryCount}, načinov igre: ${modeCount}`);
 } catch (error) {
   console.error("Seed ni uspel:", error instanceof Error ? error.message : error);
   console.error("Ali baza teče (docker compose up -d db) in ali so migracije izvedene (npm run db:migrate)?");

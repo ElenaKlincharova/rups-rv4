@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { doublePrecision, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint } from "drizzle-orm/pg-core";
+import { doublePrecision, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint, boolean } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -72,6 +72,18 @@ export const questions = pgTable("questions", {
 }, (t) => [
   check("questions_difficulty_check", sql`${t.difficulty} between 1 and 3`),
 ]);
+
+
+export const gameModeKind = pgEnum("game_mode_kind", ["map", "country_guess", "mixed"]);
+
+export const gameModes = pgTable("game_modes", {
+  id: integer("id").primaryKey(),
+  slug: varchar("slug", { length: 50 }).notNull().unique(),
+  kind: gameModeKind("kind").notNull(),
+  category: questionCategory("category"),
+  sortOrder: integer("sort_order").notNull(),
+  active: boolean("active").notNull().default(true),
+});
 
 // Ena seja predstavlja eno začeto igro. Vprašanja so shranjena ločeno,
 // da lahko strežnik preveri, ali odgovor pripada tej igri
@@ -179,3 +191,4 @@ export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
 export type NewQuestion = typeof questions.$inferInsert;
 export type NewGuessCountry = typeof guessCountries.$inferInsert;
+export type NewGameMode = typeof gameModes.$inferInsert;
