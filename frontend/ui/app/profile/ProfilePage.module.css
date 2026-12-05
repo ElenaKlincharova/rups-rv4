@@ -320,6 +320,71 @@
   color: var(--color-muted);
 }
 
+.firstGame {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(2rem, 7vw, 4rem) 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-floating);
+  text-align: center;
+}
+
+.firstGameIcon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-success-container);
+  color: var(--color-on-success-container);
+}
+
+.firstGameIcon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.firstGameTitle {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+}
+
+.firstGameDescription {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.firstGameBenefits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.firstGameBenefits li {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: var(--color-tint);
+  color: var(--color-text-soft);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
 /* Trend chart */
 .chart {
   padding: 0.5rem 0.5rem 0 2.5rem;
