@@ -35,6 +35,15 @@ export const questionCategory = pgEnum("question_category", [
   "guess_country",
 ]);
 
+export const continent = pgEnum("continent", [
+  "europe",
+  "asia",
+  "africa",
+  "north-america",
+  "south-america",
+  "oceania",
+]);
+
 export const questions = pgTable("questions", {
   // Brez samodejnega štetja, ker seed določi stalne številke vprašanj
   id: integer("id").primaryKey(),
@@ -49,6 +58,7 @@ export const questions = pgTable("questions", {
   lat: doublePrecision("lat").notNull(),
   // Ime v europe.geo.json, nastavljeno samo, ko je odgovor država
   country: text("country"),
+  continent: continent("continent").notNull(),
 });
 
 // Ena seja predstavlja eno začeto igro. Vprašanja so shranjena ločeno,
