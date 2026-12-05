@@ -92,9 +92,39 @@ describe("scoreCountryAnswer", () => {
 
   it("throws an informative error for a country missing from the GeoJSON data", () => {
     expect(() => scoreCountryAnswer(origin, origin, "Atlantis")).toThrow(
-      "Država Atlantis nima obrisa v europe.geo.json",
+      "Država Atlantis nima obrisa v world.geo.json",
     );
   });
+
+  it("awards maximum points when the answer is inside a country outside Europe", () => {
+    // Brasilia je znotraj Brazila
+    expect(
+      scoreCountryAnswer(
+        { lng: -47.8825, lat: -15.7942 },
+        origin,
+        "Brazil",
+      ),
+    ).toEqual({
+      distanceKm: 0,
+      correctness: "yes",
+      points: MAX_POINTS,
+    });
+  });
+
+  it("scores an answer outside a country outside Europe by distance to its border", () => {
+    // Seul je zunaj Japonske
+    const result = scoreCountryAnswer(
+      { lng: 126.978, lat: 37.5665 },
+      origin,
+      "Japan",
+    );
+
+    expect(result.distanceKm).toBeGreaterThan(250);
+    expect(result.correctness).toBe("no");
+    expect(result.points).toBeGreaterThan(0);
+    expect(result.points).toBeLessThan(MAX_POINTS);
+  });
+
 });
 
 describe("isAcceptedCountryName", () => {
