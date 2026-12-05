@@ -59,6 +59,24 @@ export const gameText = {
     pointsUnit: 'točk',
     replayLabel: 'Ponovi izziv',
   },
+  guestPrompt: {
+    badge: 'Rezultat ni povezan z računom',
+    title: 'Rezultat ni shranjen v račun',
+    description:
+      'Rezultati ostanejo prikazani na tej strani. Shranjevanje gostujočih iger v račun bo na voljo, ko bo dodana podpora strežnika.',
+    repeatNudge: (games: number) => `To je tvoja ${games}. igra kot gost, nobena ni shranjena.`,
+    gamesLabel: 'Igre kot gost',
+    bestLabel: 'Rekord na napravi',
+    newRecord: 'Nov rekord!',
+    rankLabel: 'Na lestvici bi bil',
+    rank: (rank: number) => `${rank}. mesto`,
+    emptyLeaderboard: 'prvi',
+    register: 'Ustvari račun',
+    login: 'Prijava',
+    loggedInTitle: (username: string) => `Prijavljen si kot ${username}`,
+    accountLinkPending:
+      'Pregled vseh odgovorov je še vedno prikazan zgoraj. Povezava igre z računom bo na voljo, ko bo dodana podpora strežnika.',
+  },
   nav: {
     label: 'Glavna navigacija',
     brandName: 'Meridiani',
