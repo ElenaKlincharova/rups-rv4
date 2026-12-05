@@ -68,6 +68,14 @@
   line-height: 1.4;
 }
 
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+  .content {
+    max-height: 32dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
 @media (max-width: 600px) {
   .panel {
     gap: 0.65rem;

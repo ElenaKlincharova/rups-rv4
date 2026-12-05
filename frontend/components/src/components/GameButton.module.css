@@ -17,11 +17,6 @@
   transition: background-color 140ms, transform 140ms;
 }
 
-.button:hover {
-  transform: translateY(-2px);
-  background: var(--color-primary-hover);
-}
-
 .button svg {
   display: block;
   position: absolute;
@@ -40,16 +35,9 @@
   background: var(--color-text-strong);
 }
 
-.help:hover {
-  background: var(--color-text);
-}
-
-.stop:hover {
-  background: #96313a;
-}
-
 .button:disabled,
-.button:disabled:hover {
+.button:disabled:hover,
+.button:disabled:focus-visible {
   transform: none;
   background: #aeb8d0;
   cursor: not-allowed;
@@ -97,16 +85,39 @@
   transform: none;
 }
 
-.hoverLabel:hover,
 .hoverLabel:focus-visible {
   max-width: 15rem;
   border-radius: 20px;
   transform: none;
 }
 
-.hoverLabel:hover > span,
 .hoverLabel:focus-visible > span {
   display: inline;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    transform: translateY(-2px);
+    background: var(--color-primary-hover);
+  }
+
+  .help:hover {
+    background: var(--color-text);
+  }
+
+  .stop:hover {
+    background: #96313a;
+  }
+
+  .hoverLabel:hover {
+    max-width: 15rem;
+    border-radius: 20px;
+    transform: none;
+  }
+
+  .hoverLabel:hover > span {
+    display: inline;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
