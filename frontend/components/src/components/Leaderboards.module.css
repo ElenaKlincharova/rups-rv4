@@ -17,7 +17,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1.35rem 1.4rem 1rem;
-  background: var(--color-card);
+  background: var(--color-surface);
 }
 
 .eyebrow {
@@ -73,7 +73,7 @@
   display: flex;
   gap: 0.4rem;
   padding: 0.75rem 1.4rem 0;
-  background: var(--color-card);
+  background: var(--color-surface);
 }
 
 .tab {

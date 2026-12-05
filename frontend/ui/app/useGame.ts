@@ -1,7 +1,8 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
-import type { ReactNode } from "react";
 import { QuestionType, type CountryGuessQuestion, type LngLat, type Question } from "@/api/types";
+import { CATEGORY } from "@/api/mixedQuestionBank";
+import type { MixedQuestion } from "@/api/mixedTypes";
 import type { GameMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
 
@@ -26,13 +27,52 @@ export const GAME_MODES = [
     ...gameText.modes.guessCountry,
     display: {},
   },
+  {
+    id: CATEGORY.landmarks,
+    kind: "mixed",
+    categoryId: CATEGORY.landmarks,
+    ...gameText.modes.historicalLandmarks,
+    display: { country: true },
+  },
+  {
+    id: CATEGORY.geopolitics,
+    kind: "mixed",
+    categoryId: CATEGORY.geopolitics,
+    ...gameText.modes.geopolitics,
+    display: { country: true },
+  },
+  {
+    id: CATEGORY.pictures,
+    kind: "mixed",
+    categoryId: CATEGORY.pictures,
+    ...gameText.modes.imageRecognition,
+    display: { country: true },
+  },
+  {
+    id: CATEGORY.rivers,
+    kind: "mixed",
+    categoryId: CATEGORY.rivers,
+    ...gameText.modes.rivers,
+    display: { country: true },
+  },
+  {
+    id: CATEGORY.mountains,
+    kind: "mixed",
+    categoryId: CATEGORY.mountains,
+    ...gameText.modes.mountains,
+    display: { country: true },
+  },
 ] satisfies ({
   id: number;
   name: string;
   description: string;
   icon: string;
   display: GameMapDisplay;
-} & ({ kind: "map"; type: QuestionType } | { kind: "countryGuess" }))[];
+} & (
+  | { kind: "map"; type: QuestionType }
+  | { kind: "countryGuess" }
+  | { kind: "mixed"; categoryId: number }
+))[];
 
 export type GameMode = (typeof GAME_MODES)[number];
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";
@@ -50,7 +90,7 @@ export type QuestionResult = {
 export type GameData = {
   phase: GamePhase;
   activeMode: GameMode | null;
-  questions: (Question | CountryGuessQuestion)[];
+  questions: (Question | CountryGuessQuestion | MixedQuestion)[];
   points: number;
   correctAnswers: number;
   questionResults: QuestionResult[];
@@ -64,6 +104,7 @@ export type GameData = {
   startedAsGuest: boolean;
   mapGameId: string | null;
   countryGuessGameId: string | null;
+  mixedGameId: string | null;
 };
 
 export type GameAction =
@@ -78,6 +119,7 @@ export type GameAction =
       startedAsGuest?: boolean;
       mapGameId?: string;
       countryGuessGameId?: string;
+      mixedGameId?: string;
     }
   | { type: "selectAnswer"; coordinates: LngLat; answer: string }
   | {
@@ -112,6 +154,7 @@ export const initialGameData = (phase: GamePhase = "ready"): GameData => ({
   startedAsGuest: false,
   mapGameId: null,
   countryGuessGameId: null,
+  mixedGameId: null,
 });
 
 export const gameReducer = (state: GameData, action: GameAction): GameData => {
@@ -133,6 +176,7 @@ export const gameReducer = (state: GameData, action: GameAction): GameData => {
         startedAsGuest: action.startedAsGuest ?? false,
         mapGameId: action.mapGameId ?? null,
         countryGuessGameId: action.countryGuessGameId ?? null,
+        mixedGameId: action.mixedGameId ?? null,
       };
     case "selectAnswer":
       return {

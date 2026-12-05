@@ -19,8 +19,33 @@ export const gameText = {
     },
     guessCountry: {
       name: 'Ugotovi državo',
-      description: 'Na podlagi geografske lege prepoznaj označeno državo in vnesi njeno ime.',
-      icon: '⏱️',
+      description: 'Prepoznaj evropske države po obliki, legi ali zastavi in jih poišči ali poimenuj.',
+      icon: '🔎',
+    },
+    historicalLandmarks: {
+      name: 'Zgodovinske znamenitosti',
+      description: 'Prepoznaj pomembne zgodovinske objekte, spomenike in znamenitosti ter določi njihovo lokacijo.',
+      icon: '🏛️',
+    },
+    geopolitics: {
+      name: 'Geopolitika',
+      description: 'Vprašanja o državah, mejah, političnih ureditvah, mednarodnih odnosih in pomembnih dogodkih.',
+      icon: '🌐',
+    },
+    imageRecognition: {
+      name: 'Prepoznavanje slik',
+      description: 'Na podlagi slike prepoznaj geografski objekt, znamenitost ali državo ter jo poišči na zemljevidu.',
+      icon: '🖼️',
+    },
+    rivers: {
+      name: 'Reke',
+      description: 'Prepoznaj najpomembnejše svetovne in evropske reke ter njihove geografske značilnosti.',
+      icon: '🌊',
+    },
+    mountains: {
+      name: 'Gorstva',
+      description: 'Določi lokacije pomembnih gorstev, posameznih vrhov in drugih reliefnih značilnosti.',
+      icon: '⛰️',
     },
     startAction: 'Začni izziv',
     loadingAction: 'Nalaganje vprašanj…',
@@ -93,10 +118,16 @@ export const gameText = {
   dailyPage: {
     eyebrow: 'DNEVNI IZZIV',
     title: 'Dnevni izziv',
-    description: 'Vsak dan nov niz vprašanj za vse igralce. En poskus na dan.',
+    description: 'Vsak dan nov niz vprašanj za vse igralce, ki mešajo zemljevid, vpis odgovora in slike. En poskus na dan.',
     countdownLabel: 'Naslednji izziv čez',
     notAvailable: 'Dnevni izziv še ni na voljo. Do takrat lahko vadiš na zemljevidu.',
+    alreadyPlayed: 'Današnji izziv si že rešil. Nov izziv te čaka jutri.',
+    resultLabel: 'Tvoj današnji rezultat',
+    resultSummary: (points: number, correct: number, total: number) =>
+      `${points} točk · ${correct} od ${total} pravilnih odgovorov`,
+    loading: 'Nalaganje dnevnega izziva…',
     mapAction: 'Odpri zemljevid',
+    finishLabel: 'Poglej rezultat',
   },
   profilePage: {
     eyebrow: 'PROFIL',
@@ -146,6 +177,19 @@ export const gameText = {
     checkingAnswerLabel: 'Preverjanje odgovora…',
     submitLabel: 'Oddaj odgovor',
     nextLabel: 'Naslednje vprašanje',
+    formatMap: 'Klikni na zemljevid',
+    formatText: 'Vpiši odgovor',
+    formatImage: 'Slika',
+    inputLabel: 'Tvoj odgovor',
+    placeholder: 'Vpiši odgovor',
+    skipLabel: 'Preskoči',
+    wrongAnswer: 'Odgovor ni pravilen. Poskusi znova ali preskoči vprašanje.',
+    typedAnswer: (answer: string) => `Tvoj odgovor: ${answer}`,
+    skippedAnswer: 'Preskočeno',
+    selectOnMapHint: 'Klikni na zemljevid in nato oddaj odgovor.',
+    popupCorrect: 'Pravilno',
+    popupPartial: 'Deloma',
+    popupWrong: 'Napačno',
   },
   countryGuess: {
     label: (questionNumber: number, totalQuestions: number) => `Država ${questionNumber} od ${totalQuestions}`,
@@ -183,12 +227,16 @@ export const gameText = {
     correct: 'Pravilen odgovor!',
     partiallyCorrect: 'Odgovor je delno pravilen.',
     correctLocation: (coordinates: string) => `Pravilna lokacija je ${coordinates}.`,
+    correctWithName: 'Pravilno:',
+    partialWithName: 'Deloma pravilno. Pravilen odgovor:',
+    revealedName: 'Pravilen odgovor je',
   },
   instructions: {
     backLabel: 'Nazaj',
     eyebrow: 'KAKO IGRATI',
     title: 'Preveri svoje znanje geografije in zgodovine sveta, izziv za izzivom.',
-    description: 'Izberi geografski izziv, analiziraj zemljevid in oddaj odgovor. Za pravilne odgovore pridobivaš točke.',
+    description:
+      'Izberi geografski izziv. Vprašanja se izmenjujejo: včasih klikneš na zemljevid, včasih vpišeš odgovor, včasih prepoznaš sliko. Za pravilne odgovore pridobivaš točke.',
     steps: [
       {
         title: 'Izberi način igre.',
@@ -196,7 +244,8 @@ export const gameText = {
       },
       {
         title: 'Reši vprašanje.',
-        description: 'Analiziraj vprašanje in morebitni namig, nato na zemljevidu določi ustrezno lokacijo.',
+        description:
+          'Preberi vprašanje in si oglej sliko, če je ob njem. Nato klikni na zemljevid ali vpiši odgovor.',
       },
       {
         title: 'Preveri rezultat.',

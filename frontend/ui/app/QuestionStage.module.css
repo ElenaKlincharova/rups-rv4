@@ -1,0 +1,151 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border: var(--border-glass);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.75rem 2rem rgb(20 37 74 / 18%);
+  text-align: center;
+}
+
+.answered {
+  border-color: #e5c76b;
+  background: #fff5d6;
+  color: #4b4b4b;
+}
+
+.answered .eyebrow,
+.answered .question,
+.answered .hint,
+.answered .selection,
+.answered .message {
+  color: #4b4b4b;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.eyebrow {
+  color: var(--color-primary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.badges {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.badge {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--color-badge-border);
+  border-radius: 999px;
+  background: var(--color-badge);
+  color: var(--color-badge-text);
+  font-size: 0.66rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-height: 11rem;
+  border-radius: 0.75rem;
+  background: var(--color-card);
+  object-fit: cover;
+  user-select: none;
+}
+
+.question {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.hint,
+.selection {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.message {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.wrong {
+  color: #b3261e;
+}
+
+.result {
+  color: #4b4b4b;
+}
+
+.correctAnswer {
+  color: #000;
+  font-weight: 800;
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.input {
+  min-width: 0;
+  flex: 1;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(40 45 55 / 22%);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+}
+
+@media (pointer: coarse) {
+  .input {
+    min-height: 2.75rem;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    max-height: 62dvh;
+    gap: 0.5rem;
+    padding: 0.8rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .image {
+    max-height: 7rem;
+  }
+
+  .question {
+    font-size: 0.95rem;
+  }
+}
