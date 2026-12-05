@@ -38,7 +38,7 @@ export default function ProfilePage() {
 
   return (
     <div className={styles.page}>
-      {stats?.recentAchievement && (
+      {stats?.recentAchievement && stats.totals.gamesPlayed > 0 && (
         <div className={styles.banner} role="status">
           <span className={styles.bannerIcon}>
             <ProfileIcon name="medal" />
@@ -110,7 +110,25 @@ export default function ProfilePage() {
       {isLoading && <AppLoadingSpinner label={text.loading} />}
       {error && <p className={pageStyles.notice}>{error}</p>}
 
-      {stats && (
+      {stats && stats.totals.gamesPlayed === 0 ? (
+        <section className={styles.firstGame} aria-labelledby="first-game-title">
+          <span className={styles.firstGameIcon}>
+            <ProfileIcon name="compass" />
+          </span>
+          <h2 id="first-game-title" className={styles.firstGameTitle}>
+            {text.firstGameTitle}
+          </h2>
+          <p className={styles.firstGameDescription}>{text.firstGameDescription}</p>
+          <ul className={styles.firstGameBenefits}>
+            <li>{text.firstGameBenefits.points}</li>
+            <li>{text.firstGameBenefits.levels}</li>
+            <li>{text.firstGameBenefits.badges}</li>
+          </ul>
+          <Link href="/" className={pageStyles.primaryLink}>
+            {text.playFirstGame}
+          </Link>
+        </section>
+      ) : stats ? (
         <>
           <nav className={styles.jump} aria-label={text.jumpLabel}>
             <a href="#raven">{text.jump.level}</a>
@@ -165,7 +183,7 @@ export default function ProfilePage() {
             <BadgeGrid badges={stats.badges} />
           </Section>
         </>
-      )}
+      ) : null}
     </div>
   );
 }
