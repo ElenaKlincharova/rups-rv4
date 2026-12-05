@@ -3,9 +3,10 @@ import styles from './PointsAward.module.css';
 
 type PointsAwardProps = {
   points: number;
+  unit?: string;
 };
 
-const PointsAward = ({ points }: PointsAwardProps) => {
+const PointsAward = ({ points, unit }: PointsAwardProps) => {
   if (points <= 0) return null;
 
   return (
@@ -19,6 +20,7 @@ const PointsAward = ({ points }: PointsAwardProps) => {
     >
       <span className={styles.points} aria-live="polite">
         +{points}
+        {unit ? ` ${unit}` : ''}
       </span>
     </FloatingPanel>
   );

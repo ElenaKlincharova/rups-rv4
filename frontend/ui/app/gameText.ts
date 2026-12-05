@@ -225,6 +225,13 @@ export const gameText = {
     badgeUnlocked: 'Odklenjeno',
     badgeLocked: 'Zaklenjeno',
   },
+  achievements: {
+    levelUpEyebrow: 'NOVA RAVEN!',
+    levelUp: (level: number, title: string) => `Raven ${level} · ${title}`,
+    badgeEyebrow: 'ZNAČKA ODKLENJENA!',
+    dismiss: 'Zapri obvestilo',
+    xpUnit: 'XP',
+  },
   leaderboardPage: {
     title: 'Lestvica',
   },

@@ -9,8 +9,40 @@ const daysAgo = (days: number, hours = 0, minutes = 0) => {
   return date.toISOString();
 };
 
+const LEVELS = [
+  { level: 14, title: 'Kartograf', xpForNextLevel: 4000 },
+  { level: 15, title: 'Geografski mojster', xpForNextLevel: 4600 },
+  { level: 16, title: 'Mojster meridianov', xpForNextLevel: 5200 },
+];
+const BASE_XP = 3420;
+const XP_PER_GAME = 600;
+
+let simulatedGames = 0;
+export const simulateMockGameCompleted = () => {
+  simulatedGames += 1;
+};
+
+const mockLevel = (): ProfileStats['level'] => {
+  let index = 0;
+  let xp = BASE_XP + simulatedGames * XP_PER_GAME;
+  while (index < LEVELS.length - 1 && xp >= LEVELS[index].xpForNextLevel) {
+    xp -= LEVELS[index].xpForNextLevel;
+    index += 1;
+  }
+  const current = LEVELS[index];
+  const next = LEVELS[Math.min(index + 1, LEVELS.length - 1)];
+  return {
+    level: current.level,
+    title: current.title,
+    xp: Math.min(xp, current.xpForNextLevel),
+    xpForNextLevel: current.xpForNextLevel,
+    nextLevel: next.level,
+    nextTitle: next.title,
+  };
+};
+
 export const getMockProfileStats = async (): Promise<ProfileStats> => ({
-  level: { level: 14, title: 'Kartograf', xp: 3420, xpForNextLevel: 4000, nextLevel: 15, nextTitle: 'Geografski mojster' },
+  level: mockLevel(),
   totals: { gamesPlayed: 42, questionsAnswered: 420, accuracy: 78.4, totalPoints: 48620 },
   trend: TREND.map((accuracy, index) => ({ date: daysAgo((TREND.length - 1 - index) * 4), accuracy })),
   categories: [
@@ -48,14 +80,22 @@ export const getMockProfileStats = async (): Promise<ProfileStats> => ({
       unlocked: true,
       icon: 'flame',
     },
-    {
-      id: 'river-master',
-      name: 'Mojster rek',
-      description: 'Pogoj: Pravilni odgovori na 50 vprašanj v kategoriji Reke.',
-      unlocked: false,
-      icon: 'drop',
-      progress: { current: 34, target: 50 },
-    },
+    simulatedGames > 0
+      ? {
+          id: 'river-master',
+          name: 'Mojster rek',
+          description: 'Pravilni odgovori na 50 vprašanj v kategoriji Reke.',
+          unlocked: true,
+          icon: 'drop',
+        }
+      : {
+          id: 'river-master',
+          name: 'Mojster rek',
+          description: 'Pogoj: Pravilni odgovori na 50 vprašanj v kategoriji Reke.',
+          unlocked: false,
+          icon: 'drop',
+          progress: { current: 34, target: 50 },
+        },
     {
       id: 'geopolitical-strategist',
       name: 'Geopolitični strateg',

@@ -1,0 +1,139 @@
+.card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  max-width: min(21rem, calc(100vw - 1.5rem));
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--color-success-fill);
+  border-radius: 1rem;
+  background: var(--color-success-container);
+  color: var(--color-on-success-container);
+  box-shadow: 0 0.6rem 1.6rem rgb(0 0 0 / 22%);
+  animation: achievement-pop 0.55s cubic-bezier(0.18, 1.1, 0.3, 1.2) both;
+}
+
+.icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-on-success-container);
+  color: var(--color-success-container);
+  animation: achievement-ring 1.4s ease-out 0.25s 2;
+}
+
+.icon svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.35rem;
+  height: 0.35rem;
+  margin: -0.175rem 0 0 -0.175rem;
+  border-radius: 50%;
+  background: var(--color-success-fill);
+  opacity: 0;
+  animation: achievement-spark 0.9s ease-out 0.2s both;
+}
+
+.body {
+  display: grid;
+  min-width: 0;
+  gap: 0.1rem;
+}
+
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.title {
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+
+.close {
+  flex: none;
+  align-self: flex-start;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: rgb(0 0 0 / 12%);
+}
+
+.close:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+@keyframes achievement-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.85);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes achievement-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--color-success-fill);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0.9rem transparent;
+  }
+}
+
+@keyframes achievement-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateY(0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-1.9rem) scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    animation: none;
+  }
+
+  .icon {
+    animation: none;
+  }
+
+  .spark {
+    display: none;
+  }
+}
