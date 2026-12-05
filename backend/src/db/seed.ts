@@ -28,6 +28,9 @@ try {
           lat: sql`excluded.lat`,
           country: sql`excluded.country`,
           continent: sql`excluded.continent`,
+          answerType: sql`excluded.answer_type`,
+          difficulty: sql`excluded.difficulty`,
+          imageUrl: sql`excluded.image_url`,
         },
       });
 
