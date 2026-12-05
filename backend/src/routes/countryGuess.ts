@@ -59,9 +59,35 @@ const requireCurrentRound = (pending: PendingRound[], questionId: unknown) => {
   return round;
 };
 
+type Game = typeof countryGuessGames.$inferSelect;
+
+const pausedTimeSoFar = (game: { pausedAt: Date | null; pausedMs: number }, now: Date) =>
+  game.pausedMs + (game.pausedAt ? now.getTime() - game.pausedAt.getTime() : 0);
+
+// Konča igro in shrani rezultat, da ga lahko uporabita lestvica in zgodovina iger
+const finishGame = async (tx: Transaction, game: Game, now = new Date()) => {
+  const correctCount = await tx.$count(
+    countryGuessRounds,
+    and(eq(countryGuessRounds.gameId, game.id), eq(countryGuessRounds.status, "correct")),
+  );
+  const pausedMs = pausedTimeSoFar(game, now);
+  const [finished] = await tx
+    .update(countryGuessGames)
+    .set({
+      finishedAt: now,
+      pausedAt: null,
+      pausedMs,
+      correctCount,
+      durationMs: now.getTime() - game.startedAt.getTime() - pausedMs,
+    })
+    .where(eq(countryGuessGames.id, game.id))
+    .returning();
+  return finished;
+};
+
 const endRound = async (
   tx: Transaction,
-  gameId: string,
+  game: Game,
   pending: PendingRound[],
   status: "correct" | "skipped",
   lastAnswer?: string,
@@ -70,11 +96,11 @@ const endRound = async (
   await tx
     .update(countryGuessRounds)
     .set({ status, ...(lastAnswer === undefined ? {} : { lastAnswer }) })
-    .where(and(eq(countryGuessRounds.gameId, gameId), eq(countryGuessRounds.position, round.position)));
+    .where(and(eq(countryGuessRounds.gameId, game.id), eq(countryGuessRounds.position, round.position)));
 
   const finished = remaining.length === 0;
   if (finished) {
-    await tx.update(countryGuessGames).set({ finishedAt: new Date() }).where(eq(countryGuessGames.id, gameId));
+    await finishGame(tx, game);
   }
   return { isCorrect: status === "correct", correctAnswer: round.name, finished };
 };
@@ -128,12 +154,12 @@ countryGuessRouter.post("/games/:gameId/guess", async (req, res) => {
   }
 
   const result = await db.transaction(async (tx) => {
-    await lockRunningGame(tx, gameId);
+    const game = await lockRunningGame(tx, gameId);
     const pending = await pendingRounds(tx, gameId);
     const round = requireCurrentRound(pending, questionId);
 
     if (isAcceptedCountryName(answer, [round.name, ...round.aliases])) {
-      return endRound(tx, gameId, pending, "correct", answer);
+      return endRound(tx, game, pending, "correct", answer);
     }
 
     await tx
@@ -156,10 +182,10 @@ countryGuessRouter.post("/games/:gameId/skip", async (req, res) => {
   }
 
   const result = await db.transaction(async (tx) => {
-    await lockRunningGame(tx, gameId);
+    const game = await lockRunningGame(tx, gameId);
     const pending = await pendingRounds(tx, gameId);
     requireCurrentRound(pending, questionId);
-    return endRound(tx, gameId, pending, "skipped");
+    return endRound(tx, game, pending, "skipped");
   });
 
   res.json(result);
@@ -179,9 +205,6 @@ countryGuessRouter.post("/games/:gameId/pause", async (req, res) => {
 
   res.json({ gameId });
 });
-
-const pausedTimeSoFar = (game: { pausedAt: Date | null; pausedMs: number }, now: Date) =>
-  game.pausedMs + (game.pausedAt ? now.getTime() - game.pausedAt.getTime() : 0);
 
 countryGuessRouter.post("/games/:gameId/resume", async (req, res) => {
   const { gameId } = req.params;
@@ -207,12 +230,7 @@ countryGuessRouter.post("/games/:gameId/finish", async (req, res) => {
   const result = await db.transaction(async (tx) => {
     let game = await lockGame(tx, gameId);
     if (!game.finishedAt) {
-      const now = new Date();
-      [game] = await tx
-        .update(countryGuessGames)
-        .set({ finishedAt: now, pausedAt: null, pausedMs: pausedTimeSoFar(game, now) })
-        .where(eq(countryGuessGames.id, gameId))
-        .returning();
+      game = await finishGame(tx, game);
     }
 
     const totalQuestions = await tx.$count(countryGuessRounds, eq(countryGuessRounds.gameId, gameId));

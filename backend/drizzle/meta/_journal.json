@@ -57,6 +57,13 @@
       "when": 1796762800000,
       "tag": "0007_game_session_user",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796849200000,
+      "tag": "0008_country_guess_results",
+      "breakpoints": true
     }
   ]
 }

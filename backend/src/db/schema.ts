@@ -136,6 +136,8 @@ export const countryGuessGames = pgTable("country_guess_games", {
   userId: uuid("user_id").references(() => users.id, {
     onDelete: "set null",
   }),
+  correctCount: integer("correct_count"),  // Rezultat, shranjen ob koncu igre; prazno, dokler igra teče
+  durationMs: integer("duration_ms"),   // Čas igre brez pavz
 });
 
 export const countryGuessRoundStatus = pgEnum("country_guess_round_status", ["pending", "correct", "skipped"]);
