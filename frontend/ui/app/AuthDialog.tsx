@@ -38,13 +38,14 @@ const validate = (mode: Mode, email: string, username: string, password: string)
 };
 
 type AuthDialogProps = {
+  initialMode?: Mode;
   onClose: () => void;
   onLogin: (data: LoginData) => Promise<void>;
   onRegister: (data: RegistrationData) => Promise<void>;
 };
 
-function AuthDialog({ onClose, onLogin, onRegister }: AuthDialogProps) {
-  const [mode, setMode] = useState<Mode>('login');
+function AuthDialog({ initialMode = 'login', onClose, onLogin, onRegister }: AuthDialogProps) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');

@@ -6,19 +6,31 @@ import { useAuthState } from './useAuth';
 
 type AuthContextValue = ReturnType<typeof useAuthState> & {
   openAuthDialog: () => void;
+  openRegisterDialog: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const auth = useAuthState();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [dialogMode, setDialogMode] = useState<'login' | 'register' | null>(null);
 
   return (
-    <AuthContext.Provider value={{ ...auth, openAuthDialog: () => setIsDialogOpen(true) }}>
+    <AuthContext.Provider
+      value={{
+        ...auth,
+        openAuthDialog: () => setDialogMode('login'),
+        openRegisterDialog: () => setDialogMode('register'),
+      }}
+    >
       {children}
-      {isDialogOpen && (
-        <AuthDialog onClose={() => setIsDialogOpen(false)} onLogin={auth.login} onRegister={auth.register} />
+      {dialogMode && (
+        <AuthDialog
+          initialMode={dialogMode}
+          onClose={() => setDialogMode(null)}
+          onLogin={auth.login}
+          onRegister={auth.register}
+        />
       )}
     </AuthContext.Provider>
   );

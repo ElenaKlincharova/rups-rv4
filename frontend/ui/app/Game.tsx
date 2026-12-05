@@ -49,6 +49,7 @@ import { LEADERBOARD_CONTENT, LEADERBOARD_TABS, useLeaderboard } from './useLead
 import { NavLinks } from './NavBar';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import PointsAward from './PointsAward';
+import GuestSavePrompt from './GuestSavePrompt';
 import styles from './page.module.css';
 import worldGeo from '@/api/world.geo.json';
 import type { FeatureCollection } from 'geojson';
@@ -181,6 +182,7 @@ function Game() {
   };
 
   const selectMode = async (mode: GameMode) => {
+    const startedAsGuest = !auth.user;
     resetGame('selecting');
     const requestId = ++modeRequestId.current;
     dispatch({ type: 'loading', modeId: mode.id });
@@ -197,6 +199,7 @@ function Game() {
         type: 'modeLoaded',
         mode,
         questions,
+        startedAsGuest,
         mapGameId: questionGame?.id,
         countryGuessGameId: countryGuessGame?.id,
       });
@@ -539,6 +542,19 @@ function Game() {
                 isCountryGuess
                   ? { label: gameText.countryGuess.timeLabel, value: formatTime(game.elapsedMs) }
                   : undefined
+              }
+              banner={
+                game.activeMode && (
+                  <GuestSavePrompt
+                    modeId={game.activeMode.id}
+                    points={game.points}
+                    hasLeaderboard={game.activeMode.kind === 'map'}
+                    user={auth.user}
+                    startedAsGuest={game.startedAsGuest}
+                    onRegister={auth.openRegisterDialog}
+                    onLogin={auth.openAuthDialog}
+                  />
+                )
               }
             />
           )}
