@@ -71,6 +71,13 @@
       "when": 1796936400000,
       "tag": "0009_country_guess_results",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797022800000,
+      "tag": "0010_question_continent",
+      "breakpoints": true
     }
   ]
 }
