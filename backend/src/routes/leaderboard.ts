@@ -1,15 +1,174 @@
+import { and, asc, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { Router } from "express";
 import { optionalAuth } from "../auth.js";
+import { db } from "../db/index.js";
+import { countryGuessGames, countryGuessRounds, gameSessions, users } from "../db/schema.js";
 
 export const leaderboardRouter = Router();
 leaderboardRouter.use(optionalAuth);
 
-// Rezultatov še ne shranjujemo, zato je lestvica prazna
-leaderboardRouter.get("/", (req, res) => {
-  if (!/^\d+$/.test(String(req.query.gameModeId))) {
-    res.status(400).json({ error: "Parameter gameModeId mora biti število" });
+type LeaderboardRow = {
+  userId: string;
+  name: string;
+  score: number;
+};
+
+// Iz vseh uporabnikovih rezultatov vrnemo najboljših 10
+// in dodatno trenutnega uporabnika, če ni med prvimi 10
+const formatLeaderboard = (
+  rows: LeaderboardRow[],
+  currentUserId?: string,
+) => {
+  const ranked = rows.map((row, index) => ({
+    ...row,
+    score: Number(row.score),
+    rank: index + 1,
+  }));
+
+  const result = ranked.slice(0, 10);
+
+  const currentUser = currentUserId
+    ? ranked.find((entry) => entry.userId === currentUserId)
+    : undefined;
+
+  if (
+    currentUser &&
+    !result.some((entry) => entry.userId === currentUser.userId)
+  ) {
+    result.push(currentUser);
+  }
+
+  return result.map(({ name, score, rank }) => ({
+    name,
+    score,
+    rank,
+  }));
+};
+
+// Lestvica za Capital Cities in Countries and Regions
+const getMapLeaderboard = async (
+  gameMode: "cities" | "countries",
+  currentUserId?: string,
+) => {
+  const rows = await db
+    .select({
+      userId: gameSessions.userId,
+      name: users.username,
+      score: sql<number>`
+        MAX(${gameSessions.totalPoints})::int
+      `,
+    })
+    .from(gameSessions)
+    .innerJoin(users, eq(gameSessions.userId, users.id))
+    .where(
+      and(
+        eq(gameSessions.gameMode, gameMode),
+        isNotNull(gameSessions.finishedAt),
+      ),
+    )
+    .groupBy(gameSessions.userId, users.username)
+    .orderBy(
+      desc(sql`MAX(${gameSessions.totalPoints})`),
+      asc(users.username),
+    );
+
+  return formatLeaderboard(
+    rows as LeaderboardRow[],
+    currentUserId,
+  );
+};
+
+// Lestvica za Guess the Country
+// Rezultat je število pravilno uganjenih držav
+const getCountryGuessLeaderboard = async (
+  currentUserId?: string,
+) => {
+  const roundScores = db
+    .select({
+      gameId: countryGuessRounds.gameId,
+      score: sql<number>`
+        COUNT(*) FILTER (
+          WHERE ${countryGuessRounds.status} = 'correct'
+        )::int
+      `.as("score"),
+    })
+    .from(countryGuessRounds)
+    .groupBy(countryGuessRounds.gameId)
+    .as("round_scores");
+
+  const rows = await db
+    .select({
+      userId: countryGuessGames.userId,
+      name: users.username,
+      score: sql<number>`
+        MAX(${roundScores.score})::int
+      `,
+    })
+    .from(countryGuessGames)
+    .innerJoin(users, eq(countryGuessGames.userId, users.id))
+    .innerJoin(
+      roundScores,
+      eq(roundScores.gameId, countryGuessGames.id),
+    )
+    .where(isNotNull(countryGuessGames.finishedAt))
+    .groupBy(countryGuessGames.userId, users.username)
+    .orderBy(
+      desc(sql`MAX(${roundScores.score})`),
+      asc(users.username),
+    );
+
+  return formatLeaderboard(
+    rows as LeaderboardRow[],
+    currentUserId,
+  );
+};
+
+// GET /api/leaderboard?gameModeId=1
+leaderboardRouter.get("/", async (req, res) => {
+  const rawGameModeId = req.query.gameModeId;
+
+  if (
+    typeof rawGameModeId !== "string" ||
+    !/^[1-8]$/.test(rawGameModeId)
+  ) {
+    res.status(400).json({
+      error: "Parameter gameModeId mora biti število med 1 in 8",
+    });
     return;
   }
 
-  res.json([]);
+  const gameModeId = Number(rawGameModeId);
+  const currentUserId = res.locals.userId as string | undefined;
+
+  let leaderboard: ReturnType<typeof formatLeaderboard> = [];
+
+  switch (gameModeId) {
+    case 1:
+      leaderboard = await getMapLeaderboard(
+        "cities",
+        currentUserId,
+      );
+      break;
+
+    case 2:
+      leaderboard = await getMapLeaderboard(
+        "countries",
+        currentUserId,
+      );
+      break;
+
+    case 3:
+      leaderboard = await getCountryGuessLeaderboard(
+        currentUserId,
+      );
+      break;
+
+    // Mixed game načini 4–8 še nimajo backend
+    // shranjevanja rezultatov, zato za zdaj vrnemo prazno lestvico
+    default:
+      leaderboard = [];
+      break;
+  }
+
+  res.json(leaderboard);
 });

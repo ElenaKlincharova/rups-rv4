@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
+import { optionalAuth } from "../auth.js";
 import { gameSessionQuestions, gameSessions, questions, gameAnswers } from "../db/schema.js";
 
 const QUESTIONS_PER_GAME = 10;
@@ -16,6 +17,7 @@ const isGameMode = (value: unknown): value is GameMode =>
   typeof value === "string" && Object.hasOwn(gameModeCategories, value);
 
 export const gamesRouter = Router();
+gamesRouter.use(optionalAuth);
 
 // POST /api/games
 // Ustvari sejo, izbere vprašanja in shrani njihov vrstni red
@@ -49,7 +51,10 @@ gamesRouter.post("/", async (req, res) => {
 
     const [session] = await tx
       .insert(gameSessions)
-      .values({ gameMode: type })
+      .values({
+        gameMode: type,
+        userId: res.locals.userId ?? null,
+      })
       .returning({ id: gameSessions.id });
 
     await tx.insert(gameSessionQuestions).values(

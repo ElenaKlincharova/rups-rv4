@@ -50,6 +50,13 @@
       "when": 1796676400000,
       "tag": "0006_game_session_results",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796762800000,
+      "tag": "0007_game_session_user",
+      "breakpoints": true
     }
   ]
 }

@@ -9,7 +9,7 @@ import styles from './pages.module.css';
 
 export default function LeaderboardPage() {
   const { user } = useAuth();
-  const leaderboard = useLeaderboard();
+  const leaderboard = useLeaderboard(user?.id);
 
   return (
     <div className={styles.leaderboardSlot}>
