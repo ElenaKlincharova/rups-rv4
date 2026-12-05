@@ -15,7 +15,7 @@ export const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 
-export function useLeaderboard() {
+export function useLeaderboard(userId?: string) {
   const [data, setData] = useState<{ modeId: number; entries: LeaderboardEntry[] } | null>(null);
   const [modeId, setModeId] = useState(GAME_MODES[0].id);
   const [loadingModeId, setLoadingModeId] = useState<number | null>(GAME_MODES[0].id);
@@ -23,6 +23,8 @@ export function useLeaderboard() {
   const requestId = useRef(0);
 
   useEffect(() => {
+    setLoadingModeId(modeId);
+    setError(null);
     const id = ++requestId.current;
 
     void getLeaderboard(modeId)
@@ -41,7 +43,7 @@ export function useLeaderboard() {
     return () => {
       if (id === requestId.current) requestId.current += 1;
     };
-  }, [modeId]);
+  }, [modeId, userId]);
 
   const selectTab = (tabId: string) => {
     const nextModeId = Number(tabId);

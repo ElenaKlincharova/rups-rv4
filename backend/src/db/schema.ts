@@ -67,6 +67,9 @@ export const questions = pgTable("questions", {
 export const gameSessions = pgTable("game_sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
   gameMode: varchar("game_mode", { length: 30 }).notNull(),
+  userId: uuid("user_id").references(() => users.id, {
+    onDelete: "set null",
+  }),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp("finished_at", {
     withTimezone: true,
