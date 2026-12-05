@@ -175,3 +175,12 @@ export type GeoJsonPosition = Position;
 export type GeoJsonGeometry = Geometry;
 export type GeoJsonFeature = Feature<Geometry, GeoJsonProperties>;
 export type MapGeoData = FeatureCollection<Geometry, GeoJsonProperties>;
+
+export type GameModeKind = 'map' | 'countryGuess' | 'mixed';
+
+// Način igre, kot ga vrne GET /api/game-modes; imena, opisi in ikone so v GAME_MODES
+export interface GameModeInfo {
+  id: number;
+  slug: string;
+  kind: GameModeKind;
+}

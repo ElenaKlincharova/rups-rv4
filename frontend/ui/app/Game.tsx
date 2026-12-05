@@ -51,9 +51,10 @@ import {
 } from '@/service/mixedGameService';
 import type { MixedAnswerInput, MixedQuestion } from '@/api/mixedTypes';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
-import { DAILY_MODE, GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { DAILY_MODE, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { useGameModes } from './useGameModes';
 import { useAuth } from './AuthProvider';
-import { LEADERBOARD_CONTENT, LEADERBOARD_TABS, useLeaderboard } from './useLeaderboard';
+import { LEADERBOARD_CONTENT, leaderboardTabs, useLeaderboard } from './useLeaderboard';
 import { NavLinks } from './NavBar';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import PointsAward from './PointsAward';
@@ -125,6 +126,7 @@ function Game() {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMixedAnswerBusy, setIsMixedAnswerBusy] = useState(false);
   const leaderboard = useLeaderboard(auth.user?.id);
+  const gameModes = useGameModes();
   const [mapError, setMapError] = useState<string | null>(null);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
@@ -873,7 +875,7 @@ function Game() {
           entries={leaderboard.entries}
           currentPlayerName={currentPlayer}
           content={LEADERBOARD_CONTENT}
-          tabs={LEADERBOARD_TABS}
+          tabs={leaderboardTabs(gameModes)}
           activeTabId={leaderboard.activeTabId}
           onTabChange={leaderboard.selectTab}
           isLoading={leaderboard.isLoading}
@@ -903,7 +905,7 @@ function Game() {
         }
       >
         {!game.activeMode &&
-          GAME_MODES.map((mode) => (
+          gameModes.map((mode) => (
             <Card key={mode.name} onClick={() => void selectMode(mode)}>
               <span className={styles.cardIcon}>{mode.icon}</span>
               <span className={styles.cardTitle}>{mode.name}</span>
