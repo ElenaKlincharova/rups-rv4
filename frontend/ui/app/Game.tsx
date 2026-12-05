@@ -57,6 +57,8 @@ import { LEADERBOARD_CONTENT, LEADERBOARD_TABS, useLeaderboard } from './useLead
 import { NavLinks } from './NavBar';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import PointsAward from './PointsAward';
+import AchievementAward from './AchievementAward';
+import { useAchievements } from './useAchievements';
 import GuestSavePrompt from './GuestSavePrompt';
 import QuestionStage from './QuestionStage';
 import DailyHomeCard from './DailyHomeCard';
@@ -125,6 +127,8 @@ function Game() {
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMixedAnswerBusy, setIsMixedAnswerBusy] = useState(false);
   const leaderboard = useLeaderboard(auth.user?.id);
+  const currentGameId = game.mixedGameId ?? game.mapGameId ?? game.countryGuessGameId;
+  const achievements = useAchievements(auth.user?.id, currentGameId, game.phase);
   const [mapError, setMapError] = useState<string | null>(null);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
@@ -794,6 +798,13 @@ function Game() {
           )}
           {isAnswerSubmitted && !isCountryGuess && (
             <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
+          )}
+          {achievements && currentGameId && (
+            <AchievementAward
+              key={currentGameId}
+              achievements={achievements.achievements}
+              xpGained={achievements.xpGained}
+            />
           )}
           {isCountryGuessRunning && currentQuestion && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center" data-game-panel>
