@@ -8,7 +8,7 @@ export const LEADERBOARD_CONTENT: LeaderboardContent = {
   ...gameText.leaderboard,
 };
 
-export const LEADERBOARD_TABS = GAME_MODES.filter((mode) => mode.kind === 'map').map(({ id, name }) => ({
+export const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
   id: String(id),
   label: name,
 }));

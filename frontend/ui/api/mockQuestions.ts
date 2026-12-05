@@ -92,6 +92,36 @@ const MOCK_LEADERBOARDS: Record<number, LeaderboardEntry[]> = {
     { name: "Atlas", score: 70, rank: 2 },
     { name: "Wayfinder", score: 50, rank: 3 },
   ],
+  3: [
+    { name: "Wayfinder", score: 85, rank: 1 },
+    { name: "Atlas", score: 65, rank: 2 },
+    { name: "Compass", score: 45, rank: 3 },
+  ],
+  4: [
+    { name: "Globetrotter", score: 88, rank: 1 },
+    { name: "Compass", score: 66, rank: 2 },
+    { name: "Atlas", score: 48, rank: 3 },
+  ],
+  5: [
+    { name: "Atlas", score: 92, rank: 1 },
+    { name: "Wayfinder", score: 72, rank: 2 },
+    { name: "Globetrotter", score: 52, rank: 3 },
+  ],
+  6: [
+    { name: "Compass", score: 84, rank: 1 },
+    { name: "Globetrotter", score: 64, rank: 2 },
+    { name: "Wayfinder", score: 44, rank: 3 },
+  ],
+  7: [
+    { name: "Wayfinder", score: 78, rank: 1 },
+    { name: "Atlas", score: 58, rank: 2 },
+    { name: "Compass", score: 38, rank: 3 },
+  ],
+  8: [
+    { name: "Globetrotter", score: 90, rank: 1 },
+    { name: "Wayfinder", score: 70, rank: 2 },
+    { name: "Atlas", score: 50, rank: 3 },
+  ],
 };
 
 const distanceInKilometers = (first: LngLat, second: LngLat) => {

@@ -42,6 +42,13 @@ import {
   createQuestionGame,
   finishQuestionGame,
 } from '@/service/questionsService';
+import {
+  checkMixedAnswer,
+  createMixedGame,
+  finishMixedGame,
+  skipMixedQuestion,
+} from '@/service/mixedGameService';
+import type { MixedAnswerInput, MixedQuestion } from '@/api/mixedTypes';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
 import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
 import { useAuth } from './AuthProvider';
@@ -50,6 +57,7 @@ import { NavLinks } from './NavBar';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import PointsAward from './PointsAward';
 import GuestSavePrompt from './GuestSavePrompt';
+import QuestionStage from './QuestionStage';
 import styles from './page.module.css';
 import worldGeo from '@/api/world.geo.json';
 import type { FeatureCollection } from 'geojson';
@@ -108,6 +116,7 @@ function Game() {
   const [mapDataVersion, setMapDataVersion] = useState(0);
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isMixedAnswerBusy, setIsMixedAnswerBusy] = useState(false);
   const leaderboard = useLeaderboard();
   const [mapError, setMapError] = useState<string | null>(null);
   const gameState = game.phase;
@@ -119,12 +128,26 @@ function Game() {
   const isPaused = game.phase === 'paused';
   const isModalOpen = game.phase === 'selecting' || isPaused;
   const isCountryGuess = game.activeMode?.kind === 'countryGuess';
+  const isMixedMode = game.activeMode?.kind === 'mixed';
+  const mapQuestion = currentQuestion && 'fact' in currentQuestion ? currentQuestion : null;
+  const mixedQuestion: MixedQuestion | null =
+    currentQuestion && 'format' in currentQuestion ? currentQuestion : null;
   const isCountryGuessRunning = isCountryGuess && game.phase === 'started';
   const highlightedCountries =
     (isCountryGuessRunning || (isCountryGuess && isPaused)) && currentQuestion && 'mapCountries' in currentQuestion
       ? currentQuestion.mapCountries
-      : null;
+      : isMixedMode && game.phase === 'started' && mixedQuestion?.format === 'text'
+        ? mixedQuestion.highlight ?? null
+        : null;
   const lastResult = game.questionResults[game.questionResults.length - 1];
+  const mixedFeedbackMessage =
+    isMixedMode && isAnswerSubmitted
+      ? feedback === 'correct'
+        ? gameText.feedback.correctWithName
+        : feedback === 'close'
+          ? gameText.feedback.partialWithName
+          : gameText.feedback.revealedName
+      : undefined;
   const notices = [mapError, leaderboard.error, game.error].filter(
     (notice): notice is string => notice !== null,
   );
@@ -142,6 +165,7 @@ function Game() {
     modeRequestId.current += 1;
     answerRequestId.current += 1;
     checkingAnswer.current = false;
+    setIsMixedAnswerBusy(false);
     clearMap();
     dispatch({ type: 'reset', phase });
   };
@@ -189,7 +213,8 @@ function Game() {
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
       const questionGame = mode.kind === 'map' ? await createQuestionGame(mode.type) : null;
-      const questions = countryGuessGame?.questions ?? questionGame?.questions ?? [];
+      const mixedGame = mode.kind === 'mixed' ? await createMixedGame(mode.categoryId) : null;
+      const questions = countryGuessGame?.questions ?? questionGame?.questions ?? mixedGame?.questions ?? [];
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
         dispatch({ type: 'error', message: gameText.errors.noQuestions });
@@ -202,6 +227,7 @@ function Game() {
         startedAsGuest,
         mapGameId: questionGame?.id,
         countryGuessGameId: countryGuessGame?.id,
+        mixedGameId: mixedGame?.id,
       });
     } catch (error) {
       if (requestId === modeRequestId.current) {
@@ -218,7 +244,13 @@ function Game() {
   };
 
   const selectMapLocation = (data: GameMapClickEvent) => {
-    if (game.phase !== 'started' || isCountryGuess || isAnswerSubmitted || checkingAnswer.current) {
+    if (
+      game.phase !== 'started' ||
+      isCountryGuess ||
+      (isMixedMode && mixedQuestion?.format !== 'map') ||
+      isAnswerSubmitted ||
+      checkingAnswer.current
+    ) {
       return;
     }
     const coordinates = { lng: data.lngLat.lng, lat: data.lngLat.lat };
@@ -233,7 +265,8 @@ function Game() {
   const submitAnswer = async (answer: string) => {
     if (
       game.phase !== 'started' ||
-      !currentQuestion ||
+      !mapQuestion ||
+      isCountryGuess ||
       !game.mapGameId ||
       !game.selectedCoordinates ||
       !answer ||
@@ -249,7 +282,7 @@ function Game() {
     try {
       const result = await checkQuestionAnswer({
         gameId: game.mapGameId,
-        questionId: currentQuestion.id,
+        questionId: mapQuestion.id,
         answer: game.selectedCoordinates,
       });
     if (requestId !== answerRequestId.current) return;
@@ -276,13 +309,13 @@ function Game() {
       : `${Math.round(distance)} km`;
 
   const locationName =
-    currentQuestion.locationName ??
-    currentQuestion.prompt.replace(/^Poišči\s+/i, '').trim();
+    mapQuestion.locationName ??
+    mapQuestion.prompt.replace(/^Poišči\s+/i, '').trim();
 
   mapRef.current?.addAnswerPopup(
     correctLocation,
     locationName,
-    currentQuestion.fact,
+    mapQuestion.fact,
     distanceLabel,
     result.correctness === 'yes'
       ? 'good'
@@ -301,7 +334,7 @@ function Game() {
             : gameText.feedback.correctLocation(formatCoordinates(result.correctAnswer));
 
       const questionResult: QuestionResult = {
-        prompt: currentQuestion.prompt,
+        prompt: mapQuestion.prompt,
         submittedAnswer: answer,
         correctAnswer: formatCoordinates(result.correctAnswer),
         isCorrect: result.correctness === 'yes',
@@ -336,14 +369,19 @@ function Game() {
   const nextQuestion = async () => {
     if (!isAnswerSubmitted || checkingAnswer.current) return;
     if (game.questionIndex === game.questions.length - 1) {
-      const gameId = game.mapGameId;
+      const gameId = isMixedMode ? game.mixedGameId : game.mapGameId;
       if (!gameId) return;
 
       checkingAnswer.current = true;
+      setIsMixedAnswerBusy(true);
       const requestId = ++answerRequestId.current;
       dispatch({ type: 'error', message: null });
       try {
-        await finishQuestionGame(gameId);
+        if (isMixedMode) {
+          await finishMixedGame(gameId);
+        } else {
+          await finishQuestionGame(gameId);
+        }
         if (requestId === answerRequestId.current) {
           dispatch({ type: 'phase', phase: 'completed' });
         }
@@ -357,12 +395,100 @@ function Game() {
       } finally {
         if (requestId === answerRequestId.current) {
           checkingAnswer.current = false;
+          setIsMixedAnswerBusy(false);
         }
       }
       return;
     }
     clearMap();
     dispatch({ type: 'nextQuestion' });
+  };
+
+  const answerMixedQuestion = async (answer?: MixedAnswerInput) => {
+    const gameId = game.mixedGameId;
+    if (
+      !isMixedMode ||
+      game.phase !== 'started' ||
+      !gameId ||
+      !mixedQuestion ||
+      checkingAnswer.current ||
+      isAnswerSubmitted
+    ) {
+      return;
+    }
+
+    checkingAnswer.current = true;
+    setIsMixedAnswerBusy(true);
+    const requestId = ++answerRequestId.current;
+    dispatch({ type: 'error', message: null });
+    try {
+      const round = { gameId, questionId: mixedQuestion.id };
+      const result = answer
+        ? await checkMixedAnswer({ ...round, answer })
+        : await skipMixedQuestion(round);
+      if (requestId !== answerRequestId.current) return;
+
+      if (!result.isFinal) {
+        if (answer?.kind === 'text') {
+          dispatch({ type: 'wrongGuess', answer: answer.text });
+        }
+        return;
+      }
+
+      if (result.correctLocation) {
+        const correctLocation = new MapLngLat(result.correctLocation.lng, result.correctLocation.lat);
+        const guessedLocation = selectedMarker.current?.getLngLat();
+        if (guessedLocation) mapRef.current?.addDottedLine(guessedLocation, correctLocation);
+        mapRef.current?.showAnswerLocation(correctLocation, guessedLocation);
+        mapRef.current?.addAnswerMarker(correctLocation);
+        const distanceLabel =
+          result.distanceKm === null
+            ? ''
+            : result.distanceKm < 1
+              ? `${Math.round(result.distanceKm * 1000)} m`
+              : `${Math.round(result.distanceKm)} km`;
+        mapRef.current?.addAnswerPopup(
+          correctLocation,
+          result.correctName ?? '',
+          result.fact ?? '',
+          distanceLabel,
+          result.correctness === 'yes' ? 'good' : result.correctness === 'partially' ? 'medium' : 'far',
+        );
+      }
+
+      const submittedAnswer =
+        answer?.kind === 'text'
+          ? answer.text
+          : answer?.kind === 'map'
+            ? formatCoordinates(answer.point)
+            : game.selectedAnswer ?? '';
+      const quality = result.correctness === 'yes' ? 'good' : result.correctness === 'partially' ? 'medium' : 'bad';
+      dispatch({
+        type: 'submitAnswer',
+        feedback: result.correctness === 'yes' ? 'correct' : result.correctness === 'partially' ? 'close' : 'incorrect',
+        result: {
+          prompt: mixedQuestion.prompt,
+          submittedAnswer,
+          correctAnswer: result.correctName ?? '',
+          isCorrect: result.correctness === 'yes',
+          pointsEarned: result.points,
+          quality,
+          distanceKm: result.distanceKm ?? undefined,
+        },
+      });
+    } catch (error) {
+      if (requestId === answerRequestId.current) {
+        dispatch({
+          type: 'error',
+          message: gameText.errors.checkAnswer(errorMessage(error)),
+        });
+      }
+    } finally {
+      if (requestId === answerRequestId.current) {
+        checkingAnswer.current = false;
+        setIsMixedAnswerBusy(false);
+      }
+    }
   };
 
   const showCountryGuessResult = async (gameId: string, requestId: number) => {
@@ -388,7 +514,13 @@ function Game() {
   // Brez odgovora je to preskok države
   const answerCountryGuess = async (answer?: string) => {
     const gameId = game.countryGuessGameId;
-    if (!isCountryGuessRunning || !gameId || !currentQuestion || checkingAnswer.current) return;
+    if (
+      !isCountryGuessRunning ||
+      !gameId ||
+      !currentQuestion ||
+      !('mapCountries' in currentQuestion) ||
+      checkingAnswer.current
+    ) return;
 
     checkingAnswer.current = true;
     const requestId = ++answerRequestId.current;
@@ -642,10 +774,32 @@ function Game() {
               />
             </FloatingPanel>
           )}
-          {gameState === 'started' && !isCountryGuess && (
+          {gameState === 'started' && isMixedMode && mixedQuestion && (
+            <FloatingPanel position="left-center" mobilePosition="bottom-center" data-game-panel>
+              <QuestionStage
+                question={mixedQuestion}
+                questionLabel={gameText.question.label(game.questionIndex + 1, game.questions.length)}
+                selectedAnswer={game.selectedAnswer ?? undefined}
+                feedback={feedback}
+                feedbackPrefix={mixedFeedbackMessage}
+                correctAnswer={isAnswerSubmitted ? game.questionResults[game.questionIndex].correctAnswer : undefined}
+                wrongGuess={game.selectedAnswer}
+                isBusy={isMixedAnswerBusy}
+                onSubmitMap={() => {
+                  if (game.selectedCoordinates) {
+                    void answerMixedQuestion({ kind: 'map', point: game.selectedCoordinates });
+                  }
+                }}
+                onSubmitText={(answer) => void answerMixedQuestion({ kind: 'text', text: answer })}
+                onSkip={() => void answerMixedQuestion()}
+                onNext={() => void nextQuestion()}
+              />
+            </FloatingPanel>
+          )}
+          {gameState === 'started' && !isCountryGuess && !isMixedMode && mapQuestion && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center" data-game-panel>
               <QuestionPanel
-                question={currentQuestion}
+                question={mapQuestion}
                 selectedAnswer={game.selectedAnswer ?? undefined}
                 onSubmit={submitAnswer}
                 feedback={feedback}
