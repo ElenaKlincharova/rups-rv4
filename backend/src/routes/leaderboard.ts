@@ -3,6 +3,7 @@ import { Router } from "express";
 import { optionalAuth } from "../auth.js";
 import { db } from "../db/index.js";
 import { countryGuessGames, countryGuessRounds, gameSessions, users } from "../db/schema.js";
+import { findGameModeById } from "../gameModes.js";
 
 export const leaderboardRouter = Router();
 leaderboardRouter.use(optionalAuth);
@@ -59,7 +60,7 @@ const formatLeaderboard = (
 
 // Lestvica za Capital Cities in Countries and Regions
 const getMapLeaderboard = async (
-  gameMode: "cities" | "countries",
+  gameMode: string,
   period: LeaderboardPeriod,
   currentUserId?: string,
 ) => {
@@ -155,10 +156,10 @@ leaderboardRouter.get("/", async (req, res) => {
 
   if (
     typeof rawGameModeId !== "string" ||
-    !/^[1-8]$/.test(rawGameModeId)
+    !/^[1-9]\d{0,5}$/.test(rawGameModeId)
   ) {
     res.status(400).json({
-      error: "Parameter gameModeId mora biti število med 1 in 8",
+      error: "Parameter gameModeId mora biti pozitivno celo število",
     });
     return;
   }
@@ -173,39 +174,38 @@ leaderboardRouter.get("/", async (req, res) => {
     return;
   }
 
-  const gameModeId = Number(rawGameModeId);
+  const mode = await findGameModeById(Number(rawGameModeId));
+  if (!mode) {
+    res.status(400).json({
+      error: `Način igre ${rawGameModeId} ne obstaja`,
+    });
+    return;
+  }
+
   const period = rawPeriod as LeaderboardPeriod;
   const currentUserId = res.locals.userId as string | undefined;
 
   let leaderboard: ReturnType<typeof formatLeaderboard> = [];
 
-  switch (gameModeId) {
-    case 1:
+  switch (mode.kind) {
+    case "map":
       leaderboard = await getMapLeaderboard(
-        "cities",
+        mode.slug,
         period,
         currentUserId,
       );
       break;
 
-    case 2:
-      leaderboard = await getMapLeaderboard(
-        "countries",
-        period,
-        currentUserId,
-      );
-      break;
-
-    case 3:
+    case "country_guess":
       leaderboard = await getCountryGuessLeaderboard(
         period,
         currentUserId,
       );
       break;
 
-    // Mixed game načini 4–8 še nimajo backend
+    // Mešani načini še nimajo backend
     // shranjevanja rezultatov, zato za zdaj vrnemo prazno lestvico
-    default:
+    case "mixed":
       leaderboard = [];
       break;
   }

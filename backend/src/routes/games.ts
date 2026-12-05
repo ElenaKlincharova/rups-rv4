@@ -3,18 +3,10 @@ import { Router } from "express";
 import { db } from "../db/index.js";
 import { optionalAuth } from "../auth.js";
 import { gameSessionQuestions, gameSessions, questions, gameAnswers } from "../db/schema.js";
+import { findMapGameMode } from "../gameModes.js";
 
 const QUESTIONS_PER_GAME = 10;
 
-// Igralni način frontend pošlje kot "cities" ali "countries"
-const gameModeCategories = {
-  cities: "capitals",
-  countries: "countries",
-} as const;
-
-type GameMode = keyof typeof gameModeCategories;
-const isGameMode = (value: unknown): value is GameMode =>
-  typeof value === "string" && Object.hasOwn(gameModeCategories, value);
 
 export const gamesRouter = Router();
 gamesRouter.use(optionalAuth);
@@ -24,12 +16,14 @@ gamesRouter.use(optionalAuth);
 gamesRouter.post("/", async (req, res) => {
   const { type } = (req.body ?? {}) as Record<string, unknown>;
 
-  if (!isGameMode(type)) {
-    res.status(400).json({ error: "Polje type mora biti 'cities' ali 'countries'" });
+  // Načini igre so v tabeli game_modes, frontend pošlje njihovo ime, npr. "cities"
+  const mode = await findMapGameMode(type);
+  if (!mode) {
+    res.status(400).json({ error: "Polje type mora biti ime načina igre na zemljevidu" });
     return;
   }
 
-  const category = gameModeCategories[type];
+  const { category } = mode;
 
   const result = await db.transaction(async (tx) => {
     const selectedQuestions = await tx
@@ -45,14 +39,14 @@ gamesRouter.post("/", async (req, res) => {
       .limit(QUESTIONS_PER_GAME);
 
     if (selectedQuestions.length === 0) {
-      const error = Object.assign(new Error(`Za način igre '${type}' ni vprašanj v podatkovni bazi`), { status: 503 });
+      const error = Object.assign(new Error(`Za način igre '${mode.slug}' ni vprašanj v podatkovni bazi`), { status: 503 });
       throw error;
     }
 
     const [session] = await tx
       .insert(gameSessions)
       .values({
-        gameMode: type,
+        gameMode: mode.slug,
         userId: res.locals.userId ?? null,
       })
       .returning({ id: gameSessions.id });

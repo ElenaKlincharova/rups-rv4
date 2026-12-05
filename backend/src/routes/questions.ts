@@ -3,18 +3,11 @@ import { Router } from "express";
 import { db } from "../db/index.js";
 import { gameAnswers, gameSessionQuestions, questions, gameSessions } from "../db/schema.js";
 import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
+import { findMapGameMode } from "../gameModes.js";
 
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Način igre na frontendu in kategorija vprašanj, ki jo uporablja
-const gameModeCategories = {
-  cities: "capitals",
-  countries: "countries",
-} as const;
-
-const isGameMode = (value: unknown): value is keyof typeof gameModeCategories =>
-  typeof value === "string" && Object.hasOwn(gameModeCategories, value);
 
 const isLngLat = (value: unknown): value is LngLat => {
   const { lng, lat } = (value ?? {}) as Record<string, unknown>;
@@ -31,9 +24,9 @@ const isLngLat = (value: unknown): value is LngLat => {
 export const questionsRouter = Router();
 
 questionsRouter.get("/", async (req, res) => {
-  const { type } = req.query;
-  if (!isGameMode(type)) {
-    res.status(400).json({ error: `Parameter type mora biti eden od: ${Object.keys(gameModeCategories).join(", ")}` });
+  const mode = await findMapGameMode(req.query.type);
+  if (!mode) {
+    res.status(400).json({ error: "Parameter type mora biti ime načina igre na zemljevidu" });
     return;
   }
 
@@ -46,7 +39,7 @@ questionsRouter.get("/", async (req, res) => {
       fact: questions.fact,
     })
     .from(questions)
-    .where(eq(questions.category, gameModeCategories[type]))
+    .where(eq(questions.category, mode.category))
     .orderBy(sql`random()`)
     .limit(QUESTIONS_PER_GAME);
 
