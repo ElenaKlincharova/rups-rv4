@@ -5,6 +5,7 @@ import { claimCompletedGame } from "../gameClaims.js";
 import { db } from "../db/index.js";
 import { countryGuessGames, countryGuessRounds, guessCountries } from "../db/schema.js";
 import { isAcceptedCountryName } from "../countryGuess.js";
+import { awardGameXp } from "../xp.js";
 
 const QUESTIONS_PER_GAME = 10;
 const MAX_ANSWER_LENGTH = 100;
@@ -65,11 +66,13 @@ type Game = typeof countryGuessGames.$inferSelect;
 const pausedTimeSoFar = (game: { pausedAt: Date | null; pausedMs: number }, now: Date) =>
   game.pausedMs + (game.pausedAt ? now.getTime() - game.pausedAt.getTime() : 0);
 
-// Konča igro in shrani rezultat, da ga lahko uporabita lestvica in zgodovina iger
 const finishGame = async (tx: Transaction, game: Game, now = new Date()) => {
   const correctCount = await tx.$count(
     countryGuessRounds,
-    and(eq(countryGuessRounds.gameId, game.id), eq(countryGuessRounds.status, "correct")),
+    and(
+      eq(countryGuessRounds.gameId, game.id),
+      eq(countryGuessRounds.status, "correct"),
+    ),
   );
   const pausedMs = pausedTimeSoFar(game, now);
   const [finished] = await tx
@@ -83,6 +86,10 @@ const finishGame = async (tx: Transaction, game: Game, now = new Date()) => {
     })
     .where(eq(countryGuessGames.id, game.id))
     .returning();
+
+  // XP dodelimo samo ob prvem zaključku igre
+  await awardGameXp(tx, game.userId, correctCount, 0);
+
   return finished;
 };
 

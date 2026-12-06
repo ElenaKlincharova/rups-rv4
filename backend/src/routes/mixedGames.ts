@@ -10,6 +10,7 @@ import {
   questions,
   dailyChallenges,
   dailyChallengeQuestions,
+  dailyChallengeAttempts,
 } from "../db/schema.js";
 import {
   normalizeMixedAnswer,
@@ -21,6 +22,7 @@ import type { LngLat } from "../scoring.js";
 import { getDailyDateKey, selectDailyQuestions } from "../dailyChallenge.js";
 import { scoreAnswer } from "../scoring.js";
 import { continentFilterError, noQuestionsForContinentError, parseContinentFilter } from "../continents.js";
+import { awardGameXp } from "../xp.js";
 
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -158,9 +160,12 @@ mixedGamesRouter.post("/", async (req, res, next) => {
         .where(and(...conditions));
 
       let selectedQuestions;
+      const userId = res.locals.userId ?? null;
+      let dailyChallengeDate: string | null = null;
 
       if (isDaily) {
         const challengeDate = getDailyDateKey();
+        dailyChallengeDate = challengeDate;
 
         // Zagotovimo da za današnji datum obstaja zapis dnevnega izziva
         await tx
@@ -176,6 +181,29 @@ mixedGamesRouter.post("/", async (req, res, next) => {
           .from(dailyChallenges)
           .where(eq(dailyChallenges.challengeDate, challengeDate))
           .for("update");
+        
+        // Preverimo ali je prijavljeni uporabnik današnji izziv že začel
+        if (userId) {
+          const [existingAttempt] = await tx
+            .select({ gameId: dailyChallengeAttempts.gameId })
+            .from(dailyChallengeAttempts)
+            .where(
+              and(
+                eq(dailyChallengeAttempts.userId, userId),
+                eq(dailyChallengeAttempts.challengeDate, challengeDate),
+              ),
+            )
+            .limit(1);
+
+          if (existingAttempt) {
+            return {
+              status: 409,
+              body: {
+                error: "Današnji dnevni izziv si že odigral.",
+              },
+            };
+          }
+        }
 
         // Preverimo ali so vprašanja za današnji izziv že shranjena
         const savedQuestions = await tx
@@ -269,9 +297,18 @@ mixedGamesRouter.post("/", async (req, res, next) => {
         .insert(gameSessions)
         .values({
           gameMode: isDaily ? "daily" : slug,
-          userId: res.locals.userId ?? null,
+          userId,
         })
         .returning({ id: gameSessions.id });
+
+      // Za prijavljenega uporabnika shranimo začetek dnevnega izziva
+      if (isDaily && userId && dailyChallengeDate) {
+        await tx.insert(dailyChallengeAttempts).values({
+          userId,
+          challengeDate: dailyChallengeDate,
+          gameId: session.id,
+        });
+      }
 
       await tx.insert(gameSessionQuestions).values(
         selectedQuestions.map((question, position) => ({
@@ -670,24 +707,62 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
 
       const roundsWithCorrectNames = rounds.map((round) => {
         if (round.correctName === null) {
-          throw new Error(`Mixed game ${id} contains a question without an answer.`);
+          throw new Error(
+            `Mixed game ${id} contains a question without an answer.`,
+          );
         }
         return { ...round, correctName: round.correctName };
       });
 
-      const totalPoints = roundsWithCorrectNames.reduce((sum, round) => sum + round.points, 0);
-      const correctAnswers = roundsWithCorrectNames.filter((round) => round.correctness === "yes").length;
+      const totalPoints = roundsWithCorrectNames.reduce(
+        (sum, round) => sum + round.points,
+        0,
+      );
+      const correctAnswers = roundsWithCorrectNames.filter(
+        (round) => round.correctness === "yes",
+      ).length;
+      const partialAnswers = roundsWithCorrectNames.filter(
+        (round) => round.correctness === "partially",
+      ).length;
+
       const finishedAt = new Date();
       await tx
         .update(gameSessions)
         .set({ finishedAt, totalPoints, correctAnswers })
         .where(eq(gameSessions.id, id));
+      
+      // Shranimo rezultat dnevnega izziva
+      if (session.gameMode === "daily" && session.userId) {
+        await tx
+          .update(dailyChallengeAttempts)
+          .set({
+            score: totalPoints,
+            correctAnswers,
+            finishedAt,
+          })
+          .where(eq(dailyChallengeAttempts.gameId, id));
+      }
+
+      // Dnevni izziv in običajne mešane igre uporabljajo enak izračun XP
+      const xp = await awardGameXp(
+        tx,
+        session.userId,
+        correctAnswers,
+        partialAnswers,
+      );
 
       return {
         status: 200,
         body: {
           totalPoints,
           correctAnswers,
+          ...(xp
+            ? {
+                xpAwarded: xp.earnedXp,
+                totalXp: xp.totalXp,
+                level: xp.level,
+              }
+            : {}),
           rounds: roundsWithCorrectNames.map((round) => ({
             questionId: String(round.questionId),
             prompt: round.prompt,
