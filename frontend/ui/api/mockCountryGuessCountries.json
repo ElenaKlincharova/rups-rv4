@@ -1,0 +1,2663 @@
+[
+  {
+    "id": 1,
+    "name": "Albanija",
+    "mapCountries": [
+      "Albania"
+    ],
+    "aliases": [
+      "Albania",
+      "Republic of Albania"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Andora",
+    "mapCountries": [
+      "Andorra"
+    ],
+    "aliases": [
+      "Andorra",
+      "Principality of Andorra"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Avstrija",
+    "mapCountries": [
+      "Austria"
+    ],
+    "aliases": [
+      "Austria",
+      "Republic of Austria"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Belgija",
+    "mapCountries": [
+      "Belgium"
+    ],
+    "aliases": [
+      "Belgium",
+      "Kingdom of Belgium"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Belorusija",
+    "mapCountries": [
+      "Belarus"
+    ],
+    "aliases": [
+      "Belarus",
+      "Republic of Belarus"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Bolgarija",
+    "mapCountries": [
+      "Bulgaria"
+    ],
+    "aliases": [
+      "Bulgaria",
+      "Republic of Bulgaria"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Bosna in Hercegovina",
+    "mapCountries": [
+      "Bosnia and Herzegovina"
+    ],
+    "aliases": [
+      "BiH",
+      "Bosna",
+      "Bosnia and Herzegovina",
+      "Bosnia and Herz."
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Ciper",
+    "mapCountries": [
+      "Cyprus"
+    ],
+    "aliases": [
+      "Cyprus",
+      "Republic of Cyprus"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Črna gora",
+    "mapCountries": [
+      "Montenegro"
+    ],
+    "aliases": [
+      "Montenegro"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Češka",
+    "mapCountries": [
+      "Czech Republic"
+    ],
+    "aliases": [
+      "Češka republika",
+      "Czech Republic",
+      "Czechia",
+      "Česko"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Danska",
+    "mapCountries": [
+      "Denmark"
+    ],
+    "aliases": [
+      "Denmark",
+      "Kingdom of Denmark"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Estonija",
+    "mapCountries": [
+      "Estonia"
+    ],
+    "aliases": [
+      "Estonia",
+      "Republic of Estonia"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Finska",
+    "mapCountries": [
+      "Finland"
+    ],
+    "aliases": [
+      "Finland",
+      "Republic of Finland"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Francija",
+    "mapCountries": [
+      "France"
+    ],
+    "aliases": [
+      "France",
+      "French Republic"
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Grčija",
+    "mapCountries": [
+      "Greece"
+    ],
+    "aliases": [
+      "Greece",
+      "Hellenic Republic"
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Hrvaška",
+    "mapCountries": [
+      "Croatia"
+    ],
+    "aliases": [
+      "Croatia",
+      "Republic of Croatia"
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Irska",
+    "mapCountries": [
+      "Ireland"
+    ],
+    "aliases": [
+      "Ireland"
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Islandija",
+    "mapCountries": [
+      "Iceland"
+    ],
+    "aliases": [
+      "Iceland",
+      "Republic of Iceland"
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Italija",
+    "mapCountries": [
+      "Italy"
+    ],
+    "aliases": [
+      "Italy",
+      "Italian Republic"
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Kosovo",
+    "mapCountries": [
+      "Kosovo"
+    ],
+    "aliases": [
+      "Republic of Kosovo"
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Latvija",
+    "mapCountries": [
+      "Latvia"
+    ],
+    "aliases": [
+      "Latvia",
+      "Republic of Latvia"
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Litva",
+    "mapCountries": [
+      "Lithuania"
+    ],
+    "aliases": [
+      "Lithuania",
+      "Republic of Lithuania"
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Luksemburg",
+    "mapCountries": [
+      "Luxembourg"
+    ],
+    "aliases": [
+      "Luxembourg",
+      "Grand Duchy of Luxembourg"
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Madžarska",
+    "mapCountries": [
+      "Hungary"
+    ],
+    "aliases": [
+      "Hungary",
+      "Republic of Hungary"
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Malta",
+    "mapCountries": [
+      "Malta"
+    ],
+    "aliases": [
+      "Republic of Malta"
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Moldavija",
+    "mapCountries": [
+      "Moldova"
+    ],
+    "aliases": [
+      "Moldova",
+      "Republic of Moldova"
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Nemčija",
+    "mapCountries": [
+      "Germany"
+    ],
+    "aliases": [
+      "Germany",
+      "Federal Republic of Germany"
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Nizozemska",
+    "mapCountries": [
+      "Netherlands"
+    ],
+    "aliases": [
+      "Holandija",
+      "Netherlands",
+      "Kingdom of the Netherlands"
+    ]
+  },
+  {
+    "id": 29,
+    "name": "Norveška",
+    "mapCountries": [
+      "Norway"
+    ],
+    "aliases": [
+      "Norway",
+      "Kingdom of Norway"
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Poljska",
+    "mapCountries": [
+      "Poland"
+    ],
+    "aliases": [
+      "Poland",
+      "Republic of Poland"
+    ]
+  },
+  {
+    "id": 31,
+    "name": "Portugalska",
+    "mapCountries": [
+      "Portugal"
+    ],
+    "aliases": [
+      "Portugal",
+      "Portuguese Republic"
+    ]
+  },
+  {
+    "id": 32,
+    "name": "Romunija",
+    "mapCountries": [
+      "Romania"
+    ],
+    "aliases": [
+      "Romania"
+    ]
+  },
+  {
+    "id": 33,
+    "name": "Rusija",
+    "mapCountries": [
+      "Russia"
+    ],
+    "aliases": [
+      "Ruska federacija",
+      "Russia",
+      "Russian Federation"
+    ]
+  },
+  {
+    "id": 34,
+    "name": "Severna Makedonija",
+    "mapCountries": [
+      "North Macedonia"
+    ],
+    "aliases": [
+      "Makedonija",
+      "North Macedonia",
+      "Republic of North Macedonia",
+      "Macedonia"
+    ]
+  },
+  {
+    "id": 35,
+    "name": "Slovaška",
+    "mapCountries": [
+      "Slovakia"
+    ],
+    "aliases": [
+      "Slovakia",
+      "Slovak Republic"
+    ]
+  },
+  {
+    "id": 36,
+    "name": "Slovenija",
+    "mapCountries": [
+      "Slovenia"
+    ],
+    "aliases": [
+      "Slovenia",
+      "Republic of Slovenia"
+    ]
+  },
+  {
+    "id": 37,
+    "name": "Srbija",
+    "mapCountries": [
+      "Serbia"
+    ],
+    "aliases": [
+      "Serbia",
+      "Republic of Serbia"
+    ]
+  },
+  {
+    "id": 38,
+    "name": "Španija",
+    "mapCountries": [
+      "Spain"
+    ],
+    "aliases": [
+      "Spain",
+      "Kingdom of Spain"
+    ]
+  },
+  {
+    "id": 39,
+    "name": "Švedska",
+    "mapCountries": [
+      "Sweden"
+    ],
+    "aliases": [
+      "Sweden",
+      "Kingdom of Sweden"
+    ]
+  },
+  {
+    "id": 40,
+    "name": "Švica",
+    "mapCountries": [
+      "Switzerland"
+    ],
+    "aliases": [
+      "Switzerland",
+      "Swiss Confederation"
+    ]
+  },
+  {
+    "id": 41,
+    "name": "Turčija",
+    "mapCountries": [
+      "Turkey"
+    ],
+    "aliases": [
+      "Turkey",
+      "Republic of Turkey",
+      "Türkiye",
+      "T?rkiye"
+    ]
+  },
+  {
+    "id": 42,
+    "name": "Ukrajina",
+    "mapCountries": [
+      "Ukraine"
+    ],
+    "aliases": [
+      "Ukraine"
+    ]
+  },
+  {
+    "id": 43,
+    "name": "Združeno kraljestvo",
+    "mapCountries": [
+      "United Kingdom"
+    ],
+    "aliases": [
+      "Velika Britanija",
+      "VB",
+      "United Kingdom",
+      "United Kingdom of Great Britain and Northern Ireland",
+      "ZK",
+      "UK",
+      "U.K.",
+      "Britanija"
+    ]
+  },
+  {
+    "id": 44,
+    "name": "Antarktika",
+    "mapCountries": [
+      "Antarctica"
+    ],
+    "aliases": [
+      "Antarctica"
+    ]
+  },
+  {
+    "id": 45,
+    "name": "Zimbabve",
+    "mapCountries": [
+      "Zimbabwe"
+    ],
+    "aliases": [
+      "Zimbabwe",
+      "Republic of Zimbabwe"
+    ]
+  },
+  {
+    "id": 46,
+    "name": "Zambija",
+    "mapCountries": [
+      "Zambia"
+    ],
+    "aliases": [
+      "Zambia",
+      "Republic of Zambia"
+    ]
+  },
+  {
+    "id": 47,
+    "name": "Jemen",
+    "mapCountries": [
+      "Yemen"
+    ],
+    "aliases": [
+      "Yemen",
+      "Republic of Yemen"
+    ]
+  },
+  {
+    "id": 48,
+    "name": "Vietnam",
+    "mapCountries": [
+      "Vietnam"
+    ],
+    "aliases": [
+      "Socialist Republic of Vietnam"
+    ]
+  },
+  {
+    "id": 49,
+    "name": "Venezuela",
+    "mapCountries": [
+      "Venezuela"
+    ],
+    "aliases": [
+      "Bolivarian Republic of Venezuela"
+    ]
+  },
+  {
+    "id": 50,
+    "name": "Vatikan",
+    "mapCountries": [
+      "Vatican City"
+    ],
+    "aliases": [
+      "Vatican City",
+      "Vatican",
+      "State of the Vatican City",
+      "Holy See",
+      "Holy See (Vatican City)"
+    ]
+  },
+  {
+    "id": 51,
+    "name": "Vanuatu",
+    "mapCountries": [
+      "Vanuatu"
+    ],
+    "aliases": [
+      "Republic of Vanuatu"
+    ]
+  },
+  {
+    "id": 52,
+    "name": "Uzbekistan",
+    "mapCountries": [
+      "Uzbekistan"
+    ],
+    "aliases": [
+      "Republic of Uzbekistan"
+    ]
+  },
+  {
+    "id": 53,
+    "name": "Urugvaj",
+    "mapCountries": [
+      "Uruguay"
+    ],
+    "aliases": [
+      "Uruguay",
+      "Oriental Republic of Uruguay"
+    ]
+  },
+  {
+    "id": 54,
+    "name": "Mikronezija",
+    "mapCountries": [
+      "Federated States of Micronesia"
+    ],
+    "aliases": [
+      "Federated States of Micronesia",
+      "Micronesia",
+      "Micronesia, Federated States of"
+    ]
+  },
+  {
+    "id": 55,
+    "name": "Marshallovi otoki",
+    "mapCountries": [
+      "Marshall Islands"
+    ],
+    "aliases": [
+      "Marshall Islands",
+      "Marshall Is.",
+      "Republic of the Marshall Islands"
+    ]
+  },
+  {
+    "id": 56,
+    "name": "Severni Marianski otoki",
+    "mapCountries": [
+      "Northern Mariana Islands"
+    ],
+    "aliases": [
+      "Northern Mariana Islands",
+      "N. Mariana Is.",
+      "Commonwealth of the Northern Mariana Islands"
+    ]
+  },
+  {
+    "id": 57,
+    "name": "Ameriški Deviški otoki",
+    "mapCountries": [
+      "United States Virgin Islands"
+    ],
+    "aliases": [
+      "United States Virgin Islands",
+      "U.S. Virgin Is.",
+      "Virgin Islands of the United States",
+      "Virgin Islands"
+    ]
+  },
+  {
+    "id": 58,
+    "name": "Gvam",
+    "mapCountries": [
+      "Guam"
+    ],
+    "aliases": [
+      "Guam",
+      "Territory of Guam"
+    ]
+  },
+  {
+    "id": 59,
+    "name": "Ameriška Samoa",
+    "mapCountries": [
+      "American Samoa"
+    ],
+    "aliases": [
+      "American Samoa"
+    ]
+  },
+  {
+    "id": 60,
+    "name": "Portoriko",
+    "mapCountries": [
+      "Puerto Rico"
+    ],
+    "aliases": [
+      "Puerto Rico",
+      "Commonwealth of Puerto Rico"
+    ]
+  },
+  {
+    "id": 61,
+    "name": "Združene države Amerike",
+    "mapCountries": [
+      "United States of America"
+    ],
+    "aliases": [
+      "United States of America",
+      "United States",
+      "ZDA",
+      "USA",
+      "US",
+      "Združene države"
+    ]
+  },
+  {
+    "id": 62,
+    "name": "Južna Georgia in Južni Sandwichevi otoki",
+    "mapCountries": [
+      "South Georgia and the South Sandwich Islands"
+    ],
+    "aliases": [
+      "South Georgia and the South Sandwich Islands",
+      "S. Geo. and the Is.",
+      "South Georgia and the Islands"
+    ]
+  },
+  {
+    "id": 63,
+    "name": "Britansko ozemlje v Indijskem oceanu",
+    "mapCountries": [
+      "British Indian Ocean Territory"
+    ],
+    "aliases": [
+      "British Indian Ocean Territory",
+      "Br. Indian Ocean Ter.",
+      "Otočje Chagos"
+    ]
+  },
+  {
+    "id": 64,
+    "name": "Sveta Helena",
+    "mapCountries": [
+      "Saint Helena"
+    ],
+    "aliases": [
+      "Saint Helena",
+      "Saint Helena, Ascension, and Tristan da Cunha"
+    ]
+  },
+  {
+    "id": 65,
+    "name": "Pitcairn",
+    "mapCountries": [
+      "Pitcairn Islands"
+    ],
+    "aliases": [
+      "Pitcairn Islands",
+      "Pitcairn Is.",
+      "Pitcairn, Henderson, Ducie and Oeno Islands"
+    ]
+  },
+  {
+    "id": 66,
+    "name": "Angvila",
+    "mapCountries": [
+      "Anguilla"
+    ],
+    "aliases": [
+      "Anguilla"
+    ]
+  },
+  {
+    "id": 67,
+    "name": "Falklandski otoki",
+    "mapCountries": [
+      "Falkland Islands"
+    ],
+    "aliases": [
+      "Falkland Islands",
+      "Falkland Is.",
+      "Falkland Islands / Malvinas",
+      "Islas Malvinas",
+      "Falkland Islands (Islas Malvinas)",
+      "Falklandski otoki (Malvini)"
+    ]
+  },
+  {
+    "id": 68,
+    "name": "Kajmanji otoki",
+    "mapCountries": [
+      "Cayman Islands"
+    ],
+    "aliases": [
+      "Cayman Islands",
+      "Cayman Is."
+    ]
+  },
+  {
+    "id": 69,
+    "name": "Bermudi",
+    "mapCountries": [
+      "Bermuda"
+    ],
+    "aliases": [
+      "Bermuda",
+      "The Bermudas or Somers Isles"
+    ]
+  },
+  {
+    "id": 70,
+    "name": "Britanski Deviški otoki",
+    "mapCountries": [
+      "British Virgin Islands"
+    ],
+    "aliases": [
+      "British Virgin Islands",
+      "British Virgin Is."
+    ]
+  },
+  {
+    "id": 71,
+    "name": "Otoki Turks in Caicos",
+    "mapCountries": [
+      "Turks and Caicos Islands"
+    ],
+    "aliases": [
+      "Turks and Caicos Islands",
+      "Turks and Caicos Is."
+    ]
+  },
+  {
+    "id": 72,
+    "name": "Montserrat",
+    "mapCountries": [
+      "Montserrat"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 73,
+    "name": "Jersey",
+    "mapCountries": [
+      "Jersey"
+    ],
+    "aliases": [
+      "Bailiwick of Jersey"
+    ]
+  },
+  {
+    "id": 74,
+    "name": "Guernsey",
+    "mapCountries": [
+      "Guernsey"
+    ],
+    "aliases": [
+      "Bailiwick of Guernsey"
+    ]
+  },
+  {
+    "id": 75,
+    "name": "Otok Man",
+    "mapCountries": [
+      "Isle of Man"
+    ],
+    "aliases": [
+      "Isle of Man"
+    ]
+  },
+  {
+    "id": 76,
+    "name": "Združeni arabski emirati",
+    "mapCountries": [
+      "United Arab Emirates"
+    ],
+    "aliases": [
+      "United Arab Emirates"
+    ]
+  },
+  {
+    "id": 77,
+    "name": "Uganda",
+    "mapCountries": [
+      "Uganda"
+    ],
+    "aliases": [
+      "Republic of Uganda"
+    ]
+  },
+  {
+    "id": 78,
+    "name": "Turkmenistan",
+    "mapCountries": [
+      "Turkmenistan"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 79,
+    "name": "Tunizija",
+    "mapCountries": [
+      "Tunisia"
+    ],
+    "aliases": [
+      "Tunisia",
+      "Republic of Tunisia"
+    ]
+  },
+  {
+    "id": 80,
+    "name": "Trinidad in Tobago",
+    "mapCountries": [
+      "Trinidad and Tobago"
+    ],
+    "aliases": [
+      "Trinidad and Tobago",
+      "Republic of Trinidad and Tobago"
+    ]
+  },
+  {
+    "id": 81,
+    "name": "Tonga",
+    "mapCountries": [
+      "Tonga"
+    ],
+    "aliases": [
+      "Kingdom of Tonga"
+    ]
+  },
+  {
+    "id": 82,
+    "name": "Togo",
+    "mapCountries": [
+      "Togo"
+    ],
+    "aliases": [
+      "Togolese Republic"
+    ]
+  },
+  {
+    "id": 83,
+    "name": "Timor-Leste",
+    "mapCountries": [
+      "East Timor"
+    ],
+    "aliases": [
+      "East Timor",
+      "Democratic Republic of Timor-Leste",
+      "Vzhodni Timor"
+    ]
+  },
+  {
+    "id": 84,
+    "name": "Tajska",
+    "mapCountries": [
+      "Thailand"
+    ],
+    "aliases": [
+      "Thailand",
+      "Kingdom of Thailand"
+    ]
+  },
+  {
+    "id": 85,
+    "name": "Tanzanija",
+    "mapCountries": [
+      "Tanzania"
+    ],
+    "aliases": [
+      "Tanzania",
+      "United Republic of Tanzania"
+    ]
+  },
+  {
+    "id": 86,
+    "name": "Tadžikistan",
+    "mapCountries": [
+      "Tajikistan"
+    ],
+    "aliases": [
+      "Tajikistan",
+      "Republic of Tajikistan"
+    ]
+  },
+  {
+    "id": 87,
+    "name": "Tajvan",
+    "mapCountries": [
+      "Taiwan"
+    ],
+    "aliases": [
+      "Taiwan",
+      "Republic of China",
+      "Chinese Taipei"
+    ]
+  },
+  {
+    "id": 88,
+    "name": "Sirija",
+    "mapCountries": [
+      "Syria"
+    ],
+    "aliases": [
+      "Syria",
+      "Syrian Arab Republic"
+    ]
+  },
+  {
+    "id": 89,
+    "name": "Esvatini",
+    "mapCountries": [
+      "Eswatini"
+    ],
+    "aliases": [
+      "Eswatini",
+      "Kingdom of eSwatini",
+      "Swaziland",
+      "Svazi"
+    ]
+  },
+  {
+    "id": 90,
+    "name": "Surinam",
+    "mapCountries": [
+      "Suriname"
+    ],
+    "aliases": [
+      "Suriname",
+      "Republic of Suriname"
+    ]
+  },
+  {
+    "id": 91,
+    "name": "Južni Sudan",
+    "mapCountries": [
+      "South Sudan"
+    ],
+    "aliases": [
+      "South Sudan",
+      "S. Sudan",
+      "Republic of South Sudan"
+    ]
+  },
+  {
+    "id": 92,
+    "name": "Sudan",
+    "mapCountries": [
+      "Sudan"
+    ],
+    "aliases": [
+      "Republic of the Sudan"
+    ]
+  },
+  {
+    "id": 93,
+    "name": "Šrilanka",
+    "mapCountries": [
+      "Sri Lanka"
+    ],
+    "aliases": [
+      "Sri Lanka",
+      "Democratic Socialist Republic of Sri Lanka"
+    ]
+  },
+  {
+    "id": 94,
+    "name": "Južna Koreja",
+    "mapCountries": [
+      "South Korea"
+    ],
+    "aliases": [
+      "South Korea",
+      "Republic of Korea",
+      "Korea, South"
+    ]
+  },
+  {
+    "id": 95,
+    "name": "Južnoafriška republika",
+    "mapCountries": [
+      "South Africa"
+    ],
+    "aliases": [
+      "South Africa",
+      "Republic of South Africa"
+    ]
+  },
+  {
+    "id": 96,
+    "name": "Somalija",
+    "mapCountries": [
+      "Somalia"
+    ],
+    "aliases": [
+      "Somalia",
+      "Federal Republic of Somalia"
+    ]
+  },
+  {
+    "id": 97,
+    "name": "Republika Somaliland",
+    "mapCountries": [
+      "Somaliland"
+    ],
+    "aliases": [
+      "Somaliland",
+      "Republic of Somaliland",
+      "Somalilandija"
+    ]
+  },
+  {
+    "id": 98,
+    "name": "Salomonovi otoki",
+    "mapCountries": [
+      "Solomon Islands"
+    ],
+    "aliases": [
+      "Solomon Islands",
+      "Solomon Is."
+    ]
+  },
+  {
+    "id": 99,
+    "name": "Singapur",
+    "mapCountries": [
+      "Singapore"
+    ],
+    "aliases": [
+      "Singapore",
+      "Republic of Singapore"
+    ]
+  },
+  {
+    "id": 100,
+    "name": "Sierra Leone",
+    "mapCountries": [
+      "Sierra Leone"
+    ],
+    "aliases": [
+      "Republic of Sierra Leone"
+    ]
+  },
+  {
+    "id": 101,
+    "name": "Sejšeli",
+    "mapCountries": [
+      "Seychelles"
+    ],
+    "aliases": [
+      "Seychelles",
+      "Republic of Seychelles"
+    ]
+  },
+  {
+    "id": 102,
+    "name": "Senegal",
+    "mapCountries": [
+      "Senegal"
+    ],
+    "aliases": [
+      "Republic of Senegal"
+    ]
+  },
+  {
+    "id": 103,
+    "name": "Saudova Arabija",
+    "mapCountries": [
+      "Saudi Arabia"
+    ],
+    "aliases": [
+      "Saudi Arabia",
+      "Kingdom of Saudi Arabia"
+    ]
+  },
+  {
+    "id": 104,
+    "name": "Sveti Tomaž in Princ",
+    "mapCountries": [
+      "São Tomé and Príncipe"
+    ],
+    "aliases": [
+      "São Tomé and Príncipe",
+      "Democratic Republic of São Tomé and Principe"
+    ]
+  },
+  {
+    "id": 105,
+    "name": "San Marino",
+    "mapCountries": [
+      "San Marino"
+    ],
+    "aliases": [
+      "Republic of San Marino"
+    ]
+  },
+  {
+    "id": 106,
+    "name": "Samoa",
+    "mapCountries": [
+      "Samoa"
+    ],
+    "aliases": [
+      "Independent State of Samoa"
+    ]
+  },
+  {
+    "id": 107,
+    "name": "Sveti Vincencij in Grenadine",
+    "mapCountries": [
+      "Saint Vincent and the Grenadines"
+    ],
+    "aliases": [
+      "Saint Vincent and the Grenadines",
+      "St. Vin. and Gren."
+    ]
+  },
+  {
+    "id": 108,
+    "name": "Sveta Lucija",
+    "mapCountries": [
+      "Saint Lucia"
+    ],
+    "aliases": [
+      "Saint Lucia"
+    ]
+  },
+  {
+    "id": 109,
+    "name": "Sveti Krištof in Nevis",
+    "mapCountries": [
+      "Saint Kitts and Nevis"
+    ],
+    "aliases": [
+      "Saint Kitts and Nevis",
+      "St. Kitts and Nevis",
+      "Federation of Saint Kitts and Nevis"
+    ]
+  },
+  {
+    "id": 110,
+    "name": "Ruanda",
+    "mapCountries": [
+      "Rwanda"
+    ],
+    "aliases": [
+      "Rwanda",
+      "Republic of Rwanda"
+    ]
+  },
+  {
+    "id": 111,
+    "name": "Katar",
+    "mapCountries": [
+      "Qatar"
+    ],
+    "aliases": [
+      "Qatar",
+      "State of Qatar"
+    ]
+  },
+  {
+    "id": 112,
+    "name": "Filipini",
+    "mapCountries": [
+      "Philippines"
+    ],
+    "aliases": [
+      "Philippines",
+      "Republic of the Philippines"
+    ]
+  },
+  {
+    "id": 113,
+    "name": "Peru",
+    "mapCountries": [
+      "Peru"
+    ],
+    "aliases": [
+      "Republic of Peru"
+    ]
+  },
+  {
+    "id": 114,
+    "name": "Paragvaj",
+    "mapCountries": [
+      "Paraguay"
+    ],
+    "aliases": [
+      "Paraguay",
+      "Republic of Paraguay"
+    ]
+  },
+  {
+    "id": 115,
+    "name": "Papua Nova Gvineja",
+    "mapCountries": [
+      "Papua New Guinea"
+    ],
+    "aliases": [
+      "Papua New Guinea",
+      "Independent State of Papua New Guinea"
+    ]
+  },
+  {
+    "id": 116,
+    "name": "Panama",
+    "mapCountries": [
+      "Panama"
+    ],
+    "aliases": [
+      "Republic of Panama"
+    ]
+  },
+  {
+    "id": 117,
+    "name": "Palav",
+    "mapCountries": [
+      "Palau"
+    ],
+    "aliases": [
+      "Palau",
+      "Republic of Palau"
+    ]
+  },
+  {
+    "id": 118,
+    "name": "Pakistan",
+    "mapCountries": [
+      "Pakistan"
+    ],
+    "aliases": [
+      "Islamic Republic of Pakistan"
+    ]
+  },
+  {
+    "id": 119,
+    "name": "Oman",
+    "mapCountries": [
+      "Oman"
+    ],
+    "aliases": [
+      "Sultanate of Oman"
+    ]
+  },
+  {
+    "id": 120,
+    "name": "Severna Koreja",
+    "mapCountries": [
+      "North Korea"
+    ],
+    "aliases": [
+      "North Korea",
+      "Dem. Rep. Korea",
+      "Democratic People's Republic of Korea",
+      "Korea, North",
+      "DPRK"
+    ]
+  },
+  {
+    "id": 121,
+    "name": "Nigerija",
+    "mapCountries": [
+      "Nigeria"
+    ],
+    "aliases": [
+      "Nigeria",
+      "Federal Republic of Nigeria"
+    ]
+  },
+  {
+    "id": 122,
+    "name": "Niger",
+    "mapCountries": [
+      "Niger"
+    ],
+    "aliases": [
+      "Republic of Niger"
+    ]
+  },
+  {
+    "id": 123,
+    "name": "Nikaragva",
+    "mapCountries": [
+      "Nicaragua"
+    ],
+    "aliases": [
+      "Nicaragua",
+      "Republic of Nicaragua"
+    ]
+  },
+  {
+    "id": 124,
+    "name": "Nova Zelandija",
+    "mapCountries": [
+      "New Zealand"
+    ],
+    "aliases": [
+      "New Zealand",
+      "Aotearoa Nova Zelandija"
+    ]
+  },
+  {
+    "id": 125,
+    "name": "Niue",
+    "mapCountries": [
+      "Niue"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 126,
+    "name": "Cookovi otoki",
+    "mapCountries": [
+      "Cook Islands"
+    ],
+    "aliases": [
+      "Cook Islands",
+      "Cook Is."
+    ]
+  },
+  {
+    "id": 127,
+    "name": "Aruba",
+    "mapCountries": [
+      "Aruba"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 128,
+    "name": "Curaçao",
+    "mapCountries": [
+      "Curaçao"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 129,
+    "name": "Nepal",
+    "mapCountries": [
+      "Nepal"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 130,
+    "name": "Nauru",
+    "mapCountries": [
+      "Nauru"
+    ],
+    "aliases": [
+      "Republic of Nauru"
+    ]
+  },
+  {
+    "id": 131,
+    "name": "Namibija",
+    "mapCountries": [
+      "Namibia"
+    ],
+    "aliases": [
+      "Namibia",
+      "Republic of Namibia"
+    ]
+  },
+  {
+    "id": 132,
+    "name": "Mozambik",
+    "mapCountries": [
+      "Mozambique"
+    ],
+    "aliases": [
+      "Mozambique",
+      "Republic of Mozambique"
+    ]
+  },
+  {
+    "id": 133,
+    "name": "Maroko",
+    "mapCountries": [
+      "Morocco"
+    ],
+    "aliases": [
+      "Morocco",
+      "Kingdom of Morocco"
+    ]
+  },
+  {
+    "id": 134,
+    "name": "Zahodna Sahara",
+    "mapCountries": [
+      "Western Sahara"
+    ],
+    "aliases": [
+      "Western Sahara",
+      "W. Sahara",
+      "Sahrawi Arab Democratic Republic"
+    ]
+  },
+  {
+    "id": 135,
+    "name": "Mongolija",
+    "mapCountries": [
+      "Mongolia"
+    ],
+    "aliases": [
+      "Mongolia"
+    ]
+  },
+  {
+    "id": 136,
+    "name": "Monako",
+    "mapCountries": [
+      "Monaco"
+    ],
+    "aliases": [
+      "Monaco",
+      "Principality of Monaco"
+    ]
+  },
+  {
+    "id": 137,
+    "name": "Mehika",
+    "mapCountries": [
+      "Mexico"
+    ],
+    "aliases": [
+      "Mexico",
+      "United Mexican States"
+    ]
+  },
+  {
+    "id": 138,
+    "name": "Mavricij",
+    "mapCountries": [
+      "Mauritius"
+    ],
+    "aliases": [
+      "Mauritius",
+      "Republic of Mauritius"
+    ]
+  },
+  {
+    "id": 139,
+    "name": "Mavretanija",
+    "mapCountries": [
+      "Mauritania"
+    ],
+    "aliases": [
+      "Mauritania",
+      "Islamic Republic of Mauritania"
+    ]
+  },
+  {
+    "id": 140,
+    "name": "Mali",
+    "mapCountries": [
+      "Mali"
+    ],
+    "aliases": [
+      "Republic of Mali"
+    ]
+  },
+  {
+    "id": 141,
+    "name": "Maldivi",
+    "mapCountries": [
+      "Maldives"
+    ],
+    "aliases": [
+      "Maldives",
+      "Republic of Maldives"
+    ]
+  },
+  {
+    "id": 142,
+    "name": "Malezija",
+    "mapCountries": [
+      "Malaysia"
+    ],
+    "aliases": [
+      "Malaysia"
+    ]
+  },
+  {
+    "id": 143,
+    "name": "Malavi",
+    "mapCountries": [
+      "Malawi"
+    ],
+    "aliases": [
+      "Malawi",
+      "Republic of Malawi"
+    ]
+  },
+  {
+    "id": 144,
+    "name": "Madagaskar",
+    "mapCountries": [
+      "Madagascar"
+    ],
+    "aliases": [
+      "Madagascar",
+      "Republic of Madagascar"
+    ]
+  },
+  {
+    "id": 145,
+    "name": "Lihtenštajn",
+    "mapCountries": [
+      "Liechtenstein"
+    ],
+    "aliases": [
+      "Liechtenstein",
+      "Principality of Liechtenstein"
+    ]
+  },
+  {
+    "id": 146,
+    "name": "Libija",
+    "mapCountries": [
+      "Libya"
+    ],
+    "aliases": [
+      "Libya"
+    ]
+  },
+  {
+    "id": 147,
+    "name": "Liberija",
+    "mapCountries": [
+      "Liberia"
+    ],
+    "aliases": [
+      "Liberia",
+      "Republic of Liberia"
+    ]
+  },
+  {
+    "id": 148,
+    "name": "Lesoto",
+    "mapCountries": [
+      "Lesotho"
+    ],
+    "aliases": [
+      "Lesotho",
+      "Kingdom of Lesotho"
+    ]
+  },
+  {
+    "id": 149,
+    "name": "Libanon",
+    "mapCountries": [
+      "Lebanon"
+    ],
+    "aliases": [
+      "Lebanon",
+      "Lebanese Republic"
+    ]
+  },
+  {
+    "id": 150,
+    "name": "Laos",
+    "mapCountries": [
+      "Laos"
+    ],
+    "aliases": [
+      "Lao PDR",
+      "Lao People's Democratic Republic"
+    ]
+  },
+  {
+    "id": 151,
+    "name": "Kirgizistan",
+    "mapCountries": [
+      "Kyrgyzstan"
+    ],
+    "aliases": [
+      "Kyrgyzstan",
+      "Kyrgyz Republic"
+    ]
+  },
+  {
+    "id": 152,
+    "name": "Kuvajt",
+    "mapCountries": [
+      "Kuwait"
+    ],
+    "aliases": [
+      "Kuwait",
+      "State of Kuwait"
+    ]
+  },
+  {
+    "id": 153,
+    "name": "Kiribati",
+    "mapCountries": [
+      "Kiribati"
+    ],
+    "aliases": [
+      "Republic of Kiribati"
+    ]
+  },
+  {
+    "id": 154,
+    "name": "Kenija",
+    "mapCountries": [
+      "Kenya"
+    ],
+    "aliases": [
+      "Kenya",
+      "Republic of Kenya"
+    ]
+  },
+  {
+    "id": 155,
+    "name": "Kazahstan",
+    "mapCountries": [
+      "Kazakhstan"
+    ],
+    "aliases": [
+      "Kazakhstan",
+      "Republic of Kazakhstan"
+    ]
+  },
+  {
+    "id": 156,
+    "name": "Jordanija",
+    "mapCountries": [
+      "Jordan"
+    ],
+    "aliases": [
+      "Jordan",
+      "Hashemite Kingdom of Jordan"
+    ]
+  },
+  {
+    "id": 157,
+    "name": "Japonska",
+    "mapCountries": [
+      "Japan"
+    ],
+    "aliases": [
+      "Japan"
+    ]
+  },
+  {
+    "id": 158,
+    "name": "Jamajka",
+    "mapCountries": [
+      "Jamaica"
+    ],
+    "aliases": [
+      "Jamaica"
+    ]
+  },
+  {
+    "id": 159,
+    "name": "Izrael",
+    "mapCountries": [
+      "Israel"
+    ],
+    "aliases": [
+      "Israel",
+      "State of Israel"
+    ]
+  },
+  {
+    "id": 160,
+    "name": "Palestinsko ozemlje",
+    "mapCountries": [
+      "Palestine"
+    ],
+    "aliases": [
+      "Palestine",
+      "West Bank and Gaza",
+      "Palestina"
+    ]
+  },
+  {
+    "id": 161,
+    "name": "Irak",
+    "mapCountries": [
+      "Iraq"
+    ],
+    "aliases": [
+      "Iraq",
+      "Republic of Iraq"
+    ]
+  },
+  {
+    "id": 162,
+    "name": "Iran",
+    "mapCountries": [
+      "Iran"
+    ],
+    "aliases": [
+      "Islamic Republic of Iran"
+    ]
+  },
+  {
+    "id": 163,
+    "name": "Indonezija",
+    "mapCountries": [
+      "Indonesia"
+    ],
+    "aliases": [
+      "Indonesia",
+      "Republic of Indonesia"
+    ]
+  },
+  {
+    "id": 164,
+    "name": "Indija",
+    "mapCountries": [
+      "India"
+    ],
+    "aliases": [
+      "India",
+      "Republic of India"
+    ]
+  },
+  {
+    "id": 165,
+    "name": "Honduras",
+    "mapCountries": [
+      "Honduras"
+    ],
+    "aliases": [
+      "Republic of Honduras"
+    ]
+  },
+  {
+    "id": 166,
+    "name": "Haiti",
+    "mapCountries": [
+      "Haiti"
+    ],
+    "aliases": [
+      "Republic of Haiti"
+    ]
+  },
+  {
+    "id": 167,
+    "name": "Gvajana",
+    "mapCountries": [
+      "Guyana"
+    ],
+    "aliases": [
+      "Guyana",
+      "Co-operative Republic of Guyana"
+    ]
+  },
+  {
+    "id": 168,
+    "name": "Gvineja Bissau",
+    "mapCountries": [
+      "Guinea-Bissau"
+    ],
+    "aliases": [
+      "Guinea-Bissau",
+      "Republic of Guinea-Bissau"
+    ]
+  },
+  {
+    "id": 169,
+    "name": "Gvineja",
+    "mapCountries": [
+      "Guinea"
+    ],
+    "aliases": [
+      "Guinea",
+      "Republic of Guinea"
+    ]
+  },
+  {
+    "id": 170,
+    "name": "Gvatemala",
+    "mapCountries": [
+      "Guatemala"
+    ],
+    "aliases": [
+      "Guatemala",
+      "Republic of Guatemala"
+    ]
+  },
+  {
+    "id": 171,
+    "name": "Grenada",
+    "mapCountries": [
+      "Grenada"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 172,
+    "name": "Gana",
+    "mapCountries": [
+      "Ghana"
+    ],
+    "aliases": [
+      "Ghana",
+      "Republic of Ghana"
+    ]
+  },
+  {
+    "id": 173,
+    "name": "Gruzija",
+    "mapCountries": [
+      "Georgia"
+    ],
+    "aliases": [
+      "Georgia"
+    ]
+  },
+  {
+    "id": 174,
+    "name": "Gambija",
+    "mapCountries": [
+      "The Gambia"
+    ],
+    "aliases": [
+      "The Gambia",
+      "Gambia",
+      "Republic of the Gambia",
+      "Gambia, The"
+    ]
+  },
+  {
+    "id": 175,
+    "name": "Gabon",
+    "mapCountries": [
+      "Gabon"
+    ],
+    "aliases": [
+      "Gabonese Republic"
+    ]
+  },
+  {
+    "id": 176,
+    "name": "Sveta Peter in Mihael",
+    "mapCountries": [
+      "Saint Pierre and Miquelon"
+    ],
+    "aliases": [
+      "Saint Pierre and Miquelon",
+      "St. Pierre and Miquelon"
+    ]
+  },
+  {
+    "id": 177,
+    "name": "Wallis in Futuna",
+    "mapCountries": [
+      "Wallis and Futuna"
+    ],
+    "aliases": [
+      "Wallis and Futuna",
+      "Wallis and Futuna Is.",
+      "Wallis and Futuna Islands"
+    ]
+  },
+  {
+    "id": 178,
+    "name": "Francoski Sveti Martin",
+    "mapCountries": [
+      "Saint Martin"
+    ],
+    "aliases": [
+      "Saint Martin",
+      "St-Martin",
+      "Saint-Martin",
+      "Saint-Martin (French part)"
+    ]
+  },
+  {
+    "id": 179,
+    "name": "Sveti Bartolomej",
+    "mapCountries": [
+      "Saint Barthélemy"
+    ],
+    "aliases": [
+      "Saint Barthélemy",
+      "St-Barthélemy",
+      "Saint-Barthélemy"
+    ]
+  },
+  {
+    "id": 180,
+    "name": "Francoska Polinezija",
+    "mapCountries": [
+      "French Polynesia"
+    ],
+    "aliases": [
+      "French Polynesia",
+      "Fr. Polynesia"
+    ]
+  },
+  {
+    "id": 181,
+    "name": "Nova Kaledonija",
+    "mapCountries": [
+      "New Caledonia"
+    ],
+    "aliases": [
+      "New Caledonia"
+    ]
+  },
+  {
+    "id": 182,
+    "name": "Francosko južno ozemlje",
+    "mapCountries": [
+      "French Southern and Antarctic Lands"
+    ],
+    "aliases": [
+      "French Southern and Antarctic Lands",
+      "Fr. S. Antarctic Lands",
+      "Territory of the French Southern and Antarctic Lands"
+    ]
+  },
+  {
+    "id": 183,
+    "name": "Alandski otoki",
+    "mapCountries": [
+      "Åland"
+    ],
+    "aliases": [
+      "Åland",
+      "Åland Islands"
+    ]
+  },
+  {
+    "id": 184,
+    "name": "Fidži",
+    "mapCountries": [
+      "Fiji"
+    ],
+    "aliases": [
+      "Fiji",
+      "Republic of Fiji"
+    ]
+  },
+  {
+    "id": 185,
+    "name": "Etiopija",
+    "mapCountries": [
+      "Ethiopia"
+    ],
+    "aliases": [
+      "Ethiopia",
+      "Federal Democratic Republic of Ethiopia"
+    ]
+  },
+  {
+    "id": 186,
+    "name": "Eritreja",
+    "mapCountries": [
+      "Eritrea"
+    ],
+    "aliases": [
+      "Eritrea",
+      "State of Eritrea"
+    ]
+  },
+  {
+    "id": 187,
+    "name": "Ekvatorialna Gvineja",
+    "mapCountries": [
+      "Equatorial Guinea"
+    ],
+    "aliases": [
+      "Equatorial Guinea",
+      "Eq. Guinea",
+      "Republic of Equatorial Guinea"
+    ]
+  },
+  {
+    "id": 188,
+    "name": "Salvador",
+    "mapCountries": [
+      "El Salvador"
+    ],
+    "aliases": [
+      "El Salvador",
+      "Republic of El Salvador"
+    ]
+  },
+  {
+    "id": 189,
+    "name": "Egipt",
+    "mapCountries": [
+      "Egypt"
+    ],
+    "aliases": [
+      "Egypt",
+      "Arab Republic of Egypt"
+    ]
+  },
+  {
+    "id": 190,
+    "name": "Ekvador",
+    "mapCountries": [
+      "Ecuador"
+    ],
+    "aliases": [
+      "Ecuador",
+      "Republic of Ecuador"
+    ]
+  },
+  {
+    "id": 191,
+    "name": "Dominikanska republika",
+    "mapCountries": [
+      "Dominican Republic"
+    ],
+    "aliases": [
+      "Dominican Republic",
+      "Dominican Rep."
+    ]
+  },
+  {
+    "id": 192,
+    "name": "Dominika",
+    "mapCountries": [
+      "Dominica"
+    ],
+    "aliases": [
+      "Dominica",
+      "Commonwealth of Dominica"
+    ]
+  },
+  {
+    "id": 193,
+    "name": "Džibuti",
+    "mapCountries": [
+      "Djibouti"
+    ],
+    "aliases": [
+      "Djibouti",
+      "Republic of Djibouti"
+    ]
+  },
+  {
+    "id": 194,
+    "name": "Grenlandija",
+    "mapCountries": [
+      "Greenland"
+    ],
+    "aliases": [
+      "Greenland"
+    ]
+  },
+  {
+    "id": 195,
+    "name": "Ferski otoki",
+    "mapCountries": [
+      "Faroe Islands"
+    ],
+    "aliases": [
+      "Faroe Islands",
+      "Faeroe Is.",
+      "Faeroe Islands",
+      "Føroyar Is. (Faeroe Is.)"
+    ]
+  },
+  {
+    "id": 196,
+    "name": "Severni Ciper",
+    "mapCountries": [
+      "Turkish Republic of Northern Cyprus"
+    ],
+    "aliases": [
+      "Turkish Republic of Northern Cyprus",
+      "N. Cyprus",
+      "Northern Cyprus",
+      "North Cyprus",
+      "Turška republika Severni Ciper"
+    ]
+  },
+  {
+    "id": 197,
+    "name": "Kuba",
+    "mapCountries": [
+      "Cuba"
+    ],
+    "aliases": [
+      "Cuba",
+      "Republic of Cuba"
+    ]
+  },
+  {
+    "id": 198,
+    "name": "Slonokoščena obala",
+    "mapCountries": [
+      "Ivory Coast"
+    ],
+    "aliases": [
+      "Ivory Coast",
+      "Côte d'Ivoire",
+      "Republic of Ivory Coast",
+      "Côte d’Ivoire"
+    ]
+  },
+  {
+    "id": 199,
+    "name": "Kostarika",
+    "mapCountries": [
+      "Costa Rica"
+    ],
+    "aliases": [
+      "Costa Rica",
+      "Republic of Costa Rica"
+    ]
+  },
+  {
+    "id": 200,
+    "name": "Demokratična republika Kongo",
+    "mapCountries": [
+      "Democratic Republic of the Congo"
+    ],
+    "aliases": [
+      "Democratic Republic of the Congo",
+      "Dem. Rep. Congo",
+      "Congo, Democratic Republic of the",
+      "Kongo (Demokratična republika Kongo)",
+      "DR Congo",
+      "DR Kongo",
+      "Kongo-Kinšasa"
+    ]
+  },
+  {
+    "id": 201,
+    "name": "Kongo - Brazzaville",
+    "mapCountries": [
+      "Republic of the Congo"
+    ],
+    "aliases": [
+      "Republic of the Congo",
+      "Congo, Republic of the",
+      "Kongo (Republika)",
+      "Congo-Brazzaville",
+      "Kongo-Brazzaville"
+    ]
+  },
+  {
+    "id": 202,
+    "name": "Komori",
+    "mapCountries": [
+      "Comoros"
+    ],
+    "aliases": [
+      "Comoros",
+      "Union of the Comoros"
+    ]
+  },
+  {
+    "id": 203,
+    "name": "Kolumbija",
+    "mapCountries": [
+      "Colombia"
+    ],
+    "aliases": [
+      "Colombia",
+      "Republic of Colombia"
+    ]
+  },
+  {
+    "id": 204,
+    "name": "Kitajska",
+    "mapCountries": [
+      "People's Republic of China"
+    ],
+    "aliases": [
+      "People's Republic of China",
+      "China"
+    ]
+  },
+  {
+    "id": 205,
+    "name": "Posebno upravno območje Kitajske Makav",
+    "mapCountries": [
+      "Macau"
+    ],
+    "aliases": [
+      "Macau",
+      "Macao",
+      "Macao Special Administrative Region, PRC",
+      "Makav"
+    ]
+  },
+  {
+    "id": 206,
+    "name": "Posebno upravno območje Ljudske republike Kitajske Hongkong",
+    "mapCountries": [
+      "Hong Kong"
+    ],
+    "aliases": [
+      "Hong Kong",
+      "Hong Kong Special Administrative Region, PRC",
+      "Hongkong"
+    ]
+  },
+  {
+    "id": 207,
+    "name": "Čile",
+    "mapCountries": [
+      "Chile"
+    ],
+    "aliases": [
+      "Chile",
+      "Republic of Chile"
+    ]
+  },
+  {
+    "id": 208,
+    "name": "Čad",
+    "mapCountries": [
+      "Chad"
+    ],
+    "aliases": [
+      "Chad",
+      "Republic of Chad"
+    ]
+  },
+  {
+    "id": 209,
+    "name": "Srednjeafriška republika",
+    "mapCountries": [
+      "Central African Republic"
+    ],
+    "aliases": [
+      "Central African Republic",
+      "Central African Rep."
+    ]
+  },
+  {
+    "id": 210,
+    "name": "Zelenortski otoki",
+    "mapCountries": [
+      "Cape Verde"
+    ],
+    "aliases": [
+      "Cape Verde",
+      "Cabo Verde",
+      "Republic of Cabo Verde"
+    ]
+  },
+  {
+    "id": 211,
+    "name": "Kanada",
+    "mapCountries": [
+      "Canada"
+    ],
+    "aliases": [
+      "Canada"
+    ]
+  },
+  {
+    "id": 212,
+    "name": "Kamerun",
+    "mapCountries": [
+      "Cameroon"
+    ],
+    "aliases": [
+      "Cameroon",
+      "Republic of Cameroon"
+    ]
+  },
+  {
+    "id": 213,
+    "name": "Kambodža",
+    "mapCountries": [
+      "Cambodia"
+    ],
+    "aliases": [
+      "Cambodia",
+      "Kingdom of Cambodia"
+    ]
+  },
+  {
+    "id": 214,
+    "name": "Mjanmar (Burma)",
+    "mapCountries": [
+      "Myanmar"
+    ],
+    "aliases": [
+      "Myanmar",
+      "Republic of the Union of Myanmar",
+      "Burma"
+    ]
+  },
+  {
+    "id": 215,
+    "name": "Burundi",
+    "mapCountries": [
+      "Burundi"
+    ],
+    "aliases": [
+      "Republic of Burundi"
+    ]
+  },
+  {
+    "id": 216,
+    "name": "Burkina Faso",
+    "mapCountries": [
+      "Burkina Faso"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 217,
+    "name": "Brunej",
+    "mapCountries": [
+      "Brunei"
+    ],
+    "aliases": [
+      "Brunei",
+      "Brunei Darussalam",
+      "Negara Brunei Darussalam"
+    ]
+  },
+  {
+    "id": 218,
+    "name": "Brazilija",
+    "mapCountries": [
+      "Brazil"
+    ],
+    "aliases": [
+      "Brazil",
+      "Federative Republic of Brazil"
+    ]
+  },
+  {
+    "id": 219,
+    "name": "Bocvana",
+    "mapCountries": [
+      "Botswana"
+    ],
+    "aliases": [
+      "Botswana",
+      "Republic of Botswana"
+    ]
+  },
+  {
+    "id": 220,
+    "name": "Bolivija",
+    "mapCountries": [
+      "Bolivia"
+    ],
+    "aliases": [
+      "Bolivia",
+      "Plurinational State of Bolivia"
+    ]
+  },
+  {
+    "id": 221,
+    "name": "Butan",
+    "mapCountries": [
+      "Bhutan"
+    ],
+    "aliases": [
+      "Bhutan",
+      "Kingdom of Bhutan"
+    ]
+  },
+  {
+    "id": 222,
+    "name": "Benin",
+    "mapCountries": [
+      "Benin"
+    ],
+    "aliases": [
+      "Republic of Benin"
+    ]
+  },
+  {
+    "id": 223,
+    "name": "Belize",
+    "mapCountries": [
+      "Belize"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 224,
+    "name": "Barbados",
+    "mapCountries": [
+      "Barbados"
+    ],
+    "aliases": []
+  },
+  {
+    "id": 225,
+    "name": "Bangladeš",
+    "mapCountries": [
+      "Bangladesh"
+    ],
+    "aliases": [
+      "Bangladesh",
+      "People's Republic of Bangladesh"
+    ]
+  },
+  {
+    "id": 226,
+    "name": "Bahrajn",
+    "mapCountries": [
+      "Bahrain"
+    ],
+    "aliases": [
+      "Bahrain",
+      "Kingdom of Bahrain"
+    ]
+  },
+  {
+    "id": 227,
+    "name": "Bahami",
+    "mapCountries": [
+      "The Bahamas"
+    ],
+    "aliases": [
+      "The Bahamas",
+      "Bahamas",
+      "Commonwealth of the Bahamas",
+      "Bahamas, The"
+    ]
+  },
+  {
+    "id": 228,
+    "name": "Azerbajdžan",
+    "mapCountries": [
+      "Azerbaijan"
+    ],
+    "aliases": [
+      "Azerbaijan",
+      "Republic of Azerbaijan"
+    ]
+  },
+  {
+    "id": 229,
+    "name": "Avstralija",
+    "mapCountries": [
+      "Australia"
+    ],
+    "aliases": [
+      "Australia",
+      "Commonwealth of Australia"
+    ]
+  },
+  {
+    "id": 230,
+    "name": "Avstralska ozemlja v Indijskem oceanu",
+    "mapCountries": [
+      "Australian Indian Ocean Territories"
+    ],
+    "aliases": [
+      "Australian Indian Ocean Territories",
+      "Indian Ocean Ter.",
+      "Indian Ocean Territories"
+    ]
+  },
+  {
+    "id": 231,
+    "name": "Heardov otok in McDonaldovi otoki",
+    "mapCountries": [
+      "Heard Island and McDonald Islands"
+    ],
+    "aliases": [
+      "Heard Island and McDonald Islands",
+      "Heard I. and McDonald Is.",
+      "Heard I. and McDonald Islands",
+      "Territory of Heard Island and McDonald Islands"
+    ]
+  },
+  {
+    "id": 232,
+    "name": "Norfolški otok",
+    "mapCountries": [
+      "Norfolk Island"
+    ],
+    "aliases": [
+      "Norfolk Island",
+      "Territory of Norfolk Island"
+    ]
+  },
+  {
+    "id": 233,
+    "name": "Otočje Ashmore in Cartier",
+    "mapCountries": [
+      "Ashmore and Cartier Islands"
+    ],
+    "aliases": [
+      "Ashmore and Cartier Islands",
+      "Ashmore and Cartier Is.",
+      "Territory of Ashmore and Cartier Islands"
+    ]
+  },
+  {
+    "id": 234,
+    "name": "Armenija",
+    "mapCountries": [
+      "Armenia"
+    ],
+    "aliases": [
+      "Armenia",
+      "Republic of Armenia"
+    ]
+  },
+  {
+    "id": 235,
+    "name": "Argentina",
+    "mapCountries": [
+      "Argentina"
+    ],
+    "aliases": [
+      "Argentine Republic"
+    ]
+  },
+  {
+    "id": 236,
+    "name": "Antigva in Barbuda",
+    "mapCountries": [
+      "Antigua and Barbuda"
+    ],
+    "aliases": [
+      "Antigua and Barbuda",
+      "Antigua and Barb."
+    ]
+  },
+  {
+    "id": 237,
+    "name": "Angola",
+    "mapCountries": [
+      "Angola"
+    ],
+    "aliases": [
+      "People's Republic of Angola"
+    ]
+  },
+  {
+    "id": 238,
+    "name": "Alžirija",
+    "mapCountries": [
+      "Algeria"
+    ],
+    "aliases": [
+      "Algeria",
+      "People's Democratic Republic of Algeria"
+    ]
+  },
+  {
+    "id": 239,
+    "name": "Afganistan",
+    "mapCountries": [
+      "Afghanistan"
+    ],
+    "aliases": [
+      "Afghanistan",
+      "Islamic State of Afghanistan"
+    ]
+  },
+  {
+    "id": 240,
+    "name": "Ledenik Siachen",
+    "mapCountries": [
+      "Siachen Glacier"
+    ],
+    "aliases": [
+      "Siachen Glacier",
+      "Siachen"
+    ]
+  },
+  {
+    "id": 241,
+    "name": "Nizozemski Sveti Martin",
+    "mapCountries": [
+      "Sint Maarten"
+    ],
+    "aliases": [
+      "Sint Maarten",
+      "Sint Maarten (Dutch part)"
+    ]
+  },
+  {
+    "id": 242,
+    "name": "Tuvalu",
+    "mapCountries": [
+      "Tuvalu"
+    ],
+    "aliases": []
+  }
+]
