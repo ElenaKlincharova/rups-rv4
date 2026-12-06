@@ -226,3 +226,19 @@ export interface AreasToImprove {
   minQuestions: number;
   goodAccuracy: number;
 }
+
+export interface DailyRankingEntry {
+  rank: number;
+  username: string;
+  score: number;
+  correctAnswers: number;
+  isMe: boolean;
+}
+
+export interface DailyRanking {
+  date: string;
+  questionCount: number;
+  participants: number;
+  entries: DailyRankingEntry[];
+  me: { rank: number; score: number; correctAnswers: number } | null;
+}
