@@ -2,7 +2,8 @@ import { and, eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
 import { gameAnswers, gameSessionQuestions, questions, gameSessions } from "../db/schema.js";
-import { scoreAnswer, scoreCountryAnswer, type LngLat } from "../scoring.js";
+import { scoreAnswer, scoreCountryAnswer, scoreShapeAnswer, type LngLat } from "../scoring.js";
+import { getQuestionShape } from "../featureShapes.js";
 
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -59,6 +60,7 @@ questionsRouter.post("/check", async (req, res) => {
   if (
     typeof gameId !== "string" ||
     !UUID_PATTERN.test(gameId) ||
+    typeof questionId !== "number" ||
     !Number.isInteger(questionId) ||
     !isLngLat(answer)
   ) {
@@ -97,7 +99,7 @@ questionsRouter.post("/check", async (req, res) => {
       .where(
         and(
           eq(gameSessionQuestions.gameId, gameId),
-          eq(gameSessionQuestions.questionId, questionId as number),
+          eq(gameSessionQuestions.questionId, questionId),
         ),
       )
       .limit(1);
@@ -107,26 +109,40 @@ questionsRouter.post("/check", async (req, res) => {
     }
 
     const [question] = await tx
-      .select({ lng: questions.lng, lat: questions.lat, country: questions.country })
+      .select({
+        lng: questions.lng,
+        lat: questions.lat,
+        country: questions.country,
+        category: questions.category,
+      })
       .from(questions)
-      .where(eq(questions.id, questionId as number))
+      .where(eq(questions.id, questionId))
       .limit(1);
 
     if (!question) {
       return { status: 404 as const, body: { error: `Vprašanje ${questionId} ne obstaja` } };
     }
 
-    const { country, ...correctAnswer } = question;
+    const { country, category, ...correctAnswer } = question;
+
+    const shape = getQuestionShape(questionId);
+
+    const isShapeQuestion =
+      (category === "rivers" && shape?.type === "river") ||
+      (category === "landforms" && shape?.type === "mountain");
+
     const score = country
       ? scoreCountryAnswer(answer, correctAnswer, country)
-      : scoreAnswer(answer, correctAnswer);
+      : isShapeQuestion && shape
+        ? scoreShapeAnswer(answer, shape.coordinates)
+        : scoreAnswer(answer, correctAnswer);
 
     // UNIQUE(game_id, question_id) in ON CONFLICT varno preprečita podvojeni odgovor tudi pri dveh sočasnih zahtevah
     const [savedAnswer] = await tx
       .insert(gameAnswers)
       .values({
         gameId,
-        questionId: questionId as number,
+        questionId: questionId,
         answerLng: answer.lng,
         answerLat: answer.lat,
         distanceKm: score.distanceKm,

@@ -1,4 +1,5 @@
 import { isInsideCountry, nearestCountryBoundaryDistance } from "./countryShapes.js";
+import { nearestDistanceToShapeKm } from "./featureShapes.js";
 
 export interface LngLat {
   lng: number;
@@ -86,6 +87,15 @@ export const scoreAnswer = (
 ) =>
   resultForLocationDistance(
     distanceInKilometers(answer, correctAnswer),
+  );
+
+// Točke za odgovor glede na oddaljenost od linije reke ali gorovja
+export const scoreShapeAnswer = (
+  answer: LngLat,
+  coordinates: [number, number][],
+) =>
+  resultForLocationDistance(
+    nearestDistanceToShapeKm(answer, coordinates),
   );
 
 export const scoreCountryAnswer = (
