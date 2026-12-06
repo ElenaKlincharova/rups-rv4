@@ -14,6 +14,7 @@ import {
   questions,
 } from "../db/schema.js";
 import { calculateDailyChallengeStreak, getDailyDateKey } from "../dailyChallenge.js";
+import { GOOD_ACCURACY, MIN_QUESTIONS, pickWeakAreas } from "../areasToImprove.js";
 
 export const meRouter = Router();
 
@@ -320,6 +321,74 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
     continents,
     dailyChallengeStreak: dailyStreak.currentStreak,
     longestDailyChallengeStreak: dailyStreak.longestStreak,
+  });
+});
+
+meRouter.get("/areas-to-improve", requireAuth, async (_req, res) => {
+  const userId = res.locals.userId as string;
+
+  const finishedQuestions = (column: typeof questions.category | typeof questions.continent) =>
+    db
+      .select({
+        id: sql<string>`${column}`,
+        questions: sql<number>`COUNT(*)::int`,
+        earnedPoints: sql<number>`COALESCE(SUM(${gameAnswers.points}), 0)::int`,
+      })
+      .from(gameSessionQuestions)
+      .innerJoin(gameSessions, eq(gameSessionQuestions.gameId, gameSessions.id))
+      .innerJoin(questions, eq(gameSessionQuestions.questionId, questions.id))
+      .leftJoin(
+        gameAnswers,
+        and(
+          eq(gameAnswers.gameId, gameSessionQuestions.gameId),
+          eq(gameAnswers.questionId, gameSessionQuestions.questionId),
+        ),
+      )
+      .where(and(eq(gameSessions.userId, userId), isNotNull(gameSessions.finishedAt)))
+      .groupBy(column);
+
+  const [categoryStats, continentStats, [countryGuess], modes] = await Promise.all([
+    finishedQuestions(questions.category),
+    finishedQuestions(questions.continent),
+    db
+      .select({
+        questions: sql<number>`COUNT(*)::int`,
+        correct: sql<number>`COUNT(*) FILTER (WHERE ${countryGuessRounds.status} = 'correct')::int`,
+      })
+      .from(countryGuessGames)
+      .innerJoin(countryGuessRounds, eq(countryGuessRounds.gameId, countryGuessGames.id))
+      .where(and(eq(countryGuessGames.userId, userId), isNotNull(countryGuessGames.finishedAt))),
+    db
+      .select({ id: gameModes.id, kind: gameModes.kind, category: gameModes.category })
+      .from(gameModes)
+      .where(eq(gameModes.active, true)),
+  ]);
+
+  if (countryGuess.questions > 0) {
+    categoryStats.push({
+      id: "guess_country",
+      questions: countryGuess.questions,
+      earnedPoints: countryGuess.correct * MAX_POINTS_PER_QUESTION,
+    });
+  }
+
+  const gameModeFor = (category: string) =>
+    modes.find((mode) =>
+      category === "guess_country" ? mode.kind === "country_guess" : mode.category === category,
+    )?.id ?? null;
+
+  res.json({
+    categories: pickWeakAreas(categoryStats, 3).map((area) => ({
+      ...area,
+      name: CATEGORY_NAMES[area.id] ?? area.id,
+      gameModeId: gameModeFor(area.id),
+    })),
+    continents: pickWeakAreas(continentStats, 2).map((area) => ({
+      ...area,
+      name: CONTINENT_NAMES[area.id] ?? area.id,
+    })),
+    minQuestions: MIN_QUESTIONS,
+    goodAccuracy: GOOD_ACCURACY,
   });
 });
 

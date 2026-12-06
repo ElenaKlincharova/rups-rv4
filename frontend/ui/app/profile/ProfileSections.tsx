@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import type { ProfileBadge, ProfileHistoryEntry, ProfileMetric, ProfileTrendPoint } from '@/api/types';
+import type { AreasToImprove, AreaToImprove, ProfileBadge, ProfileHistoryEntry, ProfileMetric, ProfileTrendPoint } from '@/api/types';
 import { gameText } from '../gameText';
 import { ProfileIcon } from './ProfileIcons';
 import styles from './ProfilePage.module.css';
+import Link from 'next/link';
 
 const LOCALE = 'sl-SI';
 const text = gameText.profilePage;
@@ -178,5 +179,62 @@ export function BadgeGrid({ badges }: { badges: ProfileBadge[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+type ImproveItem = AreaToImprove & { href: string | null };
+
+function ImproveList({ items, actionLabel, actionAria }: { items: ImproveItem[]; actionLabel: string; actionAria: (name: string) => string }) {
+  return (
+    <ul className={styles.improveList}>
+      {items.map(({ id, name, accuracy, questions, href }) => (
+        <li key={id} className={styles.improveItem} data-tone={toneFor(accuracy)}>
+          <div className={styles.improveText}>
+            <span className={styles.improveName}>{name}</span>
+            <span className={styles.improveMeta}>{text.improveQuestions(questions)}</span>
+          </div>
+          <span className={styles.improveValue}>{formatPercent(accuracy)}</span>
+          {href && (
+            <Link href={href} className={styles.improveAction} aria-label={actionAria(name)}>
+              {actionLabel} →
+            </Link>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ImprovePanel({ areas }: { areas: AreasToImprove }) {
+  if (areas.categories.length === 0 && areas.continents.length === 0) {
+    return <p className={styles.improveEmpty}>{text.improveEmpty(areas.minQuestions, areas.goodAccuracy)}</p>;
+  }
+
+  return (
+    <div className={styles.improveGroups}>
+      {areas.categories.length > 0 && (
+        <div className={styles.improveGroup}>
+          <h3 className={styles.improveGroupTitle}>{text.improveCategories}</h3>
+          <ImproveList
+            items={areas.categories.map((area) => ({
+              ...area,
+              href: area.gameModeId === null ? null : `/?mode=${area.gameModeId}`,
+            }))}
+            actionLabel={text.improvePlay}
+            actionAria={text.improvePlayLabel}
+          />
+        </div>
+      )}
+      {areas.continents.length > 0 && (
+        <div className={styles.improveGroup}>
+          <h3 className={styles.improveGroupTitle}>{text.improveContinents}</h3>
+          <ImproveList
+            items={areas.continents.map((area) => ({ ...area, href: `/?continent=${area.id}` }))}
+            actionLabel={text.improveChoose}
+            actionAria={text.improveChooseLabel}
+          />
+        </div>
+      )}
+    </div>
   );
 }
