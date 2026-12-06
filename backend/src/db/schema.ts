@@ -14,11 +14,15 @@ export const users = pgTable(
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),
+    xp: integer("xp").notNull().default(0),
+    level: integer("level").notNull().default(1),
   },
   // Unikatnost ne loči velikih in malih črk, da Luka@... in luka@... nista dva računa
   (t) => [
     uniqueIndex("users_email_lower_idx").on(sql`lower(${t.email})`),
     uniqueIndex("users_username_lower_idx").on(sql`lower(${t.username})`),
+    check("users_xp_check", sql`${t.xp} >= 0`),
+    check("users_level_check", sql`${t.level} >= 1`),
   ],
 );
 
@@ -244,6 +248,29 @@ export const dailyChallengeAttempts = pgTable(
   ],
 );
 
+export const achievements = pgTable("achievements", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  icon: varchar("icon", { length: 30 }).notNull(),
+  target: integer("target"),
+  sortOrder: integer("sort_order").notNull(),
+});
+
+export const userAchievements = pgTable(
+  "user_achievements",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    achievementId: varchar("achievement_id", { length: 50 })
+      .notNull()
+      .references(() => achievements.id, { onDelete: "cascade" }),
+    unlockedAt: timestamp("unlocked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.achievementId] })],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
@@ -251,3 +278,4 @@ export type NewQuestion = typeof questions.$inferInsert;
 export type NewGuessCountry = typeof guessCountries.$inferInsert;
 export type NewGameMode = typeof gameModes.$inferInsert;
 export type DailyChallengeAttempt = typeof dailyChallengeAttempts.$inferSelect;
+export type NewAchievement = typeof achievements.$inferInsert;
