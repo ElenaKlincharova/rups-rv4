@@ -60,6 +60,7 @@ export const questions = pgTable("questions", {
   fact: text("fact").notNull(),
   // Besedilni odgovor, samo pri vprašanjih iz kategorije guess_country
   answer: text("answer"),
+  aliases: text("aliases").array().notNull().default(sql`'{}'::text[]`),
   // Pravilni odgovor, ki ga API razkrije šele po oddanem odgovoru
   lng: doublePrecision("lng").notNull(),
   lat: doublePrecision("lat").notNull(),
@@ -113,6 +114,8 @@ export const gameSessionQuestions = pgTable(
       .notNull()
       .references(() => questions.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
+    wrongGuesses: integer("wrong_guesses").notNull().default(0),
+    lastAnswer: text("last_answer"),
   },
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
@@ -128,9 +131,10 @@ export const gameAnswers = pgTable(
     questionId: integer("question_id")
       .notNull()
       .references(() => questions.id, { onDelete: "cascade" }),
-    answerLng: doublePrecision("answer_lng").notNull(),
-    answerLat: doublePrecision("answer_lat").notNull(),
-    distanceKm: doublePrecision("distance_km").notNull(),
+    answerLng: doublePrecision("answer_lng"),
+    answerLat: doublePrecision("answer_lat"),
+    distanceKm: doublePrecision("distance_km"),
+    answerText: text("answer_text"),
     correctness: varchar("correctness", { length: 20 }).notNull(),
     points: integer("points").notNull(),
     answeredAt: timestamp("answered_at", { withTimezone: true }).notNull().defaultNow(),
