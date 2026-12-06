@@ -20,6 +20,14 @@ const LeaderboardEntries = ({
   loadingLabel,
 }: LeaderboardEntriesProps) => {
   const currentPlayer = entries.find((entry) => entry.name === currentPlayerName);
+  const nextRankPlayer =
+    currentPlayer && currentPlayer.rank > 1
+      ? entries.find((entry) => entry.rank === currentPlayer.rank - 1)
+      : undefined;
+  const topTenPlayer =
+    currentPlayer && currentPlayer.rank > 10
+      ? entries.find((entry) => entry.rank === 10)
+      : undefined;
 
   return (
     <>
@@ -49,6 +57,33 @@ const LeaderboardEntries = ({
         <footer className={styles.footer}>
           <span className={styles.footerStar}>★</span>
           <span>{content.currentPlayerSummary(currentPlayer.rank)}</span>
+          {currentPlayer.rank === 1 && content.championMessage && (
+            <span className={styles.rankMotivation}>
+              <span aria-hidden="true">👑</span>
+              {content.championMessage}
+            </span>
+          )}
+          {currentPlayer.rank > 1 &&
+            currentPlayer.rank <= 10 &&
+            nextRankPlayer &&
+            content.rankUpChallenge && (
+              <span className={styles.rankMotivation}>
+                <span aria-hidden="true">⚡</span>
+                {content.rankUpChallenge(
+                  Math.max(1, nextRankPlayer.score - currentPlayer.score + 1),
+                )}
+              </span>
+            )}
+          {currentPlayer.rank > 10 &&
+            topTenPlayer &&
+            content.topTenChallenge && (
+              <span className={styles.rankMotivation}>
+                <span aria-hidden="true">🚀</span>
+                {content.topTenChallenge(
+                  Math.max(1, topTenPlayer.score - currentPlayer.score + 1),
+                )}
+              </span>
+            )}
         </footer>
       )}
     </>
@@ -69,6 +104,8 @@ const LeaderboardEntryRow = ({
   const isCurrentPlayer = entry.name === currentPlayerName;
   const rankClass =
     entry.rank <= 3 ? styles[`entry--top-${entry.rank}`] : '';
+  const rankBadgeClass =
+    entry.rank <= 3 ? styles[`rank--top-${entry.rank}`] : '';
 
   return (
     <li
@@ -76,7 +113,7 @@ const LeaderboardEntryRow = ({
         .filter(Boolean)
         .join(' ')}
     >
-      <span className={styles.rank}>
+      <span className={[styles.rank, rankBadgeClass].filter(Boolean).join(' ')}>
         {entry.rank <= 3 ? MEDALS[entry.rank - 1] : entry.rank}
       </span>
       <span className={styles.avatar}>{entry.name.slice(0, 1).toUpperCase()}</span>
