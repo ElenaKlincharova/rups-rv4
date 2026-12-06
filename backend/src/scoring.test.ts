@@ -4,6 +4,7 @@ import {
   pointsForDistance,
   scoreAnswer,
   scoreCountryAnswer,
+  scoreShapeAnswer,
 } from "./scoring.js";
 import { isAcceptedCountryName } from "./countryGuess.js";
 
@@ -170,5 +171,50 @@ describe("isAcceptedCountryName", () => {
     expect(
       isAcceptedCountryName("Slovakia", ["Slovenija", "Slovaška"]),
     ).toBe(false);
+  });
+});
+
+describe("scoreShapeAnswer", () => {
+  const riverCoordinates: [number, number][] = [
+    [0, 0],
+    [2, 0],
+  ];
+
+  it("dodeli največ točk za odgovor neposredno na liniji", () => {
+    const result = scoreShapeAnswer(
+      { lng: 1, lat: 0 },
+      riverCoordinates,
+    );
+
+    expect(result.distanceKm).toBeCloseTo(0, 5);
+    expect(result.correctness).toBe("yes");
+    expect(result.points).toBe(MAX_POINTS);
+  });
+
+  it("izračuna razdaljo do najbližje točke na liniji", () => {
+    const result = scoreShapeAnswer(
+      { lng: 1, lat: 1 },
+      riverCoordinates,
+    );
+
+    expect(result.distanceKm).toBeCloseTo(111.195, 1);
+    expect(result.correctness).toBe("partially");
+    expect(result.points).toBeLessThan(MAX_POINTS);
+  });
+
+  it("preveri vse odseke linije in izbere najbližjega", () => {
+    const coordinates: [number, number][] = [
+      [0, 0],
+      [1, 0],
+      [1, 2],
+    ];
+
+    const result = scoreShapeAnswer(
+      { lng: 1, lat: 1 },
+      coordinates,
+    );
+
+    expect(result.distanceKm).toBeCloseTo(0, 5);
+    expect(result.points).toBe(MAX_POINTS);
   });
 });
