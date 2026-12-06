@@ -52,6 +52,10 @@ API je na voljo na `http://localhost:8080/api`.
 | `POST /api/games` | Ustvari igralno sejo za način `cities` ali `countries` in vrne vprašanja |
 | `POST /api/questions/check` | Preveri odgovor v igralni seji; zahteva `gameId`, `questionId` ter `answer` z `lng` in `lat` |
 | `POST /api/games/:id/finish` | Zaključi igralno sejo in shrani končni rezultat |
+| `POST /api/mixed-games` | Ustvari igro zgodovinskih znamenitosti; telo: `{ "slug": "historical_landmarks" }` |
+| `POST /api/mixed-games/:id/answer` | Preveri besedilni ali zemljevidni odgovor v igri znamenitosti |
+| `POST /api/mixed-games/:id/skip` | Preskoči vprašanje in razkrije pravilen odgovor |
+| `POST /api/mixed-games/:id/finish` | Zaključi igro znamenitosti in vrne shranjene rezultate |
 | `GET /api/leaderboard?gameModeId=1` | Za zdaj vrne prazen seznam, ker rezultatov še ne shranjujemo |
 | `POST /api/country-guess/games` | Ustvari igro Ugotovi državo z 10 naključnimi državami |
 | `POST /api/country-guess/games/:id/guess` | Preveri odgovor za trenutno državo, ime razkrije šele pri pravilnem odgovoru |
@@ -155,7 +159,7 @@ Za podpisovanje žetonov je potrebna nastavitev `JWT_SECRET` z vsaj 32 znaki, br
 | `lng`, `lat` | double precision | Pravilni odgovor, API ga razkrije šele po oddaji |
 | `country` | text | Ime v `src/data/europe.geo.json`, ko je odgovor država |
 
-Vprašanja so v `src/db/seedQuestions.ts`. Igra zaenkrat uporablja samo kategoriji `capitals` (način `cities`) in `countries`. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
+Vprašanja so v `src/db/seedQuestions.ts`; zgodovinske znamenitosti se nalagajo iz `src/data/historicalLandmarks.json`. Pri seedanju se njihov način odgovora `map` preslika v `point`, `text` v besedilni odgovor, sprejeta alternativna imena pa v stolpec `aliases`. Za prikaz odgovorov in preverjanje igre se uporablja baza, ne frontend mock. Po spremembi datoteke zaženi `npm run db:seed`. Igra zaenkrat uporablja kategoriji `capitals` (način `cities`) in `countries` ter zgodovinske znamenitosti. Ostale kategorije so `cities`, `landforms`, `seas`, `islands`, `lakes`, `rivers`, `basins` in `guess_country`. Pri rekah, gorstvih, morjih in povodjih so koordinate le približna točka, zato bodo te kategorije za točkovanje potrebovale prave oblike.
 
 Pri mestih je odgovor pravilen do 30 km od mesta in delno pravilen do 150 km. Pri državah je pravilen klik znotraj meja ali do 30 km od točke, delno pravilen pa do 50 km od meje.
 
