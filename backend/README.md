@@ -171,6 +171,8 @@ Strežnik vodi celotno igro: izbere države, preverja odgovore, šteje zadetke i
 
 Pri preverjanju se ne upoštevajo velike črke, strešice in odvečni presledki. Igralec lahko odgovarja samo na trenutno državo, drugače API vrne 409.
 
+Seznam vsebuje vseh 242 imen v pakiranem zemljevidu, tudi ozemlja in sporne geografske enote. Slovenska imena izhajajo iz Unicode CLDR 49.0.0 ([slovenski prevodi imen ozemelj](https://github.com/unicode-org/cldr-json/blob/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main/sl/territories.json)), dopolnjujejo pa jih angleška imena iz Natural Earth, pogosti vzdevki in ročno prevedeni vnosi brez kode CLDR. Licenčno obvestilo je v [UNICODE-CLDR-LICENSE.txt](../UNICODE-CLDR-LICENSE.txt). ID-ji prvih 43 vnosov so ohranjeni, da se obstoječi krogi igre še naprej sklicujejo na iste zapise. Seznam za način brez API-ja je v [mockCountryGuessCountries.json](../frontend/ui/api/mockCountryGuessCountries.json); test preverja, da se ujema s strežniškim seznamom.
+
 ## Ponastavitev baze
 
 Ta ukaz v korenu repozitorija ustavi bazo in **izbriše vse podatke**:

@@ -42,6 +42,10 @@ The source ZIP used has SHA-256
 `5FED433373581FA648920435F937D95F2D3C0200E067409C6478DCDF1B853139`.
 Keep country names compatible with the map-highlighting aliases in
 `components/src/components/mapGeometry.ts` when updating the dataset.
+The mock country-guess mode uses the same 242 map-feature names, Slovenian
+answers, and accepted aliases as the backend. Its translations are based on Unicode CLDR 49.0.0;
+the Unicode License V3 notice is in
+[UNICODE-CLDR-LICENSE.txt](../../UNICODE-CLDR-LICENSE.txt).
 
 Use `setGlobalApiHeaders` from `api/api.ts` to configure headers at runtime.
 They are merged into every API request; request-specific headers override
