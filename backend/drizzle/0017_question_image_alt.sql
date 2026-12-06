@@ -1,1 +1,1 @@
-ALTER TABLE "questions" ADD COLUMN "image_alt" text;
+ALTER TABLE "questions" ADD COLUMN IF NOT EXISTS "image_alt" text;
