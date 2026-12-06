@@ -6,12 +6,14 @@ import { db } from "../db/index.js";
 import {
   countryGuessGames,
   countryGuessRounds,
+  dailyChallengeAttempts,
   gameAnswers,
   gameModes,
   gameSessionQuestions,
   gameSessions,
   questions,
 } from "../db/schema.js";
+import { calculateDailyChallengeStreak, getDailyDateKey } from "../dailyChallenge.js";
 import { GOOD_ACCURACY, MIN_QUESTIONS, pickWeakAreas } from "../areasToImprove.js";
 
 export const meRouter = Router();
@@ -65,6 +67,7 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
     countryTotals,
     categoryStats,
     continentStats,
+    dailyAttempts,
   ] = await Promise.all([
     // Število zaključenih običajnih iger
     db
@@ -222,6 +225,19 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
         ),
       )
       .groupBy(questions.continent),
+
+    // Datumi vseh zaključenih dnevnih izzivov
+    db
+      .select({
+        challengeDate: dailyChallengeAttempts.challengeDate,
+      })
+      .from(dailyChallengeAttempts)
+      .where(
+        and(
+          eq(dailyChallengeAttempts.userId, userId),
+          isNotNull(dailyChallengeAttempts.finishedAt),
+        ),
+      ),
   ]);
 
   const completedMapGames = Number(mapGames[0].count);
@@ -288,6 +304,12 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
     }))
     .sort((a, b) => a.name.localeCompare(b.name, "sl"));
 
+
+  const dailyStreak = calculateDailyChallengeStreak(
+    dailyAttempts.map((attempt) => attempt.challengeDate),
+    getDailyDateKey(),
+  );
+
   res.json({
     totals: {
       gamesPlayed,
@@ -297,6 +319,8 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
     },
     categories,
     continents,
+    dailyChallengeStreak: dailyStreak.currentStreak,
+    longestDailyChallengeStreak: dailyStreak.longestStreak,
   });
 });
 

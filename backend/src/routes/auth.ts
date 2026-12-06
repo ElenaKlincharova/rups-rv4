@@ -1,8 +1,9 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { Router } from "express";
 import { checkPassword, createToken, hashPassword, requireAuth } from "../auth.js";
 import { db } from "../db/index.js";
-import { users, type User } from "../db/schema.js";
+import { dailyChallengeAttempts, users, type User } from "../db/schema.js";
+import { calculateDailyChallengeStreak, getDailyDateKey } from "../dailyChallenge.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN = /^[\p{L}\p{N}_.-]{3,50}$/u;
@@ -93,11 +94,38 @@ authRouter.post("/login", async (req, res) => {
 });
 
 authRouter.get("/me", requireAuth, async (_req, res) => {
-  const [user] = await db.select().from(users).where(eq(users.id, res.locals.userId));
+  const userId = res.locals.userId as string;
+
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, userId));
+
   if (!user) {
     res.status(401).json({ error: "Prijava je potrebna" });
     return;
   }
 
-  res.json({ user: publicUser(user) });
+  const dailyAttempts = await db
+    .select({
+      challengeDate: dailyChallengeAttempts.challengeDate,
+    })
+    .from(dailyChallengeAttempts)
+    .where(
+      and(
+        eq(dailyChallengeAttempts.userId, userId),
+        isNotNull(dailyChallengeAttempts.finishedAt),
+      ),
+    );
+
+  const streak = calculateDailyChallengeStreak(
+    dailyAttempts.map((attempt) => attempt.challengeDate),
+    getDailyDateKey(),
+  );
+
+  res.json({
+    user: publicUser(user),
+    dailyChallengeStreak: streak.currentStreak,
+    longestDailyChallengeStreak: streak.longestStreak,
+  });
 });

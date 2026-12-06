@@ -128,3 +128,63 @@ export const selectDailyQuestions = <T extends DailyQuestionCandidate>(
 
   return shuffle(selectedQuestions, random);
 };
+
+export interface DailyChallengeStreak {
+  currentStreak: number;
+  longestStreak: number;
+}
+
+const getPreviousDate = (date: string): string => {
+  const [year, month, day] = date.split("-").map(Number);
+  const previous = new Date(Date.UTC(year, month - 1, day - 1));
+
+  return previous.toISOString().slice(0, 10);
+};
+
+export const calculateDailyChallengeStreak = (
+  completedDates: string[],
+  today: string,
+): DailyChallengeStreak => {
+  const dates = [...new Set(completedDates)].sort((a, b) =>
+    b.localeCompare(a),
+  );
+
+  if (dates.length === 0) {
+    return {
+      currentStreak: 0,
+      longestStreak: 0,
+    };
+  }
+
+  let longestStreak = 1;
+  let currentSequence = 1;
+
+  for (let index = 1; index < dates.length; index += 1) {
+    if (dates[index] === getPreviousDate(dates[index - 1])) {
+      currentSequence += 1;
+      longestStreak = Math.max(longestStreak, currentSequence);
+    } else {
+      currentSequence = 1;
+    }
+  }
+
+  const yesterday = getPreviousDate(today);
+  let currentStreak = 0;
+
+  if (dates[0] === today || dates[0] === yesterday) {
+    currentStreak = 1;
+
+    for (let index = 1; index < dates.length; index += 1) {
+      if (dates[index] === getPreviousDate(dates[index - 1])) {
+        currentStreak += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  return {
+    currentStreak,
+    longestStreak,
+  };
+};

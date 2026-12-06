@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, or, sql } from "drizzle-orm";
+import { and, eq, isNotNull, or, sql } from "drizzle-orm";
 import { db } from "./db/index.js";
 import {
   challenges,
@@ -10,37 +10,13 @@ import {
   questions,
   userAchievements,
 } from "./db/schema.js";
+import { calculateDailyChallengeStreak } from "./dailyChallenge.js";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 const DAILY_STREAK_TARGET = 7;
 const CATEGORY_ANSWER_TARGET = 100;
 const CATEGORY_ACCURACY_TARGET = 90;
-
-const getPreviousDate = (date: string): string => {
-  const [year, month, day] = date.split("-").map(Number);
-  const previous = new Date(Date.UTC(year, month - 1, day - 1));
-
-  return previous.toISOString().slice(0, 10);
-};
-
-// Preverimo, ali ima uporabnik sedem zaključenih dnevnih izzivov zapored
-const hasDailyChallengeStreak = (
-  dates: string[],
-  today: string,
-): boolean => {
-  if (dates.length < DAILY_STREAK_TARGET || dates[0] !== today) {
-    return false;
-  }
-
-  for (let i = 1; i < DAILY_STREAK_TARGET; i += 1) {
-    if (dates[i] !== getPreviousDate(dates[i - 1])) {
-      return false;
-    }
-  }
-
-  return true;
-};
 
 export const checkAchievements = async (
   tx: Transaction,
@@ -166,7 +142,7 @@ export const checkAchievements = async (
     historyAnswers?.correctAnswers ?? 0,
   );
 
-  // Preverimo sedem zadnjih zaključenih dnevnih izzivov
+  // Pridobimo vse datume zaključenih dnevnih izzivov uporabnika
   const dailyAttempts = await tx
     .select({
       challengeDate: dailyChallengeAttempts.challengeDate,
@@ -177,11 +153,9 @@ export const checkAchievements = async (
         eq(dailyChallengeAttempts.userId, userId),
         isNotNull(dailyChallengeAttempts.finishedAt),
       ),
-    )
-    .orderBy(desc(dailyChallengeAttempts.challengeDate))
-    .limit(DAILY_STREAK_TARGET);
+    );
 
-  const dailyStreak = hasDailyChallengeStreak(
+  const dailyStreak = calculateDailyChallengeStreak(
     dailyAttempts.map((attempt) => attempt.challengeDate),
     today,
   );
@@ -220,7 +194,7 @@ export const checkAchievements = async (
     unlockedAchievementIds.push("geography_master");
   }
 
-  if (dailyStreak) {
+  if (dailyStreak.currentStreak >= DAILY_STREAK_TARGET) {
     unlockedAchievementIds.push("loyal_explorer");
   }
 
