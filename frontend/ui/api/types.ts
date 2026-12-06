@@ -169,6 +169,12 @@ export interface CountryGuessResult {
 export enum QuestionType {
   COUNTRIES = 'countries',
   CITIES = 'cities',
+  MAJOR_CITIES = 'major_cities',
+  LANDFORMS = 'landforms',
+  SEAS = 'seas',
+  ISLANDS = 'islands',
+  LAKES = 'lakes',
+  BASINS = 'basins',
 }
 
 export type GeoJsonPosition = Position;

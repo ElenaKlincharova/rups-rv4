@@ -62,6 +62,48 @@ export const GAME_MODES = [
     ...gameText.modes.mountains,
     display: { country: true },
   },
+  {
+    id: 9,
+    kind: "map",
+    ...gameText.modes.majorCities,
+    type: QuestionType.MAJOR_CITIES,
+    display: { country: true },
+  },
+  {
+    id: 10,
+    kind: "map",
+    ...gameText.modes.landforms,
+    type: QuestionType.LANDFORMS,
+    display: { country: true },
+  },
+  {
+    id: 11,
+    kind: "map",
+    ...gameText.modes.seas,
+    type: QuestionType.SEAS,
+    display: { country: true },
+  },
+  {
+    id: 12,
+    kind: "map",
+    ...gameText.modes.islands,
+    type: QuestionType.ISLANDS,
+    display: { country: true },
+  },
+  {
+    id: 13,
+    kind: "map",
+    ...gameText.modes.lakes,
+    type: QuestionType.LAKES,
+    display: { country: true },
+  },
+  {
+    id: 14,
+    kind: "map",
+    ...gameText.modes.basins,
+    type: QuestionType.BASINS,
+    display: { country: true },
+  },
 ] satisfies ({
   id: number;
   name: string;
