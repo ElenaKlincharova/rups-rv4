@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql, isNotNull, ne } from "drizzle-orm";
 import { Router } from "express";
 import { optionalAuth } from "../auth.js";
 import { db } from "../db/index.js";
@@ -15,6 +15,9 @@ import {
   scoreHistoricalLandmarkLocation,
 } from "../mixedGameLogic.js";
 import type { LngLat } from "../scoring.js";
+import { getDailyDateKey, selectDailyQuestions } from "../dailyChallenge.js";
+import { getQuestionShape } from "../featureShapes.js";
+import { scoreAnswer, scoreShapeAnswer } from "../scoring.js";
 
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,6 +35,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isSupportedMixedMode = (value: unknown): value is SupportedMixedMode =>
   value === LANDMARK_MODE || value === GEOPOLITICS_MODE;
+
+const isSupportedSessionMode = (value: unknown): value is SupportedMixedMode | "daily" =>
+  value === "daily" || isSupportedMixedMode(value);
 
 const isLngLat = (value: unknown): value is LngLat =>
   isRecord(value) &&
@@ -63,58 +69,101 @@ const validQuestionId = (value: unknown): number | null => {
 export const mixedGamesRouter = Router();
 mixedGamesRouter.use(optionalAuth);
 
+
 mixedGamesRouter.post("/", async (req, res, next) => {
   const { slug } = isRecord(req.body) ? req.body : {};
-  if (!isSupportedMixedMode(slug)) {
+  const isDaily = slug === "daily";
+
+  if (!isDaily && !isSupportedMixedMode(slug)) {
     return res.status(400).json({ error: "Neveljaven način mešane igre" });
   }
 
   try {
-    const [mode] = await db
-      .select()
-      .from(gameModes)
-      .where(
-        and(
-          eq(gameModes.slug, slug),
-          eq(gameModes.kind, "mixed"),
-          eq(gameModes.active, true),
-        ),
-      )
-      .limit(1);
-    if (!mode || mode.category !== slug) {
-      return res.status(404).json({ error: "Način igre ni na voljo" });
+    if (!isDaily) {
+      const [mode] = await db
+        .select()
+        .from(gameModes)
+        .where(
+          and(
+            eq(gameModes.slug, slug),
+            eq(gameModes.kind, "mixed"),
+            eq(gameModes.active, true),
+          ),
+        )
+        .limit(1);
+
+      if (!mode || mode.category !== slug) {
+        return res.status(404).json({ error: "Način igre ni na voljo" });
+      }
     }
 
     const result = await db.transaction(async (tx) => {
-      const selectedQuestions = await tx
+      const conditions = [
+        eq(gameModes.active, true),
+        isNotNull(questions.answer),
+        inArray(questions.answerType, ["point", "country", "text"]),
+      ];
+
+      if (isDaily) {
+        conditions.push(ne(questions.category, "guess_country"));
+      } else {
+        conditions.push(eq(questions.category, slug as SupportedMixedMode));
+      }
+
+      const query = tx
         .select({
           id: questions.id,
+          category: questions.category,
+          categoryId: gameModes.id,
           prompt: questions.prompt,
           hint: questions.hint,
           answerType: questions.answerType,
           country: questions.country,
+          imageUrl: questions.imageUrl,
         })
         .from(questions)
-        .where(
-          and(
-            eq(questions.category, slug),
-            inArray(questions.answerType, ["point", "country", "text"]),
-          ),
+        .innerJoin(
+          gameModes,
+          eq(gameModes.category, questions.category),
         )
-        .orderBy(sql`random()`)
-        .limit(QUESTIONS_PER_GAME);
+        .where(and(...conditions));
+
+      const candidates = isDaily
+        ? await query.orderBy(asc(questions.category), asc(questions.id))
+        : await query.orderBy(sql`random()`).limit(QUESTIONS_PER_GAME);
+
+      let selectedQuestions;
+
+      if (isDaily) {
+        try {
+          selectedQuestions = selectDailyQuestions(
+            candidates,
+            getDailyDateKey(),
+            QUESTIONS_PER_GAME,
+          );
+        } catch {
+          return {
+            status: 503,
+            body: {
+              error: "Za dnevni izziv trenutno ni dovolj različnih kategorij.",
+            },
+          };
+        }
+      } else {
+        selectedQuestions = candidates;
+      }
 
       if (selectedQuestions.length < QUESTIONS_PER_GAME) {
         return {
           status: 503,
-          body: { error: "Za ta način igre ni vprašanj" },
+          body: { error: "Za ta način igre ni dovolj vprašanj" },
         };
       }
 
       const [session] = await tx
         .insert(gameSessions)
         .values({
-          gameMode: mode.slug,
+          gameMode: isDaily ? "daily" : slug,
           userId: res.locals.userId ?? null,
         })
         .returning({ id: gameSessions.id });
@@ -133,7 +182,7 @@ mixedGamesRouter.post("/", async (req, res, next) => {
           id: session.id,
           questions: selectedQuestions.map((question) => ({
             id: String(question.id),
-            categoryId: mode.id,
+            categoryId: question.categoryId,
             format:
               question.answerType === "point" ||
               question.answerType === "country"
@@ -141,6 +190,7 @@ mixedGamesRouter.post("/", async (req, res, next) => {
                 : "text",
             prompt: question.prompt,
             hint: question.hint,
+            ...(question.imageUrl ? { imageUrl: question.imageUrl } : {}),
           })),
         },
       };
@@ -176,10 +226,11 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         .from(gameSessions)
         .where(eq(gameSessions.id, id))
         .for("update");
-      if (!session || !isSupportedMixedMode(session.gameMode)) {
+      if (!session || !isSupportedSessionMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
       const mode = session.gameMode;
+      const isDailyGame = mode === "daily";
       if (session.finishedAt) {
         return { status: 409, body: { error: "Igralna seja je že zaključena" } };
       }
@@ -201,16 +252,17 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
       if (!round) {
         return { status: 404, body: { error: "Vprašanje ne pripada tej igri" } };
       }
+      const questionConditions = [eq(questions.id, questionId)];
+      if (!isDailyGame) {
+        questionConditions.push(
+          eq(questions.category, mode as SupportedMixedMode),
+        );
+      }
 
       const [question] = await tx
         .select()
         .from(questions)
-        .where(
-          and(
-            eq(questions.id, questionId),
-            eq(questions.category, mode),
-          ),
-        )
+        .where(and(...questionConditions))
         .limit(1);
       if (!question) {
         return { status: 404, body: { error: "Vprašanje ne obstaja" } };
@@ -308,6 +360,17 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
           );
         }
         score = scoreGeopoliticsCountry(submittedPoint, question.country);
+      } else if (
+        question.category === "rivers" ||
+        question.category === "mountains"
+      ) {
+        const shape = getQuestionShape(questionId);
+        score = shape
+          ? scoreShapeAnswer(submittedPoint, shape.coordinates)
+          : scoreAnswer(submittedPoint, {
+              lng: question.lng,
+              lat: question.lat,
+            });
       } else {
         score = scoreHistoricalLandmarkLocation(submittedPoint, {
           lng: question.lng,
@@ -362,10 +425,11 @@ mixedGamesRouter.post("/:id/skip", async (req, res, next) => {
         .from(gameSessions)
         .where(eq(gameSessions.id, id))
         .for("update");
-      if (!session || !isSupportedMixedMode(session.gameMode)) {
+      if (!session || !isSupportedSessionMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
       const mode = session.gameMode;
+      const isDailyGame = mode === "daily";
       if (session.finishedAt) {
         return { status: 409, body: { error: "Igralna seja je že zaključena" } };
       }
@@ -386,16 +450,17 @@ mixedGamesRouter.post("/:id/skip", async (req, res, next) => {
       if (!round) {
         return { status: 404, body: { error: "Vprašanje ne pripada tej igri" } };
       }
+      const questionConditions = [eq(questions.id, questionId)];
+      if (!isDailyGame) {
+        questionConditions.push(
+          eq(questions.category, mode as SupportedMixedMode),
+        );
+      }
 
       const [question] = await tx
         .select()
         .from(questions)
-        .where(
-          and(
-            eq(questions.id, questionId),
-            eq(questions.category, mode),
-          ),
-        )
+        .where(and(...questionConditions))
         .limit(1);
       if (!question) {
         return { status: 404, body: { error: "Vprašanje ne obstaja" } };
@@ -459,7 +524,7 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
         .from(gameSessions)
         .where(eq(gameSessions.id, id))
         .for("update");
-      if (!session || !isSupportedMixedMode(session.gameMode)) {
+      if (!session || !isSupportedSessionMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
       if (session.finishedAt) {
