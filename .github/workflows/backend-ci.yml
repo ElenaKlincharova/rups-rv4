@@ -17,6 +17,21 @@ jobs:
     defaults:
       run:
         working-directory: backend
+        # Testna baza za teste API-ja (src/api.integration.test.ts)
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: meridiani
+          POSTGRES_PASSWORD: meridiani
+          POSTGRES_DB: meridiani_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U meridiani -d meridiani_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,8 +44,10 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Run unit tests
+      - name: Run unit and API tests
         run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://meridiani:meridiani@localhost:5432/meridiani_test
 
       - name: Check TypeScript types
         run: npm run typecheck
