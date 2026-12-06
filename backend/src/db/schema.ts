@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { doublePrecision, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint, boolean } from "drizzle-orm/pg-core";
+import { doublePrecision, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint, boolean, date } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -198,9 +198,56 @@ export const countryGuessRounds = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
+export const dailyChallenges = pgTable("daily_challenges", {
+  challengeDate: date("challenge_date", { mode: "string" }).primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const dailyChallengeQuestions = pgTable(
+  "daily_challenge_questions",
+  {
+    challengeDate: date("challenge_date", { mode: "string" })
+      .notNull()
+      .references(() => dailyChallenges.challengeDate, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.challengeDate, t.position] }),
+    uniqueIndex("daily_challenge_questions_date_question_idx").on(t.challengeDate, t.questionId),
+  ],
+);
+
+export const dailyChallengeAttempts = pgTable(
+  "daily_challenge_attempts",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    challengeDate: date("challenge_date", { mode: "string" })
+      .notNull()
+      .references(() => dailyChallenges.challengeDate, { onDelete: "cascade" }),
+    gameId: uuid("game_id")
+      .notNull()
+      .unique()
+      .references(() => gameSessions.id, { onDelete: "cascade" }),
+    score: integer("score"),
+    correctAnswers: integer("correct_answers"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.challengeDate] }),
+    index("daily_challenge_attempts_date_score_idx").on(t.challengeDate, t.score),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
 export type NewQuestion = typeof questions.$inferInsert;
 export type NewGuessCountry = typeof guessCountries.$inferInsert;
 export type NewGameMode = typeof gameModes.$inferInsert;
+export type DailyChallengeAttempt = typeof dailyChallengeAttempts.$inferSelect;
