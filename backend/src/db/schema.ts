@@ -271,6 +271,71 @@ export const userAchievements = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.achievementId] })],
 );
 
+export const challengeStatus = pgEnum("challenge_status", [
+  "pending",
+  "accepted",
+  "declined",
+  "finished",
+  "expired",
+]);
+
+export const challenges = pgTable(
+  "challenges",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    challengerId: uuid("challenger_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    opponentId: uuid("opponent_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: challengeStatus("status").notNull().default("pending"),
+    challengerGameId: uuid("challenger_game_id")
+      .unique()
+      .references(() => gameSessions.id, { onDelete: "set null" }),
+    opponentGameId: uuid("opponent_game_id")
+      .unique()
+      .references(() => gameSessions.id, { onDelete: "set null" }),
+    challengerScore: integer("challenger_score"),
+    opponentScore: integer("opponent_score"),
+    winnerId: uuid("winner_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    expiresAt: timestamp("expires_at", { withTimezone: true })
+      .notNull()
+      .default(sql`now() + interval '3 days'`),
+  },
+  (t) => [
+    check("challenges_not_self_check", sql`${t.challengerId} <> ${t.opponentId}`),
+    check(
+      "challenges_winner_check",
+      sql`${t.winnerId} is null or ${t.winnerId} = ${t.challengerId} or ${t.winnerId} = ${t.opponentId}`,
+    ),
+    check("challenges_challenger_score_check", sql`${t.challengerScore} >= 0`),
+    check("challenges_opponent_score_check", sql`${t.opponentScore} >= 0`),
+    index("challenges_challenger_status_idx").on(t.challengerId, t.status),
+    index("challenges_opponent_status_idx").on(t.opponentId, t.status),
+  ],
+);
+
+export const challengeQuestions = pgTable(
+  "challenge_questions",
+  {
+    challengeId: uuid("challenge_id")
+      .notNull()
+      .references(() => challenges.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.challengeId, t.position] }),
+    uniqueIndex("challenge_questions_challenge_question_idx").on(t.challengeId, t.questionId),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
@@ -279,3 +344,4 @@ export type NewGuessCountry = typeof guessCountries.$inferInsert;
 export type NewGameMode = typeof gameModes.$inferInsert;
 export type DailyChallengeAttempt = typeof dailyChallengeAttempts.$inferSelect;
 export type NewAchievement = typeof achievements.$inferInsert;
+export type Challenge = typeof challenges.$inferSelect;

@@ -120,6 +120,13 @@
       "when": 1797195600004,
       "tag": "0016_xp_and_achievements",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797195600005,
+      "tag": "0017_friend_challenges",
+      "breakpoints": true
     }
   ]
 }
