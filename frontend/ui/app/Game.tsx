@@ -36,7 +36,6 @@ import {
   resumeCountryGuessGame,
   skipCountry,
 } from '@/service/countryGuessService';
-import { getMapGeoData } from '@/service/geoService';
 import {
   checkQuestionAnswer,
   createQuestionGame,
@@ -44,23 +43,28 @@ import {
 } from '@/service/questionsService';
 import {
   checkMixedAnswer,
+  createDailyGame,
   createMixedGame,
   finishMixedGame,
   skipMixedQuestion,
 } from '@/service/mixedGameService';
 import type { MixedAnswerInput, MixedQuestion } from '@/api/mixedTypes';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
-import { GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { DAILY_MODE, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { useGameModes } from './useGameModes';
 import { useAuth } from './AuthProvider';
-import { LEADERBOARD_CONTENT, LEADERBOARD_TABS, useLeaderboard } from './useLeaderboard';
+import { LEADERBOARD_CONTENT, leaderboardTabs, useLeaderboard } from './useLeaderboard';
 import { NavLinks } from './NavBar';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import PointsAward from './PointsAward';
+import AchievementAward from './AchievementAward';
+import { useAchievements } from './useAchievements';
 import GuestSavePrompt from './GuestSavePrompt';
 import QuestionStage from './QuestionStage';
+import DailyHomeCard from './DailyHomeCard';
+import { readDailyRecord, saveDailyRecord, todayKey } from './dailyStorage';
+import { useDailyStatus } from './useDailyStatus';
 import styles from './page.module.css';
-import worldGeo from '@/api/world.geo.json';
-import type { FeatureCollection } from 'geojson';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl('maplibre-gl-worker.mjs');
@@ -105,20 +109,23 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
+  const daily = useDailyStatus();
+  const refreshDaily = daily.refresh;
+  const dailyAutoStarted = useRef(false);
   const currentPlayer = auth.user?.username ?? gameText.playerName;
   const mapRef = useRef<GameMapRefHandle>(null);
-  const gameStateRef = useRef(game.phase);
   const selectedMarker = useRef<Marker | null>(null);
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
-  const [geojson, setGeojson] = useState(() => worldGeo as FeatureCollection);
-  const [mapDataVersion, setMapDataVersion] = useState(0);
+  const [geojson] = useState(() => getBundledMapGeoData());
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMixedAnswerBusy, setIsMixedAnswerBusy] = useState(false);
   const leaderboard = useLeaderboard(auth.user?.id);
-  const [mapError, setMapError] = useState<string | null>(null);
+  const currentGameId = game.mixedGameId ?? game.mapGameId ?? game.countryGuessGameId;
+  const achievements = useAchievements(auth.user?.id, currentGameId, game.phase);
+  const gameModes = useGameModes();
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
   const currentQuestion = game.questions[game.questionIndex];
@@ -148,13 +155,9 @@ function Game() {
           ? gameText.feedback.partialWithName
           : gameText.feedback.revealedName
       : undefined;
-  const notices = [mapError, leaderboard.error, game.error].filter(
+  const notices = [leaderboard.error, game.error].filter(
     (notice): notice is string => notice !== null,
   );
-
-  useEffect(() => {
-    gameStateRef.current = game.phase;
-  }, [game.phase]);
 
   const clearMap = () => {
     selectedMarker.current = null;
@@ -213,7 +216,12 @@ function Game() {
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
       const questionGame = mode.kind === 'map' ? await createQuestionGame(mode.type) : null;
-      const mixedGame = mode.kind === 'mixed' ? await createMixedGame(mode.categoryId) : null;
+      const mixedGame =
+        mode.kind === 'mixed'
+          ? mode.id === DAILY_MODE.id
+            ? await createDailyGame(todayKey())
+            : await createMixedGame(mode.categoryId)
+          : null;
       const questions = countryGuessGame?.questions ?? questionGame?.questions ?? mixedGame?.questions ?? [];
       if (requestId !== modeRequestId.current) return;
       if (questions.length === 0) {
@@ -602,34 +610,35 @@ function Game() {
   }, [isCountryGuessRunning, dispatch]);
 
   useEffect(() => {
-    mapRef.current?.highlightCountries(highlightedCountries);
-  }, [highlightedCountries]);
+    if (!isQuizComplete || game.activeMode?.id !== DAILY_MODE.id) return;
+    const dateKey = todayKey();
+    if (readDailyRecord(dateKey)) return;
+    saveDailyRecord(dateKey, {
+      points: game.points,
+      correct: game.correctAnswers,
+      total: game.questions.length,
+    });
+    refreshDaily();
+  }, [isQuizComplete, game.activeMode, game.points, game.correctAnswers, game.questions.length, refreshDaily]);
+
+  // Povezava /?daily=1 s strani dnevnega izziva takoj zažene današnji izziv
+  useEffect(() => {
+    if (dailyAutoStarted.current || !daily.ready) return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('daily')) return;
+    dailyAutoStarted.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (!daily.record) void selectMode(DAILY_MODE);
+  }, [daily.ready, daily.record]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    void getMapGeoData(controller.signal)
-      .then((mapData) => {
-        if (gameStateRef.current !== 'ready') {
-          return;
-        }
-        setIsMapLoaded(false);
-        setGeojson(mapData);
-        setMapDataVersion((version) => version + 1);
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          setMapError(gameText.errors.mapApiFallback(errorMessage(error)));
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
+    mapRef.current?.highlightCountries(highlightedCountries);
+  }, [highlightedCountries]);
 
   return (
     <main className={styles.shell}>
       <div className={styles.map}>
         <GameMap
-          key={mapDataVersion}
           ref={mapRef}
           geojson={geojson}
           config={WORLD_MAP_CONFIG}
@@ -719,6 +728,17 @@ function Game() {
           <NavLinks variant="floating" />
         </FloatingPanel>
       )}
+      {gameState === 'ready' && !isHelpOpen && daily.ready && (
+        <FloatingPanel position="bottom-center" mobilePosition="bottom-center" priority="high" className={styles.dailyPanel}>
+          <DailyHomeCard
+            dateKey={daily.dateKey}
+            record={daily.record}
+            remainingMs={daily.remainingMs}
+            isLoading={game.loadingModeId === DAILY_MODE.id}
+            onStart={() => void selectMode(DAILY_MODE)}
+          />
+        </FloatingPanel>
+      )}
       <FloatingPanel
         position="bottom-right"
         priority="high"
@@ -749,6 +769,13 @@ function Game() {
           )}
           {isAnswerSubmitted && !isCountryGuess && (
             <PointsAward points={game.questionResults[game.questionIndex].pointsEarned} />
+          )}
+          {achievements && currentGameId && (
+            <AchievementAward
+              key={currentGameId}
+              achievements={achievements.achievements}
+              xpGained={achievements.xpGained}
+            />
           )}
           {isCountryGuessRunning && currentQuestion && (
             <FloatingPanel position="left-center" mobilePosition="bottom-center" data-game-panel>
@@ -828,7 +855,7 @@ function Game() {
           entries={leaderboard.entries}
           currentPlayerName={currentPlayer}
           content={LEADERBOARD_CONTENT}
-          tabs={LEADERBOARD_TABS}
+          tabs={leaderboardTabs(gameModes)}
           activeTabId={leaderboard.activeTabId}
           onTabChange={leaderboard.selectTab}
           isLoading={leaderboard.isLoading}
@@ -858,7 +885,7 @@ function Game() {
         }
       >
         {!game.activeMode &&
-          GAME_MODES.map((mode) => (
+          gameModes.map((mode) => (
             <Card key={mode.name} onClick={() => void selectMode(mode)}>
               <span className={styles.cardIcon}>{mode.icon}</span>
               <span className={styles.cardTitle}>{mode.name}</span>

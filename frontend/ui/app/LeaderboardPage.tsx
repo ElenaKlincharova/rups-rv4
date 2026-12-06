@@ -4,12 +4,14 @@ import { Leaderboards } from '@meridiani/components';
 import AppLoadingSpinner from './AppLoadingSpinner';
 import { useAuth } from './AuthProvider';
 import { gameText } from './gameText';
-import { LEADERBOARD_CONTENT, LEADERBOARD_TABS, useLeaderboard } from './useLeaderboard';
+import { LEADERBOARD_CONTENT, leaderboardTabs, useLeaderboard } from './useLeaderboard';
+import { useGameModes } from './useGameModes';
 import styles from './pages.module.css';
 
 export default function LeaderboardPage() {
   const { user } = useAuth();
   const leaderboard = useLeaderboard(user?.id);
+  const gameModes = useGameModes();
 
   return (
     <div className={styles.leaderboardSlot}>
@@ -17,7 +19,7 @@ export default function LeaderboardPage() {
         entries={leaderboard.entries}
         currentPlayerName={user?.username ?? gameText.playerName}
         content={LEADERBOARD_CONTENT}
-        tabs={LEADERBOARD_TABS}
+        tabs={leaderboardTabs(gameModes)}
         activeTabId={leaderboard.activeTabId}
         onTabChange={leaderboard.selectTab}
         isLoading={leaderboard.isLoading}

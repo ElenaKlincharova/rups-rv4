@@ -2,16 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { LeaderboardContent, LeaderboardEntry } from '@meridiani/components';
 import { getLeaderboard } from '@/service/questionsService';
 import { gameText } from './gameText';
-import { GAME_MODES } from './useGame';
+import { GAME_MODES, type GameMode } from './useGame';
 
 export const LEADERBOARD_CONTENT: LeaderboardContent = {
   ...gameText.leaderboard,
 };
 
-export const LEADERBOARD_TABS = GAME_MODES.map(({ id, name }) => ({
-  id: String(id),
-  label: name,
-}));
+export const leaderboardTabs = (modes: GameMode[]) =>
+  modes.map(({ id, name }) => ({
+    id: String(id),
+    label: name,
+  }));
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : gameText.errors.unknown);
 

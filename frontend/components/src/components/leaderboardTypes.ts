@@ -17,6 +17,9 @@ export type LeaderboardContent = {
   pointsLabel: ReactNode;
   emptyState: ReactNode;
   currentPlayerSummary: (rank: number) => ReactNode;
+  rankUpChallenge?: (points: number) => ReactNode;
+  topTenChallenge?: (points: number) => ReactNode;
+  championMessage?: ReactNode;
   tabsLabel?: string;
 };
 
