@@ -8,6 +8,8 @@ import {
   gameSessionQuestions,
   gameSessions,
   questions,
+  dailyChallenges,
+  dailyChallengeQuestions,
 } from "../db/schema.js";
 import {
   normalizeMixedAnswer,
@@ -116,7 +118,7 @@ mixedGamesRouter.post("/", async (req, res, next) => {
     }
 
     const result = await db.transaction(async (tx) => {
-      
+
       const conditions = [
         eq(gameModes.active, true),
         isNotNull(questions.answer),
@@ -151,33 +153,104 @@ mixedGamesRouter.post("/", async (req, res, next) => {
         )
         .where(and(...conditions));
 
-      const candidates = isDaily
-        ? await query.orderBy(asc(questions.category), asc(questions.id))
-        : await query.orderBy(sql`random()`).limit(QUESTIONS_PER_GAME);
-
       let selectedQuestions;
 
       if (isDaily) {
-        try {
-          selectedQuestions = selectDailyQuestions(
-            candidates,
-            getDailyDateKey(),
-            QUESTIONS_PER_GAME,
+        const challengeDate = getDailyDateKey();
+
+        // Zagotovimo da za današnji datum obstaja zapis dnevnega izziva
+        await tx
+          .insert(dailyChallenges)
+          .values({ challengeDate })
+          .onConflictDoNothing();
+
+        // Zaklenemo zapis da sočasni zahtevki ne ustvarijo različnih izzivov
+        await tx
+          .select({
+            challengeDate: dailyChallenges.challengeDate,
+          })
+          .from(dailyChallenges)
+          .where(eq(dailyChallenges.challengeDate, challengeDate))
+          .for("update");
+
+        // Preverimo ali so vprašanja za današnji izziv že shranjena
+        const savedQuestions = await tx
+          .select({
+            id: questions.id,
+            category: questions.category,
+            categoryId: gameModes.id,
+            prompt: questions.prompt,
+            hint: questions.hint,
+            answerType: questions.answerType,
+            country: questions.country,
+            imageUrl: questions.imageUrl,
+          })
+          .from(dailyChallengeQuestions)
+          .innerJoin(
+            questions,
+            eq(dailyChallengeQuestions.questionId, questions.id),
+          )
+          .innerJoin(
+            gameModes,
+            eq(gameModes.category, questions.category),
+          )
+          .where(
+            eq(dailyChallengeQuestions.challengeDate, challengeDate),
+          )
+          .orderBy(asc(dailyChallengeQuestions.position));
+
+        selectedQuestions = savedQuestions;
+
+        // Če izziv še nima vseh vprašanj, ga ustvarimo
+        if (savedQuestions.length !== QUESTIONS_PER_GAME) {
+          // Odstranimo morebitna nepopolna vprašanja
+          await tx
+            .delete(dailyChallengeQuestions)
+            .where(
+              eq(dailyChallengeQuestions.challengeDate, challengeDate),
+            );
+
+          const candidates = await query.orderBy(
+            asc(questions.category),
+            asc(questions.id),
           );
-        } catch {
-          return {
-            status: 503,
-            body: {
-              error: "Za dnevni izziv trenutno ni dovolj vprašanj.",
-            },
-          };
+
+          try {
+            selectedQuestions = selectDailyQuestions(
+              candidates,
+              challengeDate,
+              QUESTIONS_PER_GAME,
+            );
+          } catch {
+            return {
+              status: 503,
+              body: {
+                error: "Za dnevni izziv trenutno ni dovolj vprašanj.",
+              },
+            };
+          }
+
+          // Shranimo izbrana vprašanja za vse uporabnike
+          await tx.insert(dailyChallengeQuestions).values(
+            selectedQuestions.map((question, position) => ({
+              challengeDate,
+              position,
+              questionId: question.id,
+            })),
+          );
         }
       } else {
-        selectedQuestions = candidates;
+        // Pri običajnih mešanih igrah vprašanja izberemo naključno
+        selectedQuestions = await query
+          .orderBy(sql`random()`)
+          .limit(QUESTIONS_PER_GAME);
       }
 
       if (selectedQuestions.length < QUESTIONS_PER_GAME && continent) {
-        return { status: 404, body: { error: noQuestionsForContinentError } };
+        return {
+          status: 404,
+          body: { error: noQuestionsForContinentError },
+        };
       }
 
       if (selectedQuestions.length < QUESTIONS_PER_GAME) {
