@@ -1,5 +1,5 @@
 {
-  "id": "d10ce4c5-fc78-424c-95e9-cd7c4deeeae3",
+  "id": "ca778fb4-bd23-4df6-be41-8a77c32b8ec7",
   "prevId": "1c8e6e08-ce59-4575-b454-3924c2c02d57",
   "version": "7",
   "dialect": "postgresql",
@@ -173,6 +173,254 @@
           ]
         }
       },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.daily_challenge_attempts": {
+      "name": "daily_challenge_attempts",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "challenge_date": {
+          "name": "challenge_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "game_id": {
+          "name": "game_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "score": {
+          "name": "score",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "correct_answers": {
+          "name": "correct_answers",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "started_at": {
+          "name": "started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "daily_challenge_attempts_date_score_idx": {
+          "name": "daily_challenge_attempts_date_score_idx",
+          "columns": [
+            {
+              "expression": "challenge_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "score",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "daily_challenge_attempts_user_id_users_id_fk": {
+          "name": "daily_challenge_attempts_user_id_users_id_fk",
+          "tableFrom": "daily_challenge_attempts",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "daily_challenge_attempts_challenge_date_daily_challenges_challenge_date_fk": {
+          "name": "daily_challenge_attempts_challenge_date_daily_challenges_challenge_date_fk",
+          "tableFrom": "daily_challenge_attempts",
+          "tableTo": "daily_challenges",
+          "columnsFrom": [
+            "challenge_date"
+          ],
+          "columnsTo": [
+            "challenge_date"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "daily_challenge_attempts_game_id_game_sessions_id_fk": {
+          "name": "daily_challenge_attempts_game_id_game_sessions_id_fk",
+          "tableFrom": "daily_challenge_attempts",
+          "tableTo": "game_sessions",
+          "columnsFrom": [
+            "game_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "daily_challenge_attempts_user_id_challenge_date_pk": {
+          "name": "daily_challenge_attempts_user_id_challenge_date_pk",
+          "columns": [
+            "user_id",
+            "challenge_date"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "daily_challenge_attempts_game_id_unique": {
+          "name": "daily_challenge_attempts_game_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "game_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.daily_challenge_questions": {
+      "name": "daily_challenge_questions",
+      "schema": "",
+      "columns": {
+        "challenge_date": {
+          "name": "challenge_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "question_id": {
+          "name": "question_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "daily_challenge_questions_date_question_idx": {
+          "name": "daily_challenge_questions_date_question_idx",
+          "columns": [
+            {
+              "expression": "challenge_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "question_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "daily_challenge_questions_challenge_date_daily_challenges_challenge_date_fk": {
+          "name": "daily_challenge_questions_challenge_date_daily_challenges_challenge_date_fk",
+          "tableFrom": "daily_challenge_questions",
+          "tableTo": "daily_challenges",
+          "columnsFrom": [
+            "challenge_date"
+          ],
+          "columnsTo": [
+            "challenge_date"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "daily_challenge_questions_question_id_questions_id_fk": {
+          "name": "daily_challenge_questions_question_id_questions_id_fk",
+          "tableFrom": "daily_challenge_questions",
+          "tableTo": "questions",
+          "columnsFrom": [
+            "question_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "daily_challenge_questions_challenge_date_position_pk": {
+          "name": "daily_challenge_questions_challenge_date_position_pk",
+          "columns": [
+            "challenge_date",
+            "position"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.daily_challenges": {
+      "name": "daily_challenges",
+      "schema": "",
+      "columns": {
+        "challenge_date": {
+          "name": "challenge_date",
+          "type": "date",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -663,12 +911,6 @@
         },
         "image_url": {
           "name": "image_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "image_alt": {
-          "name": "image_alt",
           "type": "text",
           "primaryKey": false,
           "notNull": false
