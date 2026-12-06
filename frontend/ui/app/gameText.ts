@@ -389,6 +389,16 @@ export const gameText = {
     chooseModeDescription: 'Izberi način igre in preveri svoje poznavanje svetovne geografije.',
     resume: 'Nadaljuj igro',
     newGame: 'Začni novo igro',
+    continentLabel: 'Celina',
+    continents: {
+      world: 'Ves svet',
+      europe: 'Evropa',
+      asia: 'Azija',
+      africa: 'Afrika',
+      'north-america': 'Severna Amerika',
+      'south-america': 'Južna Amerika',
+      oceania: 'Oceanija',
+    },
   },
   auth: {
     eyebrow: 'MERIDIANI',

@@ -15,6 +15,7 @@ import {
   scoreHistoricalLandmarkLocation,
 } from "../mixedGameLogic.js";
 import type { LngLat } from "../scoring.js";
+import { continentFilterError, noQuestionsForContinentError, parseContinentFilter } from "../continents.js";
 
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -64,10 +65,17 @@ export const mixedGamesRouter = Router();
 mixedGamesRouter.use(optionalAuth);
 
 mixedGamesRouter.post("/", async (req, res, next) => {
-  const { slug } = isRecord(req.body) ? req.body : {};
+  const { slug, continent: rawContinent } = isRecord(req.body) ? req.body : {};
   if (!isSupportedMixedMode(slug)) {
     return res.status(400).json({ error: "Neveljaven način mešane igre" });
   }
+
+  // Brez celine igra izbira vprašanja iz vsega sveta
+  const filter = parseContinentFilter(rawContinent);
+  if (!filter.ok) {
+    return res.status(400).json({ error: continentFilterError });
+  }
+  const { continent } = filter;
 
   try {
     const [mode] = await db
@@ -99,10 +107,15 @@ mixedGamesRouter.post("/", async (req, res, next) => {
           and(
             eq(questions.category, slug),
             inArray(questions.answerType, ["point", "country", "text"]),
+            continent ? eq(questions.continent, continent) : undefined,
           ),
         )
         .orderBy(sql`random()`)
         .limit(QUESTIONS_PER_GAME);
+
+      if (selectedQuestions.length < QUESTIONS_PER_GAME && continent) {
+        return { status: 404, body: { error: noQuestionsForContinentError } };
+      }
 
       if (selectedQuestions.length < QUESTIONS_PER_GAME) {
         return {

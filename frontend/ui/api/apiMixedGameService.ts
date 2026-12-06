@@ -7,6 +7,7 @@ import type {
   MixedGameRound,
   MixedQuestion,
 } from './mixedTypes';
+import type { Continent } from './types';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -67,11 +68,11 @@ const assertAnswerFeedback = (data: unknown): MixedAnswerFeedback => {
   return data;
 };
 
-export const createApiMixedGame = async (slug: string): Promise<MixedGame> => {
+export const createApiMixedGame = async (slug: string, continent: Continent | null = null): Promise<MixedGame> => {
   const data = await requestJson('/mixed-games', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ slug }),
+    body: JSON.stringify({ slug, continent }),
   });
 
   if (
