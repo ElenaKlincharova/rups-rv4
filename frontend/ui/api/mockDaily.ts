@@ -1,5 +1,4 @@
-// Strežnik za razredne primerjave in dvoboje med dijaki še ne obstaja, zato vse teče na mock podatkih.
-// Ko bo API pripravljen, se zamenja implementacija v service/dailyService.ts.
+import type { DailyRanking } from './types';
 
 export interface ClassResult {
   name: string;
@@ -70,4 +69,19 @@ export const getMockDailyClassOverview = async (): Promise<DailyClassOverview> =
     { id: 'f1', opponent: 'Timotej Krajnc', category: 'Glavna mesta', myPoints: 8410, theirPoints: 7890 },
     { id: 'f2', opponent: 'Jan Novak', category: 'Prepoznavanje slik', myPoints: 7120, theirPoints: 7540 },
   ],
+});
+
+
+export const getMockDailyRanking = async (): Promise<DailyRanking> => ({
+  date: new Date().toISOString().slice(0, 10),
+  questionCount: 10,
+  participants: RESULTS.length,
+  entries: RESULTS.slice(0, 10).map((result, index) => ({
+    rank: index + 1,
+    username: result.name,
+    score: result.points,
+    correctAnswers: result.correct,
+    isMe: false,
+  })),
+  me: null,
 });

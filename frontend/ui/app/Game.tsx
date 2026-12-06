@@ -864,9 +864,9 @@ function Game() {
             <GameButton type="back" label={gameText.resultsNav.backToMap} hover onClick={back} />
           </FloatingPanel>
           <FloatingPanel position="top-right" priority="high">
-            <Link href="/leaderboard" className={styles.pillLink}>
+            <Link href={game.activeMode?.id === DAILY_MODE.id ? '/daily' : '/leaderboard'} className={styles.pillLink}>
               <LeaderboardIcon />
-              {gameText.resultsNav.classLeaderboard}
+              {game.activeMode?.id === DAILY_MODE.id ? gameText.resultsNav.dailyRanking : gameText.resultsNav.classLeaderboard}
             </Link>
           </FloatingPanel>
         </>

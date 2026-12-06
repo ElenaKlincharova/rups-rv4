@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
-import { getDailyClassOverview } from '@/service/dailyService';
+import { getDailyClassOverview, getDailyRanking } from '@/service/dailyService';
 import type {
   DailyClassOverview,
   FinishedChallenge,
@@ -14,11 +14,10 @@ import { formatAgo, formatCountdown, formatPoints, gameText } from './gameText';
 import { useDailyStatus } from './useDailyStatus';
 import { GAME_MODES } from './useGame';
 import styles from './DailyChallenge.module.css';
+import type { DailyRanking, DailyRankingEntry } from '@/api/types';
+import { useAuth } from './AuthProvider';
 
 const QUESTIONS_PER_DAY = 10;
-const VISIBLE_TOP = 4;
-
-type Row = { name: string; correct: number; points: number; isMe: boolean; rank: number };
 
 const SwordsIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -30,6 +29,7 @@ const SwordsIcon = () => (
 export default function DailyChallenge() {
   const text = gameText.dailyPage;
   const daily = useDailyStatus();
+  const auth = useAuth();
   const [overview, setOverview] = useState<DailyClassOverview | null>(null);
   const [received, setReceived] = useState<ReceivedChallenge[]>([]);
   const [sent, setSent] = useState<SentChallenge[]>([]);
@@ -38,6 +38,8 @@ export default function DailyChallenge() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [opponent, setOpponent] = useState('');
   const [category, setCategory] = useState<string>(GAME_MODES[0].name);
+  const [ranking, setRanking] = useState<DailyRanking | null>(null);
+  const [rankingError, setRankingError] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
@@ -54,20 +56,33 @@ export default function DailyChallenge() {
     };
   }, []);
 
-  const record = daily.record;
-  const userName = gameText.playerName;
+  useEffect(() => {
+    let isCurrent = true;
+    getDailyRanking()
+      .then((data) => {
+        if (!isCurrent) return;
+        setRanking(data);
+        setRankingError(null);
+      })
+      .catch((error: unknown) => {
+        if (isCurrent) setRankingError(error instanceof Error ? error.message : gameText.errors.unknown);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, [auth.user?.id, daily.record]);
 
-  const rows = useMemo<Row[]>(() => {
-    if (!overview || !record) return [];
-    const all = [
-      ...overview.results.map((result) => ({ ...result, isMe: false })),
-      { name: userName, correct: record.correct, points: record.points, isMe: true },
-    ].sort((a, b) => b.points - a.points);
-    return all.map((row, index) => ({ ...row, rank: index + 1 }));
-  }, [overview, record, userName]);
+  const total = ranking?.questionCount ?? QUESTIONS_PER_DAY;
+  const record = ranking?.me
+    ? { points: ranking.me.score, correct: ranking.me.correctAnswers, total }
+    : daily.record;
 
-  const myRow = rows.find((row) => row.isMe);
-  const visibleRows = myRow && myRow.rank > VISIBLE_TOP ? [...rows.slice(0, VISIBLE_TOP - 1), myRow] : rows.slice(0, VISIBLE_TOP);
+  const rows = useMemo<DailyRankingEntry[]>(() => {
+    if (!ranking) return [];
+    const me = ranking.me;
+    if (!me || !auth.user || ranking.entries.some((entry) => entry.isMe)) return ranking.entries;
+    return [...ranking.entries, { ...me, username: auth.user.username, isMe: true }];
+  }, [ranking, auth.user]);
 
   const sendChallenge = () => {
     if (!opponent) return;
@@ -108,8 +123,8 @@ export default function DailyChallenge() {
             <span className={styles.bigScore}>
               {record ? formatPoints(record.points) : text.unplayedSummary(QUESTIONS_PER_DAY)}
             </span>
-            {record && myRow && overview && (
-              <span className={styles.rank}>{text.rankInClass(myRow.rank, overview.className)}</span>
+            {record && ranking?.me && (
+              <span className={styles.rank}>{text.rankOf(ranking.me.rank, ranking.participants)}</span>
             )}
           </div>
           {!record && daily.ready && (
@@ -129,42 +144,53 @@ export default function DailyChallenge() {
       <section aria-labelledby="daily-comparison">
         <div className={styles.sectionHead}>
           <h2 id="daily-comparison" className={styles.sectionTitle}>
-            {text.comparisonTitle(overview?.className ?? '')}
+            {text.comparisonTitle}
           </h2>
-          {record && overview && <span className={styles.mono}>{text.participants(rows.length)}</span>}
+          {record && ranking && <span className={styles.mono}>{text.participants(ranking.participants)}</span>}
         </div>
-        {record && overview ? (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col">{text.columns.rank}</th>
-                  <th scope="col">{text.columns.student}</th>
-                  <th scope="col" className={styles.right}>{text.columns.correct}</th>
-                  <th scope="col" className={styles.right}>{text.columns.points}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((row) => (
-                  <tr key={row.name} className={row.isMe ? styles.me : undefined}>
-                    <td className={`${styles.mono} ${row.rank === 1 ? styles.firstPlace : ''}`}>
-                      {String(row.rank).padStart(2, '0')}
-                    </td>
-                    <td className={styles.student}>
-                      {row.name}
-                      {row.isMe && ` (${text.youSuffix})`}
-                    </td>
-                    <td className={`${styles.mono} ${styles.right} ${row.rank === 1 ? styles.topRank : ''}`}>
-                      {row.correct} / {record.total}
-                    </td>
-                    <td className={`${styles.mono} ${styles.right}`}>{formatPoints(row.points)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        {!record ? (
+          <p className={styles.placeholder}>{daily.ready ? text.comparisonLocked : text.comparisonLoading}</p>
+        ) : rankingError ? (
+          <p className={styles.placeholder} role="alert">{rankingError}</p>
+        ) : !ranking ? (
+          <p className={styles.placeholder}>{text.comparisonLoading}</p>
         ) : (
-          <p className={styles.placeholder}>{daily.ready && overview ? text.comparisonLocked : text.comparisonLoading}</p>
+          <>
+            {!ranking.me && <p className={styles.placeholder}>{text.guestNote}</p>}
+            {rows.length === 0 ? (
+              <p className={styles.placeholder}>{text.rankingEmpty}</p>
+            ) : (
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th scope="col">{text.columns.rank}</th>
+                      <th scope="col">{text.columns.student}</th>
+                      <th scope="col" className={styles.right}>{text.columns.correct}</th>
+                      <th scope="col" className={styles.right}>{text.columns.points}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((row) => (
+                      <tr key={`${row.rank}-${row.username}`} className={row.isMe ? styles.me : undefined}>
+                        <td className={`${styles.mono} ${row.rank === 1 ? styles.firstPlace : ''}`}>
+                          {String(row.rank).padStart(2, '0')}
+                        </td>
+                        <td className={styles.student}>
+                          {row.username}
+                          {row.isMe && ` (${text.youSuffix})`}
+                        </td>
+                        <td className={`${styles.mono} ${styles.right} ${row.rank === 1 ? styles.topRank : ''}`}>
+                          {row.correctAnswers} / {total}
+                        </td>
+                        <td className={`${styles.mono} ${styles.right}`}>{formatPoints(row.score)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
         )}
       </section>
 

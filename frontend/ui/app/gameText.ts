@@ -165,6 +165,7 @@ export const gameText = {
   resultsNav: {
     backToMap: 'Nazaj na zemljevid',
     classLeaderboard: 'Razredna lestvica',
+    dailyRanking: 'Dnevna lestvica',
   },
   dailyPage: {
     eyebrow: 'DNEVNI IZZIV',
@@ -185,17 +186,20 @@ export const gameText = {
     playedBadge: 'ŽE ODIGRANO',
     availableBadge: 'NA VOLJO',
     correctSummary: (correct: number, total: number) => `${correct} / ${total} pravilno`,
-    rankInClass: (rank: number, className: string) => `${rank}. mesto v ${className}`,
+    rankOf: (rank: number, participants: number) => `${rank}. mesto od ${participants}`,
     endsInLabel: 'Izziv se konča čez',
     unplayedLabel: 'Današnji izziv te čaka',
     unplayedSummary: (total: number) => `${total} vprašanj · en poskus`,
     startAction: 'Začni izziv',
     loadingAction: 'Nalaganje…',
     viewResults: 'Poglej rezultate',
-    comparisonTitle: (className: string) => `Primerjava današnjih rezultatov (${className})`,
-    participants: (count: number) => `${count} sodelujočih dijakov`,
-    comparisonLocked: 'Rezultate razreda vidiš, ko rešiš današnji izziv.',
-    comparisonLoading: 'Nalaganje rezultatov razreda…',
+    comparisonTitle: 'Današnja lestvica',
+    participants: (count: number) =>
+      `${count} ${count % 100 === 1 ? 'sodelujoči' : count % 100 === 2 ? 'sodelujoča' : count % 100 === 3 || count % 100 === 4 ? 'sodelujoči' : 'sodelujočih'}`,
+    comparisonLocked: 'Lestvico vidiš, ko rešiš današnji izziv.',
+    comparisonLoading: 'Nalaganje lestvice…',
+    rankingEmpty: 'Danes še nihče od prijavljenih igralcev ni zaključil izziva.',
+    guestNote: 'Tvojega rezultata ni na lestvici, ker nisi bil prijavljen. Prijavi se pred naslednjim izzivom.',
     columns: { rank: 'Mesto', student: 'Dijak', correct: 'Pravilno', points: 'Točke' },
     youSuffix: 'Ti',
     duels: {
