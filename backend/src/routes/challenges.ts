@@ -631,6 +631,10 @@ challengesRouter.get("/:id/result", async (req, res, next) => {
       });
     }
 
+    const expired = await db.transaction((tx) =>
+      expireChallenge(tx, challenge),
+    );
+
     const [challenger] = await db
       .select({
         username: users.username,
@@ -669,7 +673,7 @@ challengesRouter.get("/:id/result", async (req, res, next) => {
 
     return res.json({
       id: challenge.id,
-      status: challenge.status,
+      status: expired ? "expired" : challenge.status,
       challenger: {
         username: challenger?.username ?? null,
         score: challenge.challengerScore,
