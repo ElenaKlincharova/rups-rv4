@@ -19,14 +19,19 @@ import type {
 } from '../api/mixedTypes';
 import type { Continent } from '../api/types';
 
-const HISTORICAL_LANDMARK_CATEGORY_ID = 4;
+const API_BACKED_MIXED_MODES = new Map<number, string>([
+  [4, 'historical_landmarks'],
+  [5, 'geopolitics'],
+]);
 const isApiGame = (gameId: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(gameId);
 
-export const createMixedGame = (categoryId: number, continent: Continent | null = null): Promise<MixedGame> =>
-  categoryId === HISTORICAL_LANDMARK_CATEGORY_ID
-    ? createApiMixedGame('historical_landmarks', continent)
+export const createMixedGame = (categoryId: number, continent: Continent | null = null): Promise<MixedGame> => {
+  const slug = API_BACKED_MIXED_MODES.get(categoryId);
+  return slug
+    ? createApiMixedGame(slug, continent)
     : createMockMixedGame(categoryId);
+};
 
 export const createDailyGame = (dateKey: string): Promise<MixedGame> => createMockDailyGame(dateKey);
 

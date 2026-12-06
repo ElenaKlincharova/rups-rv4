@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   normalizeMixedAnswer,
+  scoreGeopoliticsCountry,
   scoreHistoricalLandmarkLocation,
 } from "./mixedGameLogic.js";
 
@@ -22,6 +23,29 @@ describe("scoreHistoricalLandmarkLocation", () => {
     expect(scoreHistoricalLandmarkLocation(pointAtDistance(59), correct)).toMatchObject({
       correctness: "yes",
       points: 1000,
+    });
+  });
+
+  describe("scoreGeopoliticsCountry", () => {
+    it("awards full credit for a map click inside the correct country", () => {
+      expect(
+        scoreGeopoliticsCountry({ lng: 2.3522, lat: 48.8566 }, "France"),
+      ).toEqual({ distanceKm: 0, correctness: "yes", points: 1000 });
+    });
+
+    it("awards partial or no credit based on distance from the country's border", () => {
+      const nearby = scoreGeopoliticsCountry(
+        { lng: -0.1276, lat: 51.5072 },
+        "France",
+      );
+      const distant = scoreGeopoliticsCountry(
+        { lng: 139.6917, lat: 35.6895 },
+        "France",
+      );
+
+      expect(nearby.correctness).toBe("partially");
+      expect(nearby.points).toBeGreaterThan(0);
+      expect(distant.correctness).toBe("no");
     });
   });
 

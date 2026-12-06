@@ -1,8 +1,11 @@
 import type { Correctness, LngLat } from "./scoring.js";
+import { isInsideCountry, nearestCountryBoundaryDistance } from "./countryShapes.js";
 
 const LANDMARK_FULL_CREDIT_DISTANCE_KM = 60;
 const LANDMARK_PARTIAL_CREDIT_DISTANCE_KM = 240;
 const LANDMARK_DISTANCE_FALLOFF_KM = 600;
+const COUNTRY_PARTIAL_DISTANCE_KM = 250;
+const COUNTRY_DISTANCE_FALLOFF_KM = 600;
 const MAX_POINTS = 1000;
 
 export const normalizeMixedAnswer = (answer: string) =>
@@ -45,5 +48,19 @@ export const scoreHistoricalLandmarkLocation = (answer: LngLat, correct: LngLat)
             ),
         );
 
+  return { distanceKm, correctness, points };
+};
+
+export const scoreGeopoliticsCountry = (answer: LngLat, country: string) => {
+  if (isInsideCountry(answer, country)) {
+    return { distanceKm: 0, correctness: "yes" as const, points: MAX_POINTS };
+  }
+
+  const distanceKm = nearestCountryBoundaryDistance(answer, country);
+  const correctness: Correctness =
+    distanceKm <= COUNTRY_PARTIAL_DISTANCE_KM ? "partially" : "no";
+  const points = Math.round(
+    MAX_POINTS * Math.exp(-distanceKm / COUNTRY_DISTANCE_FALLOFF_KM),
+  );
   return { distanceKm, correctness, points };
 };
