@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql, isNotNull, ne } from "drizzle-orm";
+import { and, asc, eq, inArray, sql, isNotNull, ne, or } from "drizzle-orm";
 import { Router } from "express";
 import { optionalAuth } from "../auth.js";
 import { db } from "../db/index.js";
@@ -11,6 +11,7 @@ import {
   dailyChallenges,
   dailyChallengeQuestions,
   dailyChallengeAttempts,
+  challenges,
 } from "../db/schema.js";
 import {
   normalizeMixedAnswer,
@@ -896,6 +897,61 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
         .set({ finishedAt, totalPoints, correctAnswers })
         .where(eq(gameSessions.id, id));
       
+      // Posodobimo rezultat igralca, če je igra del prijateljskega izziva
+      const [friendChallenge] = await tx
+        .select()
+        .from(challenges)
+        .where(
+          or(
+            eq(challenges.challengerGameId, id),
+            eq(challenges.opponentGameId, id),
+          ),
+        )
+        .for("update");
+
+      if (friendChallenge) {
+        const isChallenger =
+          friendChallenge.challengerGameId === id;
+
+        const challengerScore = isChallenger
+          ? totalPoints
+          : friendChallenge.challengerScore;
+
+        const opponentScore = isChallenger
+          ? friendChallenge.opponentScore
+          : totalPoints;
+
+        const bothFinished =
+          challengerScore !== null &&
+          opponentScore !== null;
+
+        let winnerId: string | null = null;
+
+        if (bothFinished) {
+          if (challengerScore > opponentScore) {
+            winnerId = friendChallenge.challengerId;
+          } else if (opponentScore > challengerScore) {
+            winnerId = friendChallenge.opponentId;
+          }
+        }
+
+        await tx
+          .update(challenges)
+          .set({
+            ...(isChallenger
+              ? { challengerScore: totalPoints }
+              : { opponentScore: totalPoints }),
+            ...(bothFinished
+              ? {
+                  status: "finished",
+                  winnerId,
+                  finishedAt,
+                }
+              : {}),
+          })
+          .where(eq(challenges.id, friendChallenge.id));
+      }
+
       // Shranimo rezultat dnevnega izziva
       if (session.gameMode === "daily" && session.userId) {
         await tx
