@@ -74,7 +74,7 @@ addAuthorization(runtimeConfig.accessToken);
 To use built-in sample questions, answer checking, and leaderboard instead of
 the live gameplay API, set `NEXT_PUBLIC_USE_MOCK_QUESTIONS=true` in
 `frontend/ui/.env.local`. Restart the development server after changing it.
-Historical landmarks, geopolitics, rivers, and mountains use the backend mixed-game API in
+Historical landmarks, geopolitics, image recognition, rivers, and mountains use the backend mixed-game API in
 `mixedGameService.ts`; other mixed categories and the daily game still use their
 mock implementation.
 

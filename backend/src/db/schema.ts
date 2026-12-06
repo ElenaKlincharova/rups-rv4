@@ -78,6 +78,7 @@ export const questions = pgTable("questions", {
   shape: jsonb("shape").$type<QuestionShape>(),
   difficulty: smallint("difficulty").notNull().default(1), // Težavnost od 1 (lahko) do 3 (težko)
   imageUrl: text("image_url"), // Pot do slike, samo pri vprašanjih s sliko
+  imageAlt: text("image_alt"),
 }, (t) => [
   check("questions_difficulty_check", sql`${t.difficulty} between 1 and 3`),
 ]);

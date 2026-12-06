@@ -23,11 +23,13 @@ const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LANDMARK_MODE = "historical_landmarks";
 const GEOPOLITICS_MODE = "geopolitics";
+const IMAGE_RECOGNITION_MODE = "image_recognition";
 const RIVERS_MODE = "rivers";
 const MOUNTAINS_MODE = "mountains";
 type SupportedMixedMode =
   | typeof LANDMARK_MODE
   | typeof GEOPOLITICS_MODE
+  | typeof IMAGE_RECOGNITION_MODE
   | typeof RIVERS_MODE
   | typeof MOUNTAINS_MODE;
 
@@ -42,6 +44,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isSupportedMixedMode = (value: unknown): value is SupportedMixedMode =>
   value === LANDMARK_MODE ||
   value === GEOPOLITICS_MODE ||
+  value === IMAGE_RECOGNITION_MODE ||
   value === RIVERS_MODE ||
   value === MOUNTAINS_MODE;
 
@@ -112,6 +115,8 @@ mixedGamesRouter.post("/", async (req, res, next) => {
           hint: questions.hint,
           answerType: questions.answerType,
           country: questions.country,
+          imageUrl: questions.imageUrl,
+          imageAlt: questions.imageAlt,
         })
         .from(questions)
         .where(
@@ -166,6 +171,8 @@ mixedGamesRouter.post("/", async (req, res, next) => {
                 : "text",
             prompt: question.prompt,
             hint: question.hint,
+            ...(question.imageUrl ? { imageUrl: question.imageUrl } : {}),
+            ...(question.imageAlt ? { imageAlt: question.imageAlt } : {}),
           })),
         },
       };

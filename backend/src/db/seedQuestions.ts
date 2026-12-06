@@ -1,6 +1,7 @@
 import type { NewQuestion } from "./schema.js";
 import { seedGeopoliticsQuestions } from "./seedGeopolitics.js";
 import { seedHistoricalLandmarkQuestions } from "./seedHistoricalLandmarks.js";
+import { seedImageRecognitionQuestions } from "./seedImageRecognition.js";
 import { seedMountainQuestions } from "./seedMountains.js";
 import { seedRiverQuestions } from "./seedRivers.js";
 
@@ -239,6 +240,7 @@ export const seedQuestions: NewQuestion[] = [
   { id: 10012, category: "guess_country", prompt: "Ugotovi državo: »Sem najmanjša država na svetu in v celoti ležim znotraj mesta.«", hint: "", fact: "", answer: "Vatikan", lng: 12.453, lat: 41.903, country: "Vatican", continent: "europe", answerType: "text" },
   ...seedHistoricalLandmarkQuestions,
   ...seedGeopoliticsQuestions,
+  ...seedImageRecognitionQuestions,
   ...seedRiverQuestions,
   ...seedMountainQuestions,
 ];
