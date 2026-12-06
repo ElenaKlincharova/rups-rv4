@@ -169,6 +169,7 @@ gamesRouter.post("/:id/finish", async (req, res, next) => {
                 xpAwarded: xp.earnedXp,
                 totalXp: xp.totalXp,
                 level: xp.level,
+                unlockedAchievements: xp.unlockedAchievements,
               }
             : {}),
         },
