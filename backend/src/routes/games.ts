@@ -6,6 +6,7 @@ import { gameSessionQuestions, gameSessions, questions, gameAnswers } from "../d
 import { findMapGameMode } from "../gameModes.js";
 import { claimCompletedGame } from "../gameClaims.js";
 import { continentFilterError, noQuestionsForContinentError, parseContinentFilter } from "../continents.js";
+import { awardGameXp } from "../xp.js";
 
 const QUESTIONS_PER_GAME = 10;
 
@@ -93,7 +94,7 @@ gamesRouter.post("/:id/finish", async (req, res, next) => {
 
   try {
     const result = await db.transaction(async (tx) => {
-      // Zaklenemo igralno sejo, da med zaključevanjem ne more biti dodan nov odgovor.
+      // Zaklenemo igralno sejo, da med zaključevanjem ne more biti dodan nov odgovor
       const [session] = await tx
         .select()
         .from(gameSessions)
@@ -103,22 +104,17 @@ gamesRouter.post("/:id/finish", async (req, res, next) => {
       if (!session) {
         return {
           status: 404,
-          body: {
-            error: "Igralna seja ne obstaja",
-          },
+          body: { error: "Igralna seja ne obstaja" },
         };
       }
 
       if (session.finishedAt) {
         return {
           status: 409,
-          body: {
-            error: "Igralna seja je že zaključena",
-          },
+          body: { error: "Igralna seja je že zaključena" },
         };
       }
 
-      // Izračunamo rezultat iz shranjenih odgovorov
       const [stats] = await tx
         .select({
           totalPoints: sql<number>`
@@ -129,12 +125,18 @@ gamesRouter.post("/:id/finish", async (req, res, next) => {
               WHERE ${gameAnswers.correctness} = 'yes'
             )::int
           `,
+          partialAnswers: sql<number>`
+            COUNT(*) FILTER (
+              WHERE ${gameAnswers.correctness} = 'partially'
+            )::int
+          `,
         })
         .from(gameAnswers)
         .where(eq(gameAnswers.gameId, id));
 
       const totalPoints = Number(stats.totalPoints);
       const correctAnswers = Number(stats.correctAnswers);
+      const partialAnswers = Number(stats.partialAnswers);
       const finishedAt = new Date();
 
       // Shranimo končni rezultat in čas zaključka
@@ -147,6 +149,14 @@ gamesRouter.post("/:id/finish", async (req, res, next) => {
         })
         .where(eq(gameSessions.id, id));
 
+      // XP dodelimo znotraj iste transakcije kot zaključek igre
+      const xp = await awardGameXp(
+        tx,
+        session.userId,
+        correctAnswers,
+        partialAnswers,
+      );
+
       return {
         status: 200,
         body: {
@@ -154,6 +164,13 @@ gamesRouter.post("/:id/finish", async (req, res, next) => {
           finishedAt,
           totalPoints,
           correctAnswers,
+          ...(xp
+            ? {
+                xpAwarded: xp.earnedXp,
+                totalXp: xp.totalXp,
+                level: xp.level,
+              }
+            : {}),
         },
       };
     });
