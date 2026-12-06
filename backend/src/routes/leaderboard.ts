@@ -28,7 +28,7 @@ const getWeeklyStart = () => sql<Date>`
 
 // Iz vseh uporabnikovih rezultatov vrnemo najboljših 10
 // in dodatno trenutnega uporabnika, če ni med prvimi 10
-const formatLeaderboard = (
+export const formatLeaderboard = (
   rows: LeaderboardRow[],
   currentUserId?: string,
 ) => {
