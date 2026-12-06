@@ -47,12 +47,21 @@ describe("nearestDistanceToShapeKm", () => {
     expect(distance).toBeCloseTo(111.195, 1);
   });
 
-  it("vrže napako, če linija nima vsaj dveh koordinat", () => {
+  it("izračuna razdaljo do oblike z eno samo točko", () => {
+    expect(
+      nearestDistanceToShapeKm(
+        { lng: 0.1, lat: 0 },
+        [[0, 0]],
+      ),
+    ).toBeCloseTo(11.12, 1);
+  });
+
+  it("vrže napako, če oblika nima koordinat", () => {
     expect(() =>
       nearestDistanceToShapeKm(
         { lng: 0, lat: 0 },
-        [[0, 0]],
+        [],
       ),
-    ).toThrow("Geografska linija mora vsebovati vsaj dve koordinati");
+    ).toThrow("Geografska oblika mora vsebovati vsaj eno koordinato");
   });
 });

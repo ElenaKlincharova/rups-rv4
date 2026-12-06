@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { doublePrecision, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint, boolean } from "drizzle-orm/pg-core";
+import { doublePrecision, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint, boolean } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -51,6 +51,13 @@ export const continent = pgEnum("continent", [
   "oceania",
 ]);
 
+export type QuestionShape = {
+  type: "river" | "mountain";
+  coordinates: [number, number][];
+  toleranceKm: number;
+  countries?: string[];
+};
+
 export const questions = pgTable("questions", {
   // Brez samodejnega štetja, ker seed določi stalne številke vprašanj
   id: integer("id").primaryKey(),
@@ -68,6 +75,7 @@ export const questions = pgTable("questions", {
   country: text("country"),
   continent: continent("continent").notNull(),
   answerType: answerType("answer_type").notNull(),
+  shape: jsonb("shape").$type<QuestionShape>(),
   difficulty: smallint("difficulty").notNull().default(1), // Težavnost od 1 (lahko) do 3 (težko)
   imageUrl: text("image_url"), // Pot do slike, samo pri vprašanjih s sliko
 }, (t) => [
