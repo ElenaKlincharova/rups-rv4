@@ -86,7 +86,172 @@ const validQuestionId = (value: unknown): number | null => {
 export const mixedGamesRouter = Router();
 mixedGamesRouter.use(optionalAuth);
 
+// GET /api/mixed-games/daily
+mixedGamesRouter.get("/daily", async (req, res, next) => {
+  const challengeDate = getDailyDateKey();
+  const userId = res.locals.userId ?? null;
 
+  try {
+    const result = await db.transaction(async (tx) => {
+      // Zagotovimo da za današnji datum obstaja zapis dnevnega izziva
+      await tx
+        .insert(dailyChallenges)
+        .values({ challengeDate })
+        .onConflictDoNothing();
+
+      // Zaklenemo dnevni izziv da sočasni zahtevki ne ustvarijo različnih vprašanj
+      await tx
+        .select({
+          challengeDate: dailyChallenges.challengeDate,
+        })
+        .from(dailyChallenges)
+        .where(eq(dailyChallenges.challengeDate, challengeDate))
+        .for("update");
+
+      // Preverimo, ali je prijavljeni uporabnik izziv že odigral
+      let attempt: {
+        score: number | null;
+        correctAnswers: number | null;
+        finishedAt: Date | null;
+      } | null = null;
+
+      if (userId) {
+        const [existingAttempt] = await tx
+          .select({
+            score: dailyChallengeAttempts.score,
+            correctAnswers: dailyChallengeAttempts.correctAnswers,
+            finishedAt: dailyChallengeAttempts.finishedAt,
+          })
+          .from(dailyChallengeAttempts)
+          .where(
+            and(
+              eq(dailyChallengeAttempts.userId, userId),
+              eq(dailyChallengeAttempts.challengeDate, challengeDate),
+            ),
+          )
+          .limit(1);
+
+        attempt = existingAttempt ?? null;
+      }
+
+      // Pridobimo vprašanja ki so že shranjena za današnji izziv
+      let selectedQuestions = await tx
+        .select({
+          id: questions.id,
+          category: questions.category,
+          categoryId: gameModes.id,
+          prompt: questions.prompt,
+          hint: questions.hint,
+          answerType: questions.answerType,
+          imageUrl: questions.imageUrl,
+          imageAlt: questions.imageAlt,
+        })
+        .from(dailyChallengeQuestions)
+        .innerJoin(
+          questions,
+          eq(dailyChallengeQuestions.questionId, questions.id),
+        )
+        .innerJoin(
+          gameModes,
+          eq(gameModes.category, questions.category),
+        )
+        .where(
+          eq(dailyChallengeQuestions.challengeDate, challengeDate),
+        )
+        .orderBy(asc(dailyChallengeQuestions.position));
+
+      // Če vprašanja še niso shranjena, ustvarimo današnji izziv
+      if (selectedQuestions.length !== QUESTIONS_PER_GAME) {
+        // Odstranimo morebitna nepopolna vprašanja
+        await tx
+          .delete(dailyChallengeQuestions)
+          .where(
+            eq(dailyChallengeQuestions.challengeDate, challengeDate),
+          );
+
+        const candidates = await tx
+          .select({
+            id: questions.id,
+            category: questions.category,
+            categoryId: gameModes.id,
+            prompt: questions.prompt,
+            hint: questions.hint,
+            answerType: questions.answerType,
+            country: questions.country,
+            imageUrl: questions.imageUrl,
+            imageAlt: questions.imageAlt,
+          })
+          .from(questions)
+          .innerJoin(
+            gameModes,
+            eq(gameModes.category, questions.category),
+          )
+          .where(
+            and(
+              eq(gameModes.active, true),
+              isNotNull(questions.answer),
+              inArray(questions.answerType, ["point", "country", "text"]),
+              ne(questions.category, "guess_country"),
+            ),
+          )
+          .orderBy(
+            asc(questions.category),
+            asc(questions.id),
+          );
+
+        try {
+          selectedQuestions = selectDailyQuestions(
+            candidates,
+            challengeDate,
+            QUESTIONS_PER_GAME,
+          );
+        } catch {
+          return {
+            status: 503,
+            body: {
+              error: "Za dnevni izziv trenutno ni dovolj vprašanj.",
+            },
+          };
+        }
+
+        // Izbrana vprašanja shranimo, da jih bodo vsi uporabniki dobili v istem vrstnem redu
+        await tx.insert(dailyChallengeQuestions).values(
+          selectedQuestions.map((question, position) => ({
+            challengeDate,
+            position,
+            questionId: question.id,
+          })),
+        );
+      }
+
+      return {
+        status: 200,
+        body: {
+          date: challengeDate,
+          alreadyPlayed: attempt !== null,
+          attempt,
+          questions: selectedQuestions.map((question) => ({
+            id: String(question.id),
+            categoryId: question.categoryId,
+            format:
+              question.answerType === "point" ||
+              question.answerType === "country"
+                ? "map"
+                : "text",
+            prompt: question.prompt,
+            hint: question.hint,
+            ...(question.imageUrl ? { imageUrl: question.imageUrl } : {}),
+            ...(question.imageAlt ? { imageAlt: question.imageAlt } : {}),
+          })),
+        },
+      };
+    });
+
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    return next(error);
+  }
+});
 
 mixedGamesRouter.post("/", async (req, res, next) => {
   const { slug, continent: rawContinent } = isRecord(req.body) ? req.body : {};
