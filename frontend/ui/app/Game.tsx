@@ -36,7 +36,6 @@ import {
   resumeCountryGuessGame,
   skipCountry,
 } from '@/service/countryGuessService';
-import { getMapGeoData } from '@/service/geoService';
 import {
   checkQuestionAnswer,
   createQuestionGame,
@@ -66,8 +65,6 @@ import DailyHomeCard from './DailyHomeCard';
 import { readDailyRecord, saveDailyRecord, todayKey } from './dailyStorage';
 import { useDailyStatus } from './useDailyStatus';
 import styles from './page.module.css';
-import worldGeo from '@/api/world.geo.json';
-import type { FeatureCollection } from 'geojson';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl('maplibre-gl-worker.mjs');
@@ -117,13 +114,11 @@ function Game() {
   const dailyAutoStarted = useRef(false);
   const currentPlayer = auth.user?.username ?? gameText.playerName;
   const mapRef = useRef<GameMapRefHandle>(null);
-  const gameStateRef = useRef(game.phase);
   const selectedMarker = useRef<Marker | null>(null);
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
-  const [geojson, setGeojson] = useState(() => worldGeo as FeatureCollection);
-  const [mapDataVersion, setMapDataVersion] = useState(0);
+  const [geojson] = useState(() => getBundledMapGeoData());
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMixedAnswerBusy, setIsMixedAnswerBusy] = useState(false);
@@ -131,7 +126,6 @@ function Game() {
   const currentGameId = game.mixedGameId ?? game.mapGameId ?? game.countryGuessGameId;
   const achievements = useAchievements(auth.user?.id, currentGameId, game.phase);
   const gameModes = useGameModes();
-  const [mapError, setMapError] = useState<string | null>(null);
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
   const currentQuestion = game.questions[game.questionIndex];
@@ -161,13 +155,9 @@ function Game() {
           ? gameText.feedback.partialWithName
           : gameText.feedback.revealedName
       : undefined;
-  const notices = [mapError, leaderboard.error, game.error].filter(
+  const notices = [leaderboard.error, game.error].filter(
     (notice): notice is string => notice !== null,
   );
-
-  useEffect(() => {
-    gameStateRef.current = game.phase;
-  }, [game.phase]);
 
   const clearMap = () => {
     selectedMarker.current = null;
@@ -645,31 +635,10 @@ function Game() {
     mapRef.current?.highlightCountries(highlightedCountries);
   }, [highlightedCountries]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void getMapGeoData(controller.signal)
-      .then((mapData) => {
-        if (gameStateRef.current !== 'ready') {
-          return;
-        }
-        setIsMapLoaded(false);
-        setGeojson(mapData);
-        setMapDataVersion((version) => version + 1);
-      })
-      .catch((error: unknown) => {
-        if (!controller.signal.aborted) {
-          setMapError(gameText.errors.mapApiFallback(errorMessage(error)));
-        }
-      });
-
-    return () => controller.abort();
-  }, []);
-
   return (
     <main className={styles.shell}>
       <div className={styles.map}>
         <GameMap
-          key={mapDataVersion}
           ref={mapRef}
           geojson={geojson}
           config={WORLD_MAP_CONFIG}
