@@ -22,6 +22,7 @@ import type { Continent } from '../api/types';
 const API_BACKED_MIXED_MODES = new Map<number, string>([
   [4, 'historical_landmarks'],
   [5, 'geopolitics'],
+  [6, 'image_recognition'],
   [7, 'rivers'],
   [8, 'mountains'],
 ]);

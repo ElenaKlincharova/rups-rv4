@@ -26,7 +26,9 @@ const isMixedQuestion = (value: unknown): value is MixedQuestion =>
   Number.isFinite(value.categoryId) &&
   (value.format === 'map' || value.format === 'text') &&
   typeof value.prompt === 'string' &&
-  typeof value.hint === 'string';
+  typeof value.hint === 'string' &&
+  (value.imageUrl === undefined || typeof value.imageUrl === 'string') &&
+  (value.imageAlt === undefined || typeof value.imageAlt === 'string');
 
 const isMixedAnswerFeedback = (value: unknown): value is MixedAnswerFeedback =>
   isRecord(value) &&

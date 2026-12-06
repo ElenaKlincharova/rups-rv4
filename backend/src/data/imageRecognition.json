@@ -1,0 +1,559 @@
+[
+  {
+    "slug": "stonehenge",
+    "name": "Stonehenge",
+    "aliases": [
+      "Stonehenge"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Prazgodovinski kamniti krog.",
+    "fact": "Stonehenge je prazgodovinski kamniti spomenik na jugu Anglije, star okoli 4500 let.",
+    "answerMode": "map",
+    "location": {
+      "lng": -1.8262,
+      "lat": 51.1789
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/stonehenge.jpg",
+    "imageAlt": "Kamniti krog Stonehenge"
+  },
+  {
+    "slug": "eifflov-stolp",
+    "name": "Eifflov stolp",
+    "aliases": [
+      "Eiffel Tower",
+      "Tour Eiffel"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Postavljen za svetovno razstavo 1889.",
+    "fact": "Eifflov stolp v Parizu je visok okoli 330 m in je bil zgrajen za svetovno razstavo leta 1889.",
+    "answerMode": "map",
+    "location": {
+      "lng": 2.2945,
+      "lat": 48.8584
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/eifflov-stolp.jpg",
+    "imageAlt": "Eifflov stolp v Parizu"
+  },
+  {
+    "slug": "kolosej",
+    "name": "Kolosej",
+    "aliases": [
+      "Colosseum"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Antična arena za gladiatorske boje.",
+    "fact": "Kolosej v Rimu je bil dokončan leta 80 n. št. in je sprejel okoli 50.000 gledalcev.",
+    "answerMode": "map",
+    "location": {
+      "lng": 12.4924,
+      "lat": 41.8902
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/kolosej.jpg",
+    "imageAlt": "Kolosej v Rimu"
+  },
+  {
+    "slug": "akropola",
+    "name": "Akropola",
+    "aliases": [
+      "Acropolis",
+      "Partenon",
+      "Parthenon"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Na hribu stoji tempelj boginje Atene.",
+    "fact": "Akropola v Atenah je kompleks antičnih templjev. Najbolj znan je Partenon iz 5. stoletja pr. n. št.",
+    "answerMode": "map",
+    "location": {
+      "lng": 23.7257,
+      "lat": 37.9715
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/akropola.jpg",
+    "imageAlt": "Akropola z Partenonom v Atenah"
+  },
+  {
+    "slug": "machu-picchu",
+    "name": "Machu Picchu",
+    "aliases": [
+      "Machu Pichu"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Inkovsko mesto v Andih.",
+    "fact": "Machu Picchu je inkovsko mesto iz 15. stoletja v peruanskih Andih, na višini okoli 2400 m.",
+    "answerMode": "map",
+    "location": {
+      "lng": -72.545,
+      "lat": -13.1631
+    },
+    "continent": "Južna Amerika",
+    "imageUrl": "/questions/machu-picchu.jpg",
+    "imageAlt": "Ruševine Machu Picchuja"
+  },
+  {
+    "slug": "kitajski-zid",
+    "name": "Kitajski zid",
+    "aliases": [
+      "Great Wall of China",
+      "Veliki kitajski zid"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Gradili so ga več stoletij.",
+    "fact": "Kitajski zid so gradili skozi več dinastij kot obrambo severne meje Kitajske.",
+    "answerMode": "map",
+    "location": {
+      "lng": 116.5704,
+      "lat": 40.4319
+    },
+    "continent": "Azija",
+    "imageUrl": "/questions/kitajski-zid.jpg",
+    "imageAlt": "Kitajski zid na hribovju"
+  },
+  {
+    "slug": "taj-mahal",
+    "name": "Taj Mahal",
+    "aliases": [
+      "Taj Mahal"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Mavzolej iz belega marmorja.",
+    "fact": "Taj Mahal v Agri je dal zgraditi mogulski vladar Šah Džahan v spomin na ženo Mumtaz Mahal.",
+    "answerMode": "map",
+    "location": {
+      "lng": 78.0421,
+      "lat": 27.1751
+    },
+    "continent": "Azija",
+    "imageUrl": "/questions/taj-mahal.jpg",
+    "imageAlt": "Taj Mahal v Agri"
+  },
+  {
+    "slug": "piramide-v-gizi",
+    "name": "Piramide v Gizi",
+    "aliases": [
+      "Pyramids of Giza",
+      "Gizeh",
+      "Keopsova piramida"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Ena od sedmih čudes antičnega sveta.",
+    "fact": "Keopsova piramida pri Kairu je bila zgrajena okoli 2560 pr. n. št. in je edino ohranjeno čudo antičnega sveta.",
+    "answerMode": "map",
+    "location": {
+      "lng": 31.1342,
+      "lat": 29.9792
+    },
+    "continent": "Afrika",
+    "imageUrl": "/questions/piramide-v-gizi.jpg",
+    "imageAlt": "Piramide v Gizi in Sfinga"
+  },
+  {
+    "slug": "kip-svobode",
+    "name": "Kip svobode",
+    "aliases": [
+      "Statue of Liberty"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Dar Francije ZDA.",
+    "fact": "Kip svobode je Francija podarila ZDA leta 1886. Stoji na otoku Liberty ob New Yorku.",
+    "answerMode": "map",
+    "location": {
+      "lng": -74.0445,
+      "lat": 40.6892
+    },
+    "continent": "Severna Amerika",
+    "imageUrl": "/questions/kip-svobode.jpg",
+    "imageAlt": "Kip svobode v New Yorku"
+  },
+  {
+    "slug": "sagrada-familia",
+    "name": "Sagrada Família",
+    "aliases": [
+      "Sagrada Familia"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Delo Antonija Gaudíja.",
+    "fact": "Bazilika Sagrada Família v Barceloni se gradi od leta 1882. Načrtoval jo je Antoni Gaudí.",
+    "answerMode": "map",
+    "location": {
+      "lng": 2.1744,
+      "lat": 41.4036
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/sagrada-familia.jpg",
+    "imageAlt": "Bazilika Sagrada Família"
+  },
+  {
+    "slug": "blejski-otok",
+    "name": "Blejski otok",
+    "aliases": [
+      "Bled",
+      "Blejsko jezero",
+      "Blejski otok z cerkvijo"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Edini naravni otok v Sloveniji.",
+    "fact": "Blejski otok je edini večji naravni otok v Sloveniji. Na njem stoji cerkev Marijinega vnebovzetja.",
+    "answerMode": "map",
+    "location": {
+      "lng": 14.0919,
+      "lat": 46.3623
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/blejski-otok.jpg",
+    "imageAlt": "Blejski otok z cerkvijo sredi jezera"
+  },
+  {
+    "slug": "postojnska-jama",
+    "name": "Postojnska jama",
+    "aliases": [
+      "Postojna cave",
+      "Postojna"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Najbolj obiskana kraška jama v Sloveniji.",
+    "fact": "Postojnska jama je dolga okoli 24 km. Je dom človeške ribice.",
+    "answerMode": "map",
+    "location": {
+      "lng": 14.2036,
+      "lat": 45.7826
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/postojnska-jama.jpg",
+    "imageAlt": "Vhod v Postojnsko jamo"
+  },
+  {
+    "slug": "opera-v-sydneyju",
+    "name": "Operna hiša v Sydneyju",
+    "aliases": [
+      "Sydney Opera House",
+      "Opera v Sydneyju"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Streha spominja na jadra.",
+    "fact": "Operna hiša v Sydneyju je delo Jørna Utzona in je bila odprta leta 1973.",
+    "answerMode": "map",
+    "location": {
+      "lng": 151.2153,
+      "lat": -33.8568
+    },
+    "continent": "Oceanija",
+    "imageUrl": "/questions/opera-v-sydneyju.jpg",
+    "imageAlt": "Operna hiša v Sydneyju ob pristanišču"
+  },
+  {
+    "slug": "petra",
+    "name": "Petra",
+    "aliases": [
+      "Petra"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Mesto, vklesano v skalo.",
+    "fact": "Petra v Jordaniji je prestolnica Nabatejcev. Znana je po stavbi Al Khazneh.",
+    "answerMode": "map",
+    "location": {
+      "lng": 35.4444,
+      "lat": 30.3285
+    },
+    "continent": "Azija",
+    "imageUrl": "/questions/petra.jpg",
+    "imageAlt": "Fasada Al Khazneh v Petri"
+  },
+  {
+    "slug": "pisa",
+    "name": "Poševni stolp v Pizi",
+    "aliases": [
+      "Leaning Tower of Pisa",
+      "Pisa",
+      "Stolp v Pizi"
+    ],
+    "prompt": "Kje na zemljevidu stoji ta znamenitost?",
+    "hint": "Nagnil se je že med gradnjo.",
+    "fact": "Poševni stolp je zvonik pizanske stolnice. Nagib je posledica mehkega tal.",
+    "answerMode": "map",
+    "location": {
+      "lng": 10.3966,
+      "lat": 43.723
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/pisa.jpg",
+    "imageAlt": "Poševni stolp v Pizi"
+  },
+  {
+    "slug": "berlinski-zid",
+    "name": "Padec berlinskega zidu",
+    "aliases": [
+      "Berlinski zid",
+      "Fall of the Berlin Wall",
+      "Padec zidu"
+    ],
+    "prompt": "Kateri zgodovinski dogodek prikazuje slika?",
+    "hint": "Konec hladne vojne v Evropi.",
+    "fact": "Berlinski zid je padel 9. novembra 1989. Leta 1990 se je Nemčija združila.",
+    "answerMode": "text",
+    "location": {
+      "lng": 13.3777,
+      "lat": 52.5163
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/berlinski-zid.jpg",
+    "imageAlt": "Ljudje na berlinskem zidu pri Brandenburških vratih"
+  },
+  {
+    "slug": "napad-na-bastiljo",
+    "name": "Napad na Bastiljo",
+    "aliases": [
+      "Storming of the Bastille",
+      "Francoska revolucija",
+      "Zavzetje Bastilje"
+    ],
+    "prompt": "Kateri zgodovinski dogodek prikazuje slika?",
+    "hint": "14. julij 1789.",
+    "fact": "Napad na Bastiljo je simbolni začetek francoske revolucije. 14. julij je francoski državni praznik.",
+    "answerMode": "text",
+    "location": {
+      "lng": 2.3692,
+      "lat": 48.8533
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/napad-na-bastiljo.jpg",
+    "imageAlt": "Slika napada na Bastiljo"
+  },
+  {
+    "slug": "bitka-pri-waterlooju",
+    "name": "Bitka pri Waterlooju",
+    "aliases": [
+      "Waterloo",
+      "Battle of Waterloo"
+    ],
+    "prompt": "Kateri zgodovinski dogodek prikazuje slika?",
+    "hint": "Dokončni poraz francoskega cesarja.",
+    "fact": "Leta 1815 so zavezniki pri Waterlooju dokončno porazili Napoleona.",
+    "answerMode": "text",
+    "location": {
+      "lng": 4.4122,
+      "lat": 50.6808
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/bitka-pri-waterlooju.jpg",
+    "imageAlt": "Slika bitke pri Waterlooju"
+  },
+  {
+    "slug": "osamosvojitev-slovenije",
+    "name": "Razglasitev samostojne Slovenije",
+    "aliases": [
+      "Osamosvojitev Slovenije",
+      "Slovenska osamosvojitev",
+      "Dan državnosti"
+    ],
+    "prompt": "Kateri zgodovinski dogodek prikazuje slika?",
+    "hint": "25. junij 1991.",
+    "fact": "Slovenija je 25. junija 1991 razglasila samostojnost. Slovenci so se zanjo odločili na plebiscitu decembra 1990.",
+    "answerMode": "text",
+    "location": {
+      "lng": 14.5046,
+      "lat": 46.0493
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/osamosvojitev-slovenije.jpg",
+    "imageAlt": "Slavnostna razglasitev samostojnosti na Trgu republike v Ljubljani"
+  },
+  {
+    "slug": "odkritje-amerike",
+    "name": "Kolumbov prihod v Ameriko",
+    "aliases": [
+      "Odkritje Amerike",
+      "Kolumb",
+      "Christopher Columbus",
+      "Columbus"
+    ],
+    "prompt": "Kateri zgodovinski dogodek prikazuje slika?",
+    "hint": "Leto 1492.",
+    "fact": "Krištof Kolumb je leta 1492 priplul na otoke v Karibih, ki jih je imel za pot v Indijo.",
+    "answerMode": "text",
+    "location": {
+      "lng": -74.5,
+      "lat": 24.1
+    },
+    "continent": "Severna Amerika",
+    "imageUrl": "/questions/odkritje-amerike.jpg",
+    "imageAlt": "Slika Kolumbovega pristanka v Novem svetu"
+  },
+  {
+    "slug": "atentat-v-sarajevu",
+    "name": "Atentat v Sarajevu",
+    "aliases": [
+      "Sarajevski atentat",
+      "Assassination of Franz Ferdinand",
+      "Franc Ferdinand"
+    ],
+    "prompt": "Kateri zgodovinski dogodek prikazuje slika?",
+    "hint": "Sprožil je prvo svetovno vojno.",
+    "fact": "Gavrilo Princip je 28. junija 1914 ubil nadvojvodo Franca Ferdinanda, kar je sprožilo prvo svetovno vojno.",
+    "answerMode": "text",
+    "location": {
+      "lng": 18.4294,
+      "lat": 43.8586
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/atentat-v-sarajevu.jpg",
+    "imageAlt": "Ilustracija atentata na Franca Ferdinanda"
+  },
+  {
+    "slug": "zastava-slovenija",
+    "name": "Slovenija",
+    "aliases": [
+      "Slovenia"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Vsebuje Triglav in valove.",
+    "fact": "Slovenska zastava je belo-modro-rdeča trobarvnica z grbom, na katerem je Triglav.",
+    "answerMode": "map",
+    "location": {
+      "lng": 14.8,
+      "lat": 46.1
+    },
+    "continent": "Evropa",
+    "imageUrl": "/questions/zastava-slovenija.jpg",
+    "imageAlt": "Zastava države Slovenija",
+    "country": "Slovenia"
+  },
+  {
+    "slug": "zastava-brazilija",
+    "name": "Brazilija",
+    "aliases": [
+      "Brazil",
+      "Brasil"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Zeleno polje z rumenim rombom.",
+    "fact": "Zastava Brazilije ima modro kroglo z napisom Ordem e Progresso, ki označuje red in napredek.",
+    "answerMode": "map",
+    "location": {
+      "lng": -52.0,
+      "lat": -10.0
+    },
+    "continent": "Južna Amerika",
+    "imageUrl": "/questions/zastava-brazilija.jpg",
+    "imageAlt": "Zastava države Brazilija",
+    "country": "Brazil"
+  },
+  {
+    "slug": "zastava-japonska",
+    "name": "Japonska",
+    "aliases": [
+      "Japan"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Rdeč krog na belem polju.",
+    "fact": "Japonska zastava Hinomaru ima rdeč krog, ki simbolizira sonce.",
+    "answerMode": "map",
+    "location": {
+      "lng": 138.0,
+      "lat": 37.0
+    },
+    "continent": "Azija",
+    "imageUrl": "/questions/zastava-japonska.jpg",
+    "imageAlt": "Zastava države Japonska",
+    "country": "Japan"
+  },
+  {
+    "slug": "zastava-kanada",
+    "name": "Kanada",
+    "aliases": [
+      "Canada"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Rdeč javorjev list.",
+    "fact": "Kanadska zastava z javorjevim listom je v uporabi od leta 1965.",
+    "answerMode": "map",
+    "location": {
+      "lng": -100.0,
+      "lat": 60.0
+    },
+    "continent": "Severna Amerika",
+    "imageUrl": "/questions/zastava-kanada.jpg",
+    "imageAlt": "Zastava države Kanada",
+    "country": "Canada"
+  },
+  {
+    "slug": "zastava-juznoafriska-republika",
+    "name": "Južnoafriška republika",
+    "aliases": [
+      "South Africa",
+      "JAR",
+      "Južna Afrika"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Zastava v obliki črke Y.",
+    "fact": "Zastava Južnoafriške republike iz leta 1994 združuje šest barv v obliki črke Y.",
+    "answerMode": "map",
+    "location": {
+      "lng": 24.0,
+      "lat": -29.0
+    },
+    "continent": "Afrika",
+    "imageUrl": "/questions/zastava-juznoafriska-republika.jpg",
+    "imageAlt": "Zastava države Južnoafriška republika",
+    "country": "South Africa"
+  },
+  {
+    "slug": "zastava-indija",
+    "name": "Indija",
+    "aliases": [
+      "India"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Oranžna, bela, zelena z modrim kolesom.",
+    "fact": "Indijska zastava ima v sredini kolo Ašoka čakra z 24 naperami.",
+    "answerMode": "map",
+    "location": {
+      "lng": 78.0,
+      "lat": 22.0
+    },
+    "continent": "Azija",
+    "imageUrl": "/questions/zastava-indija.jpg",
+    "imageAlt": "Zastava države Indija",
+    "country": "India"
+  },
+  {
+    "slug": "zastava-egipt",
+    "name": "Egipt",
+    "aliases": [
+      "Egypt"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Rdeča, bela, črna z orlom.",
+    "fact": "Egiptovska zastava ima v sredini zlatega Saladinovega orla.",
+    "answerMode": "map",
+    "location": {
+      "lng": 30.0,
+      "lat": 26.5
+    },
+    "continent": "Afrika",
+    "imageUrl": "/questions/zastava-egipt.jpg",
+    "imageAlt": "Zastava države Egipt",
+    "country": "Egypt"
+  },
+  {
+    "slug": "zastava-argentina",
+    "name": "Argentina",
+    "aliases": [
+      "Argentina"
+    ],
+    "prompt": "Državi katere zastava je prikazana? Označi jo na zemljevidu.",
+    "hint": "Modro-belo-modra s soncem.",
+    "fact": "Zastava Argentine ima v sredini Majsko sonce.",
+    "answerMode": "map",
+    "location": {
+      "lng": -64.0,
+      "lat": -34.0
+    },
+    "continent": "Južna Amerika",
+    "imageUrl": "/questions/zastava-argentina.jpg",
+    "imageAlt": "Zastava države Argentina",
+    "country": "Argentina"
+  }
+]
