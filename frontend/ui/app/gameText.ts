@@ -60,6 +60,36 @@ export const gameText = {
       description: 'Določi lokacije pomembnih gorstev, posameznih vrhov in drugih reliefnih značilnosti.',
       icon: '⛰️',
     },
+      majorCities: {
+      name: 'Mesta',
+      description: 'Poišči velika in pomembna mesta, ki niso glavna mesta, ter določi njihovo lego.',
+      icon: '🏘️',
+    },
+    landforms: {
+      name: 'Površje',
+      description: 'Poišči gorovja, nižine, polotoke in ognjenike ter spoznaj oblike površja.',
+      icon: '🏔️',
+    },
+    seas: {
+      name: 'Morja',
+      description: 'Poišči morja, zalive in morske ožine ter preveri, kako dobro poznaš obale.',
+      icon: '⚓',
+    },
+    islands: {
+      name: 'Otoki',
+      description: 'Poišči večje in manjše otoke ter določi njihovo lego na zemljevidu.',
+      icon: '🏝️',
+    },
+    lakes: {
+      name: 'Jezera',
+      description: 'Poišči večja jezera in preveri poznavanje celinskih voda.',
+      icon: '💧',
+    },
+    basins: {
+      name: 'Povodja',
+      description: 'Poišči območja, s katerih se voda steka v isto morje ali reko.',
+      icon: '🧭',
+    },
     startAction: 'Začni izziv',
     loadingAction: 'Nalaganje vprašanj…',
     actionArrow: '→',
