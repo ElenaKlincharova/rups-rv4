@@ -3,6 +3,8 @@ import {
   normalizeMixedAnswer,
   scoreGeopoliticsCountry,
   scoreHistoricalLandmarkLocation,
+  scoreMapFeatureAnswer,
+  scoreMixedShapeAnswer,
 } from "./mixedGameLogic.js";
 
 const pointAtDistance = (distanceKm: number) => ({
@@ -46,6 +48,55 @@ describe("scoreHistoricalLandmarkLocation", () => {
       expect(nearby.correctness).toBe("partially");
       expect(nearby.points).toBeGreaterThan(0);
       expect(distant.correctness).toBe("no");
+    });
+  });
+
+  describe("scoreMixedShapeAnswer", () => {
+    const shape = {
+      coordinates: [[0, 0], [1, 0]] as [number, number][],
+      toleranceKm: 60,
+    };
+
+    it("awards full credit close to a river line", () => {
+      expect(scoreMixedShapeAnswer({ lng: 0.5, lat: 0.2 }, shape).correctness).toBe("yes");
+    });
+
+    describe("scoreMapFeatureAnswer", () => {
+      it("accepts a map click anywhere inside a country the river crosses", () => {
+        expect(
+          scoreMapFeatureAnswer(
+            { lng: 30, lat: 13 },
+            {
+              coordinates: [[32.5, 15.5], [31.5, 24]],
+              toleranceKm: 100,
+              countries: ["Sudan", "Egypt"],
+            },
+          ),
+        ).toEqual({ distanceKm: 0, correctness: "yes", points: 1000 });
+      });
+
+      it("continues to score map clicks by distance to the river line elsewhere", () => {
+        expect(
+          scoreMapFeatureAnswer(
+            { lng: 0.5, lat: 0.2 },
+            { coordinates: [[0, 0], [1, 0]], toleranceKm: 60, countries: ["Sudan"] },
+          ).correctness,
+        ).toBe("yes");
+      });
+    });
+
+    it("applies partial and no-credit distance bands to a shape", () => {
+      expect(scoreMixedShapeAnswer({ lng: 0.5, lat: 1 }, shape).correctness).toBe("partially");
+      expect(scoreMixedShapeAnswer({ lng: 0.5, lat: 3 }, shape).correctness).toBe("no");
+    });
+
+    it("scores a mountain peak represented by a single coordinate", () => {
+      expect(
+        scoreMixedShapeAnswer(
+          { lng: 0, lat: 0 },
+          { coordinates: [[0, 0]], toleranceKm: 25 },
+        ),
+      ).toMatchObject({ correctness: "yes", points: 1000, distanceKm: 0 });
     });
   });
 

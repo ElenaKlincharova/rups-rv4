@@ -85,13 +85,18 @@ const distanceToSegmentKm = (
   return Math.hypot(nearestX, nearestY);
 };
 
-// Izračuna najkrajšo razdaljo od odgovora do celotne linije
+// Izračuna najkrajšo razdaljo od odgovora do oblike, ki je lahko tudi ena točka
 export const nearestDistanceToShapeKm = (
   answer: LngLat,
   coordinates: [number, number][],
 ): number => {
-  if (coordinates.length < 2) {
-    throw new Error("Geografska linija mora vsebovati vsaj dve koordinati");
+  if (coordinates.length === 0) {
+    throw new Error("Geografska oblika mora vsebovati vsaj eno koordinato");
+  }
+
+  if (coordinates.length === 1) {
+    const [lng, lat] = coordinates[0];
+    return distanceToSegmentKm(answer, { lng, lat }, { lng, lat });
   }
 
   let minimumDistance = Number.POSITIVE_INFINITY;

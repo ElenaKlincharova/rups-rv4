@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { Router } from "express";
 import { optionalAuth } from "../auth.js";
 import { db } from "../db/index.js";
@@ -13,6 +13,8 @@ import {
   normalizeMixedAnswer,
   scoreGeopoliticsCountry,
   scoreHistoricalLandmarkLocation,
+  scoreMapFeatureAnswer,
+  scoreMixedShapeAnswer,
 } from "../mixedGameLogic.js";
 import type { LngLat } from "../scoring.js";
 import { continentFilterError, noQuestionsForContinentError, parseContinentFilter } from "../continents.js";
@@ -21,7 +23,13 @@ const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LANDMARK_MODE = "historical_landmarks";
 const GEOPOLITICS_MODE = "geopolitics";
-type SupportedMixedMode = typeof LANDMARK_MODE | typeof GEOPOLITICS_MODE;
+const RIVERS_MODE = "rivers";
+const MOUNTAINS_MODE = "mountains";
+type SupportedMixedMode =
+  | typeof LANDMARK_MODE
+  | typeof GEOPOLITICS_MODE
+  | typeof RIVERS_MODE
+  | typeof MOUNTAINS_MODE;
 
 type RouteResult = {
   status: number;
@@ -32,7 +40,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isSupportedMixedMode = (value: unknown): value is SupportedMixedMode =>
-  value === LANDMARK_MODE || value === GEOPOLITICS_MODE;
+  value === LANDMARK_MODE ||
+  value === GEOPOLITICS_MODE ||
+  value === RIVERS_MODE ||
+  value === MOUNTAINS_MODE;
 
 const isLngLat = (value: unknown): value is LngLat =>
   isRecord(value) &&
@@ -106,6 +117,7 @@ mixedGamesRouter.post("/", async (req, res, next) => {
         .where(
           and(
             eq(questions.category, slug),
+            isNotNull(questions.answer),
             inArray(questions.answerType, ["point", "country", "text"]),
             continent ? eq(questions.continent, continent) : undefined,
           ),
@@ -229,7 +241,10 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         return { status: 404, body: { error: "Vprašanje ne obstaja" } };
       }
       if (question.answer === null) {
-        throw new Error(`Mixed-game question ${questionId} has no canonical answer.`);
+        return {
+          status: 409,
+          body: { error: "To vprašanje ni na voljo v tej igri. Začni novo igro." },
+        };
       }
 
       const expectedKind =
@@ -321,6 +336,11 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
           );
         }
         score = scoreGeopoliticsCountry(submittedPoint, question.country);
+      } else if (mode === RIVERS_MODE || mode === MOUNTAINS_MODE) {
+        if (!question.shape) {
+          throw new Error(`${mode} question ${questionId} has no shape geometry.`);
+        }
+        score = scoreMapFeatureAnswer(submittedPoint, question.shape);
       } else {
         score = scoreHistoricalLandmarkLocation(submittedPoint, {
           lng: question.lng,
