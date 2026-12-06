@@ -1,5 +1,18 @@
 import type { LngLat } from '@/api/types';
 
+const formatPointCount = (value: number) => {
+  const lastTwoDigits = value % 100;
+  const unit =
+    lastTwoDigits === 1
+      ? 'točka'
+      : lastTwoDigits === 2
+        ? 'točki'
+        : lastTwoDigits === 3 || lastTwoDigits === 4
+          ? 'točke'
+          : 'točk';
+  return `${value} ${unit}`;
+};
+
 export const gameText = {
   metadata: {
     title: 'Meridiani | Geografski izzivi sveta',
@@ -68,6 +81,9 @@ export const gameText = {
     pointsLabel: 'točk',
     emptyState: 'Lestvica še nima rezultatov. Reši izziv in prispevaj svoj prvi rezultat.',
     currentPlayerSummary: (rank: number) => `Trenutno si na ${rank}. mestu.`,
+    rankUpChallenge: (points: number) => `Še ${formatPointCount(points)} do naslednjega mesta!`,
+    topTenChallenge: (points: number) => `Še ${formatPointCount(points)} do vstopa med TOP 10!`,
+    championMessage: 'Na vrhu lestvice si — obdrži krono!',
   },
   map: {
     loadingState: 'Nalaganje zemljevida…',
