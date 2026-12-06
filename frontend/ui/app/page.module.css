@@ -211,6 +211,47 @@
   font-weight: 800;
 }
 
+.continentFilter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+}
+
+.continentOption {
+  padding: 0.45rem 0.9rem;
+  border: var(--border-glass);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.continentOption[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.continentOption:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.menuNotice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #f1c5a5;
+  border-radius: 0.75rem;
+  background: #fff8f1;
+  color: #713e20;
+  font-size: 0.85rem;
+}
+
 @media (max-width: 600px) {
   .bottomControlsPlaying,
   .footerPlaying {

@@ -17,14 +17,15 @@ import type {
   MixedGame,
   MixedGameResult,
 } from '../api/mixedTypes';
+import type { Continent } from '../api/types';
 
 const HISTORICAL_LANDMARK_CATEGORY_ID = 4;
 const isApiGame = (gameId: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(gameId);
 
-export const createMixedGame = (categoryId: number): Promise<MixedGame> =>
+export const createMixedGame = (categoryId: number, continent: Continent | null = null): Promise<MixedGame> =>
   categoryId === HISTORICAL_LANDMARK_CATEGORY_ID
-    ? createApiMixedGame('historical_landmarks')
+    ? createApiMixedGame('historical_landmarks', continent)
     : createMockMixedGame(categoryId);
 
 export const createDailyGame = (dateKey: string): Promise<MixedGame> => createMockDailyGame(dateKey);

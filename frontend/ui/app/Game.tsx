@@ -65,6 +65,7 @@ import DailyHomeCard from './DailyHomeCard';
 import { readDailyRecord, saveDailyRecord, todayKey } from './dailyStorage';
 import { useDailyStatus } from './useDailyStatus';
 import styles from './page.module.css';
+import { CONTINENTS, type Continent } from '@/api/types';
 
 import { LngLat as MapLngLat, Marker, setWorkerUrl } from 'maplibre-gl';
 setWorkerUrl('maplibre-gl-worker.mjs');
@@ -122,6 +123,7 @@ function Game() {
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isMixedAnswerBusy, setIsMixedAnswerBusy] = useState(false);
+  const [continent, setContinent] = useState<Continent | null>(null);
   const leaderboard = useLeaderboard(auth.user?.id);
   const currentGameId = game.mixedGameId ?? game.mapGameId ?? game.countryGuessGameId;
   const achievements = useAchievements(auth.user?.id, currentGameId, game.phase);
@@ -215,12 +217,12 @@ function Game() {
     dispatch({ type: 'loading', modeId: mode.id });
     try {
       const countryGuessGame = mode.kind === 'countryGuess' ? await createCountryGuessGame() : null;
-      const questionGame = mode.kind === 'map' ? await createQuestionGame(mode.type) : null;
+      const questionGame = mode.kind === 'map' ? await createQuestionGame(mode.type, continent) : null;
       const mixedGame =
         mode.kind === 'mixed'
           ? mode.id === DAILY_MODE.id
             ? await createDailyGame(todayKey())
-            : await createMixedGame(mode.categoryId)
+            : await createMixedGame(mode.categoryId, continent)
           : null;
       const questions = countryGuessGame?.questions ?? questionGame?.questions ?? mixedGame?.questions ?? [];
       if (requestId !== modeRequestId.current) return;
@@ -884,6 +886,28 @@ function Game() {
           )
         }
       >
+        {!game.activeMode && (
+          <div className={styles.continentFilter} role="group" aria-label={gameText.controls.continentLabel}>
+            {[null, ...CONTINENTS].map((option) => (
+              <button
+                key={option ?? 'world'}
+                type="button"
+                className={styles.continentOption}
+                aria-pressed={continent === option}
+                onClick={() => setContinent(option)}
+              >
+                {gameText.controls.continents[option ?? 'world']}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!game.activeMode && game.error && (
+          <p className={styles.menuNotice} role="alert">
+            {game.error}
+          </p>
+        )}
+        
         {!game.activeMode &&
           gameModes.map((mode) => (
             <Card key={mode.name} onClick={() => void selectMode(mode)}>
