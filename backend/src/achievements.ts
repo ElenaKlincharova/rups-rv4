@@ -202,6 +202,22 @@ export const checkAchievements = async (
     unlockedAchievementIds.push("competitor");
   }
 
+  const [challengeWins] = await tx
+    .select({
+      count: sql<number>`count(*)::int`,
+    })
+    .from(challenges)
+    .where(
+      and(
+        eq(challenges.status, "finished"),
+        eq(challenges.winnerId, userId),
+      ),
+    );
+
+  if (challengeWins.count >= 1) {
+    unlockedAchievementIds.push("challenge_winner");
+  }
+
   if (hasAllContinents) {
     unlockedAchievementIds.push("continent_explorer");
   }
