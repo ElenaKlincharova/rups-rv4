@@ -65,4 +65,12 @@ export const seedAchievements: NewAchievement[] = [
     target: 10,
     sortOrder: 8,
   },
+  {
+    id: "challenge_winner",
+    name: "Prvak izzivov",
+    description: "Zmagaj v vsaj enem prijateljskem izzivu.",
+    icon: "trophy",
+    target: 1,
+    sortOrder: 9,
+  },
 ];
