@@ -184,9 +184,24 @@ export type MapGeoData = FeatureCollection<Geometry, GeoJsonProperties>;
 
 export type GameModeKind = 'map' | 'countryGuess' | 'mixed';
 
-// Način igre, kot ga vrne GET /api/game-modes; imena, opisi in ikone so v GAME_MODES
 export interface GameModeInfo {
   id: number;
   slug: string;
   kind: GameModeKind;
+}
+
+export interface GameHistoryEntry {
+  id: string;
+  gameModeId: number | null;
+  playedAt: string;
+  correct: number;
+  total: number;
+  points: number;
+}
+
+export interface GameHistoryPage {
+  games: GameHistoryEntry[];
+  total: number;
+  limit: number;
+  offset: number;
 }

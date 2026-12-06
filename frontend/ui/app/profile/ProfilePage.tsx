@@ -10,12 +10,14 @@ import { BadgeGrid, BarList, ContinentGrid, formatNumber, formatPercent, History
 import { useProfileStats } from './useProfileStats';
 import pageStyles from '../pages.module.css';
 import styles from './ProfilePage.module.css';
+import { useGameHistory } from './useGameHistory';
 
 const text = gameText.profilePage;
 
 export default function ProfilePage() {
   const { user, logout, openAuthDialog } = useAuth();
   const { stats, error, isLoading } = useProfileStats(user?.id);
+  const history = useGameHistory(user?.id);
 
   if (!user) {
     return (
@@ -170,7 +172,24 @@ export default function ProfilePage() {
               </div>
             </Section>
             <Section id="zgodovina" title={text.historyTitle}>
-              <HistoryTable entries={stats.history} />
+              {history.isLoading ? (
+                <AppLoadingSpinner label={text.loading} />
+              ) : (
+                <>
+                  {history.error && <p role="alert">{history.error}</p>}
+                  <HistoryTable entries={history.entries} />
+                  {history.hasMore && (
+                    <button
+                      type="button"
+                      className={pageStyles.secondaryButton}
+                      onClick={history.loadMore}
+                      disabled={history.isLoadingMore}
+                    >
+                      {history.isLoadingMore ? text.historyLoadingMore : text.historyMore}
+                    </button>
+                  )}
+                </>
+              )}
             </Section>
             <Section title={text.continentsTitle}>
               <div className={styles.panel}>
