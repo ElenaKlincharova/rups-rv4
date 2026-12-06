@@ -1,10 +1,11 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
 import { optionalAuth, requireAuth } from "../auth.js";
 import { gameSessionQuestions, gameSessions, questions, gameAnswers } from "../db/schema.js";
 import { findMapGameMode } from "../gameModes.js";
 import { claimCompletedGame } from "../gameClaims.js";
+import { continentFilterError, noQuestionsForContinentError, parseContinentFilter } from "../continents.js";
 
 const QUESTIONS_PER_GAME = 10;
 
@@ -15,7 +16,7 @@ gamesRouter.use(optionalAuth);
 // POST /api/games
 // Ustvari sejo, izbere vprašanja in shrani njihov vrstni red
 gamesRouter.post("/", async (req, res) => {
-  const { type } = (req.body ?? {}) as Record<string, unknown>;
+  const { type, continent: rawContinent } = (req.body ?? {}) as Record<string, unknown>;
 
   // Načini igre so v tabeli game_modes, frontend pošlje njihovo ime, npr. "cities"
   const mode = await findMapGameMode(type);
@@ -25,6 +26,14 @@ gamesRouter.post("/", async (req, res) => {
   }
 
   const { category } = mode;
+  
+  // Brez celine igra izbira vprašanja iz vsega sveta
+  const filter = parseContinentFilter(rawContinent);
+  if (!filter.ok) {
+    res.status(400).json({ error: continentFilterError });
+    return;
+  }
+  const { continent } = filter;
 
   const result = await db.transaction(async (tx) => {
     const selectedQuestions = await tx
@@ -35,9 +44,13 @@ gamesRouter.post("/", async (req, res) => {
         fact: questions.fact,
       })
       .from(questions)
-      .where(eq(questions.category, category))
+      .where(and(eq(questions.category, category), continent ? eq(questions.continent, continent) : undefined))
       .orderBy(sql`random()`)
       .limit(QUESTIONS_PER_GAME);
+
+    if (selectedQuestions.length === 0 && continent) {
+      throw Object.assign(new Error(noQuestionsForContinentError), { status: 404 });
+    }
 
     if (selectedQuestions.length === 0) {
       const error = Object.assign(new Error(`Za način igre '${mode.slug}' ni vprašanj v podatkovni bazi`), { status: 503 });
