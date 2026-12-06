@@ -750,3 +750,88 @@
     transition: none;
   }
 }
+
+.improveGroups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+}
+
+.improveGroup {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.improveGroupTitle {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.improveList {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.improveItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  background: var(--color-tint);
+}
+
+.improveItem[data-tone='primary'] {
+  --tone-text: var(--color-primary);
+}
+
+.improveItem[data-tone='warning'] {
+  --tone-text: var(--color-warning);
+}
+
+.improveText {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.improveName {
+  font-weight: 600;
+}
+
+.improveMeta {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.improveValue {
+  color: var(--tone-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+
+.improveAction {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.improveAction:hover,
+.improveAction:focus-visible {
+  text-decoration: underline;
+}
+
+.improveEmpty {
+  margin: 0;
+  color: var(--color-muted);
+}

@@ -6,11 +6,12 @@ import AppLoadingSpinner from '../AppLoadingSpinner';
 import { useAuth } from '../AuthProvider';
 import { gameText } from '../gameText';
 import { ProfileIcon } from './ProfileIcons';
-import { BadgeGrid, BarList, ContinentGrid, formatNumber, formatPercent, HistoryTable, Section, TrendChart } from './ProfileSections';
+import { BadgeGrid, BarList, ContinentGrid, formatNumber, formatPercent, HistoryTable, ImprovePanel, Section, TrendChart } from './ProfileSections';
 import { useProfileStats } from './useProfileStats';
 import pageStyles from '../pages.module.css';
 import styles from './ProfilePage.module.css';
 import { useGameHistory } from './useGameHistory';
+import { useAreasToImprove } from './useAreasToImprove';
 
 const text = gameText.profilePage;
 
@@ -18,6 +19,7 @@ export default function ProfilePage() {
   const { user, logout, openAuthDialog } = useAuth();
   const { stats, error, isLoading } = useProfileStats(user?.id);
   const history = useGameHistory(user?.id);
+  const improve = useAreasToImprove(user?.id);
 
   if (!user) {
     return (
@@ -134,6 +136,7 @@ export default function ProfilePage() {
         <>
           <nav className={styles.jump} aria-label={text.jumpLabel}>
             <a href="#raven">{text.jump.level}</a>
+            <a href="#izboljsave">{text.jump.improve}</a>
             <a href="#zgodovina">{text.jump.history}</a>
             <a href="#znacke">{text.jump.badges}</a>
           </nav>
@@ -156,6 +159,18 @@ export default function ProfilePage() {
               <dd>{formatNumber(stats.totals.totalPoints)}</dd>
             </div>
           </dl>
+
+          <Section id="izboljsave" title={text.improveTitle}>
+            <div className={styles.panel}>
+              {improve.isLoading ? (
+                <AppLoadingSpinner label={text.loading} />
+              ) : improve.error ? (
+                <p role="alert">{improve.error}</p>
+              ) : (
+                improve.areas && <ImprovePanel areas={improve.areas} />
+              )}
+            </div>
+          </Section>
 
           <div className={styles.columns}>
             <Section
