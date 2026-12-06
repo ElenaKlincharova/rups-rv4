@@ -1,6 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { db } from "./db/index.js";
 import { users } from "./db/schema.js";
+import { checkAchievements } from "./achievements.js";
+import { getDailyDateKey } from "./dailyChallenge.js";
 
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -15,7 +17,6 @@ export const awardGameXp = async (
   correctAnswers: number,
   partialAnswers = 0,
 ) => {
-  // Gostujoče igre nimajo uporabnika ki bi mu lahko pripisali XP
   if (!userId) {
     return null;
   }
@@ -42,9 +43,18 @@ export const awardGameXp = async (
     throw new Error("Uporabnika za dodelitev XP ni mogoče najti.");
   }
 
+  // Dosežke preverimo po posodobitvi XP in ravni
+  const unlockedAchievements = await checkAchievements(
+    tx,
+    userId,
+    updatedUser.level,
+    getDailyDateKey(),
+  );
+
   return {
     earnedXp,
     totalXp: updatedUser.xp,
     level: updatedUser.level,
+    unlockedAchievements,
   };
 };

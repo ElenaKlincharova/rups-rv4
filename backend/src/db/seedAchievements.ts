@@ -28,7 +28,7 @@ export const seedAchievements: NewAchievement[] = [
   {
     id: "loyal_explorer",
     name: "Zvesti raziskovalec",
-    description: "Opravi 7 dnevnih izzivov.",
+    description: "Opravi 7 zaporednih dnevnih izzivov.",
     icon: "flame",
     target: 7,
     sortOrder: 4,
