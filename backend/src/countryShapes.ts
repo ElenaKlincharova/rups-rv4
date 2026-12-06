@@ -64,6 +64,9 @@ const countryPolygons = (country: string) => {
   return polygons;
 };
 
+export const hasCountryShape = (country: string) =>
+  shapes.has(normalizeCountryName(country));
+
 const isInsideRing = ({ lng, lat }: LngLat, ring: Ring) => {
   let inside = false;
 

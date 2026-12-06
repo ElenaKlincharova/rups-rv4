@@ -7,6 +7,7 @@ import type {
   QuestionAnswerFeedback,
   QuestionGame,
   QuestionType,
+  Continent
 } from './types';
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -69,11 +70,11 @@ export const checkQuestionAnswer = async (
   };
 };
 
-export const createQuestionGame = async (type: QuestionType): Promise<QuestionGame> => {
+export const createQuestionGame = async (type: QuestionType, continent: Continent | null = null): Promise<QuestionGame> => {
   const data = await requestJson('/games', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ type }),
+    body: JSON.stringify({ type, continent }),
   });
 
   if (

@@ -19,6 +19,7 @@ import type {
   QuestionAnswerFeedback,
   QuestionGame,
   QuestionType,
+  Continent
 } from "../api/types";
 
 console.log('mock', process.env.NEXT_PUBLIC_USE_MOCK_QUESTIONS);
@@ -39,8 +40,9 @@ const service = process.env.NEXT_PUBLIC_USE_MOCK_QUESTIONS === "true"
       getQuestionsForType: getApiQuestionsForType,
     };
 
-export const createQuestionGame = (type: QuestionType): Promise<QuestionGame> =>
-  service.createQuestionGame(type);
+// Brez celine (null) igra izbira vprašanja iz vsega sveta
+export const createQuestionGame = (type: QuestionType, continent: Continent | null = null): Promise<QuestionGame> =>
+  service.createQuestionGame(type, continent);
 
 export const checkQuestionAnswer = (
   answer: CheckQuestionAnswer,

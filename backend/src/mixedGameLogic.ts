@@ -1,11 +1,14 @@
 import type { Correctness, LngLat } from "./scoring.js";
 import { isInsideCountry, nearestCountryBoundaryDistance } from "./countryShapes.js";
+import { nearestDistanceToShapeKm } from "./featureShapes.js";
 
 const LANDMARK_FULL_CREDIT_DISTANCE_KM = 60;
 const LANDMARK_PARTIAL_CREDIT_DISTANCE_KM = 240;
 const LANDMARK_DISTANCE_FALLOFF_KM = 600;
 const COUNTRY_PARTIAL_DISTANCE_KM = 250;
 const COUNTRY_DISTANCE_FALLOFF_KM = 600;
+const SHAPE_PARTIAL_TOLERANCE_FACTOR = 4;
+const SHAPE_DISTANCE_FALLOFF_KM = 600;
 const MAX_POINTS = 1000;
 
 export const normalizeMixedAnswer = (answer: string) =>
@@ -63,4 +66,42 @@ export const scoreGeopoliticsCountry = (answer: LngLat, country: string) => {
     MAX_POINTS * Math.exp(-distanceKm / COUNTRY_DISTANCE_FALLOFF_KM),
   );
   return { distanceKm, correctness, points };
+};
+
+export const scoreMixedShapeAnswer = (
+  answer: LngLat,
+  shape: { coordinates: [number, number][]; toleranceKm: number },
+) => {
+  const distanceKm = nearestDistanceToShapeKm(answer, shape.coordinates);
+  const correctness: Correctness =
+    distanceKm <= shape.toleranceKm
+      ? "yes"
+      : distanceKm <= shape.toleranceKm * SHAPE_PARTIAL_TOLERANCE_FACTOR
+        ? "partially"
+        : "no";
+  const points =
+    distanceKm <= shape.toleranceKm
+      ? MAX_POINTS
+      : Math.round(
+          MAX_POINTS *
+            Math.exp(
+              -(distanceKm - shape.toleranceKm) / SHAPE_DISTANCE_FALLOFF_KM,
+            ),
+        );
+  return { distanceKm, correctness, points };
+};
+
+export const scoreMapFeatureAnswer = (
+  answer: LngLat,
+  shape: {
+    coordinates: [number, number][];
+    toleranceKm: number;
+    countries?: string[];
+  },
+) => {
+  if (shape.countries?.some((country) => isInsideCountry(answer, country))) {
+    return { distanceKm: 0, correctness: "yes" as const, points: MAX_POINTS };
+  }
+
+  return scoreMixedShapeAnswer(answer, shape);
 };

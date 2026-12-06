@@ -13,17 +13,24 @@ import {
   normalizeMixedAnswer,
   scoreGeopoliticsCountry,
   scoreHistoricalLandmarkLocation,
+  scoreMapFeatureAnswer,
 } from "../mixedGameLogic.js";
 import type { LngLat } from "../scoring.js";
 import { getDailyDateKey, selectDailyQuestions } from "../dailyChallenge.js";
-import { getQuestionShape } from "../featureShapes.js";
-import { scoreAnswer, scoreShapeAnswer } from "../scoring.js";
+import { scoreAnswer } from "../scoring.js";
+import { continentFilterError, noQuestionsForContinentError, parseContinentFilter } from "../continents.js";
 
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LANDMARK_MODE = "historical_landmarks";
 const GEOPOLITICS_MODE = "geopolitics";
-type SupportedMixedMode = typeof LANDMARK_MODE | typeof GEOPOLITICS_MODE;
+const RIVERS_MODE = "rivers";
+const MOUNTAINS_MODE = "mountains";
+type SupportedMixedMode =
+  | typeof LANDMARK_MODE
+  | typeof GEOPOLITICS_MODE
+  | typeof RIVERS_MODE
+  | typeof MOUNTAINS_MODE;
 
 type RouteResult = {
   status: number;
@@ -34,7 +41,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 const isSupportedMixedMode = (value: unknown): value is SupportedMixedMode =>
-  value === LANDMARK_MODE || value === GEOPOLITICS_MODE;
+  value === LANDMARK_MODE ||
+  value === GEOPOLITICS_MODE ||
+  value === RIVERS_MODE ||
+  value === MOUNTAINS_MODE;
 
 const isSupportedSessionMode = (value: unknown): value is SupportedMixedMode | "daily" =>
   value === "daily" || isSupportedMixedMode(value);
@@ -70,13 +80,21 @@ export const mixedGamesRouter = Router();
 mixedGamesRouter.use(optionalAuth);
 
 
+
 mixedGamesRouter.post("/", async (req, res, next) => {
-  const { slug } = isRecord(req.body) ? req.body : {};
+  const { slug, continent: rawContinent } = isRecord(req.body) ? req.body : {};
   const isDaily = slug === "daily";
 
   if (!isDaily && !isSupportedMixedMode(slug)) {
     return res.status(400).json({ error: "Neveljaven način mešane igre" });
   }
+
+  // Dnevni izziv vedno uporablja vprašanja iz vsega sveta
+  const filter = parseContinentFilter(isDaily ? undefined : rawContinent);
+  if (!filter.ok) {
+    return res.status(400).json({ error: continentFilterError });
+  }
+  const { continent } = filter;
 
   try {
     if (!isDaily) {
@@ -98,6 +116,7 @@ mixedGamesRouter.post("/", async (req, res, next) => {
     }
 
     const result = await db.transaction(async (tx) => {
+      
       const conditions = [
         eq(gameModes.active, true),
         isNotNull(questions.answer),
@@ -108,6 +127,10 @@ mixedGamesRouter.post("/", async (req, res, next) => {
         conditions.push(ne(questions.category, "guess_country"));
       } else {
         conditions.push(eq(questions.category, slug as SupportedMixedMode));
+      }
+
+      if (continent) {
+        conditions.push(eq(questions.continent, continent));
       }
 
       const query = tx
@@ -145,12 +168,16 @@ mixedGamesRouter.post("/", async (req, res, next) => {
           return {
             status: 503,
             body: {
-              error: "Za dnevni izziv trenutno ni dovolj različnih kategorij.",
+              error: "Za dnevni izziv trenutno ni dovolj vprašanj.",
             },
           };
         }
       } else {
         selectedQuestions = candidates;
+      }
+
+      if (selectedQuestions.length < QUESTIONS_PER_GAME && continent) {
+        return { status: 404, body: { error: noQuestionsForContinentError } };
       }
 
       if (selectedQuestions.length < QUESTIONS_PER_GAME) {
@@ -268,7 +295,10 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         return { status: 404, body: { error: "Vprašanje ne obstaja" } };
       }
       if (question.answer === null) {
-        throw new Error(`Mixed-game question ${questionId} has no canonical answer.`);
+        return {
+          status: 409,
+          body: { error: "To vprašanje ni na voljo v tej igri. Začni novo igro." },
+        };
       }
 
       const expectedKind =
@@ -351,8 +381,10 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         };
       }
 
+      
       const submittedPoint = answer.point;
       let score: ReturnType<typeof scoreHistoricalLandmarkLocation>;
+
       if (question.answerType === "country") {
         if (!question.country) {
           throw new Error(
@@ -361,22 +393,27 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         }
         score = scoreGeopoliticsCountry(submittedPoint, question.country);
       } else if (
-        question.category === "rivers" ||
-        question.category === "mountains"
+        question.category === RIVERS_MODE ||
+        question.category === MOUNTAINS_MODE
       ) {
-        const shape = getQuestionShape(questionId);
-        score = shape
-          ? scoreShapeAnswer(submittedPoint, shape.coordinates)
-          : scoreAnswer(submittedPoint, {
-              lng: question.lng,
-              lat: question.lat,
-            });
-      } else {
+        if (!question.shape) {
+          throw new Error(
+            `${question.category} question ${questionId} has no shape geometry.`,
+          );
+        }
+        score = scoreMapFeatureAnswer(submittedPoint, question.shape);
+      } else if (question.category === LANDMARK_MODE) {
         score = scoreHistoricalLandmarkLocation(submittedPoint, {
           lng: question.lng,
           lat: question.lat,
         });
+      } else {
+        score = scoreAnswer(submittedPoint, {
+          lng: question.lng,
+          lat: question.lat,
+        });
       }
+
       await tx.insert(gameAnswers).values({
         gameId: id,
         questionId,

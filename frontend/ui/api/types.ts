@@ -205,3 +205,6 @@ export interface GameHistoryPage {
   limit: number;
   offset: number;
 }
+
+export const CONTINENTS = ['europe', 'asia', 'africa', 'north-america', 'south-america', 'oceania'] as const;
+export type Continent = (typeof CONTINENTS)[number];

@@ -17,18 +17,21 @@ import type {
   MixedGame,
   MixedGameResult,
 } from '../api/mixedTypes';
+import type { Continent } from '../api/types';
 
 const API_BACKED_MIXED_MODES = new Map<number, string>([
   [4, 'historical_landmarks'],
   [5, 'geopolitics'],
+  [7, 'rivers'],
+  [8, 'mountains'],
 ]);
 const isApiGame = (gameId: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(gameId);
 
-export const createMixedGame = (categoryId: number): Promise<MixedGame> => {
+export const createMixedGame = (categoryId: number, continent: Continent | null = null): Promise<MixedGame> => {
   const slug = API_BACKED_MIXED_MODES.get(categoryId);
   return slug
-    ? createApiMixedGame(slug)
+    ? createApiMixedGame(slug, continent)
     : createMockMixedGame(categoryId);
 };
 

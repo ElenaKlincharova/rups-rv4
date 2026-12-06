@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { doublePrecision, integer, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint, boolean } from "drizzle-orm/pg-core";
+import { doublePrecision, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar, index, check, smallint, boolean, date } from "drizzle-orm/pg-core";
 
 export const users = pgTable(
   "users",
@@ -51,6 +51,13 @@ export const continent = pgEnum("continent", [
   "oceania",
 ]);
 
+export type QuestionShape = {
+  type: "river" | "mountain";
+  coordinates: [number, number][];
+  toleranceKm: number;
+  countries?: string[];
+};
+
 export const questions = pgTable("questions", {
   // Brez samodejnega štetja, ker seed določi stalne številke vprašanj
   id: integer("id").primaryKey(),
@@ -68,6 +75,7 @@ export const questions = pgTable("questions", {
   country: text("country"),
   continent: continent("continent").notNull(),
   answerType: answerType("answer_type").notNull(),
+  shape: jsonb("shape").$type<QuestionShape>(),
   difficulty: smallint("difficulty").notNull().default(1), // Težavnost od 1 (lahko) do 3 (težko)
   imageUrl: text("image_url"), // Pot do slike, samo pri vprašanjih s sliko
 }, (t) => [
@@ -190,9 +198,56 @@ export const countryGuessRounds = pgTable(
   (t) => [primaryKey({ columns: [t.gameId, t.position] })],
 );
 
+export const dailyChallenges = pgTable("daily_challenges", {
+  challengeDate: date("challenge_date", { mode: "string" }).primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const dailyChallengeQuestions = pgTable(
+  "daily_challenge_questions",
+  {
+    challengeDate: date("challenge_date", { mode: "string" })
+      .notNull()
+      .references(() => dailyChallenges.challengeDate, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    questionId: integer("question_id")
+      .notNull()
+      .references(() => questions.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.challengeDate, t.position] }),
+    uniqueIndex("daily_challenge_questions_date_question_idx").on(t.challengeDate, t.questionId),
+  ],
+);
+
+export const dailyChallengeAttempts = pgTable(
+  "daily_challenge_attempts",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    challengeDate: date("challenge_date", { mode: "string" })
+      .notNull()
+      .references(() => dailyChallenges.challengeDate, { onDelete: "cascade" }),
+    gameId: uuid("game_id")
+      .notNull()
+      .unique()
+      .references(() => gameSessions.id, { onDelete: "cascade" }),
+    score: integer("score"),
+    correctAnswers: integer("correct_answers"),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.challengeDate] }),
+    index("daily_challenge_attempts_date_score_idx").on(t.challengeDate, t.score),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Question = typeof questions.$inferSelect;
 export type NewQuestion = typeof questions.$inferInsert;
 export type NewGuessCountry = typeof guessCountries.$inferInsert;
 export type NewGameMode = typeof gameModes.$inferInsert;
+export type DailyChallengeAttempt = typeof dailyChallengeAttempts.$inferSelect;
