@@ -9,9 +9,10 @@ export type GameButtonProps = {
   disabled?: boolean;
   label?: ReactNode;
   hover?: boolean;
+  ariaLabel?: string;
 };
 
-const GameButton = ({ type, onClick, disabled = false, label, hover = false }: GameButtonProps) => {
+const GameButton = ({ type, onClick, disabled = false, label, hover = false, ariaLabel }: GameButtonProps) => {
   const hasLabel = label !== undefined;
 
   const icon = (
@@ -76,6 +77,7 @@ const GameButton = ({ type, onClick, disabled = false, label, hover = false }: G
       type="button"
       disabled={disabled}
       onClick={onClick}
+      aria-label={ariaLabel}
     >
       {icon}
       {hasLabel && <span>{label}</span>}

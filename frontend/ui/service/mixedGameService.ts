@@ -36,7 +36,8 @@ export const createMixedGame = (categoryId: number, continent: Continent | null 
     : createMockMixedGame(categoryId);
 };
 
-export const createDailyGame = (dateKey: string): Promise<MixedGame> => createMockDailyGame(dateKey);
+export const createDailyGame = (dateKey: string): Promise<MixedGame> =>
+  process.env.NEXT_PUBLIC_USE_MOCK_QUESTIONS === 'true' ? createMockDailyGame(dateKey) : createApiMixedGame('daily');
 
 export const checkMixedAnswer = (answer: CheckMixedAnswer): Promise<MixedAnswerFeedback> =>
   isApiGame(answer.gameId) ? checkApiMixedAnswer(answer) : checkMockMixedAnswer(answer);

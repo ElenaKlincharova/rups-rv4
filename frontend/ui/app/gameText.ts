@@ -404,6 +404,7 @@ export const gameText = {
     chooseModeDescription: 'Izberi način igre in preveri svoje poznavanje svetovne geografije.',
     resume: 'Nadaljuj igro',
     newGame: 'Začni novo igro',
+    start: 'Začni igro',
     continentLabel: 'Celina',
     continents: {
       world: 'Ves svet',
