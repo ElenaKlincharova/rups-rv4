@@ -1,4 +1,5 @@
 import type { NewQuestion } from "./schema.js";
+import { seedGeopoliticsQuestions } from "./seedGeopolitics.js";
 import { seedHistoricalLandmarkQuestions } from "./seedHistoricalLandmarks.js";
 
 // Koordinate v dokumentu niso navedene. Pri mestih in točkastih objektih so njihova lokacija,
@@ -235,4 +236,5 @@ export const seedQuestions: NewQuestion[] = [
   { id: 10011, category: "guess_country", prompt: "Ugotovi državo: »Imenujejo me dežela tisočerih jezer.«", hint: "", fact: "", answer: "Finska", lng: 26.0, lat: 63.5, country: "Finland", continent: "europe", answerType: "text" },
   { id: 10012, category: "guess_country", prompt: "Ugotovi državo: »Sem najmanjša država na svetu in v celoti ležim znotraj mesta.«", hint: "", fact: "", answer: "Vatikan", lng: 12.453, lat: 41.903, country: "Vatican", continent: "europe", answerType: "text" },
   ...seedHistoricalLandmarkQuestions,
+  ...seedGeopoliticsQuestions,
 ];

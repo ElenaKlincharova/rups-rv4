@@ -11,6 +11,7 @@ import {
 } from "../db/schema.js";
 import {
   normalizeMixedAnswer,
+  scoreGeopoliticsCountry,
   scoreHistoricalLandmarkLocation,
 } from "../mixedGameLogic.js";
 import type { LngLat } from "../scoring.js";
@@ -18,6 +19,8 @@ import type { LngLat } from "../scoring.js";
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LANDMARK_MODE = "historical_landmarks";
+const GEOPOLITICS_MODE = "geopolitics";
+type SupportedMixedMode = typeof LANDMARK_MODE | typeof GEOPOLITICS_MODE;
 
 type RouteResult = {
   status: number;
@@ -26,6 +29,9 @@ type RouteResult = {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isSupportedMixedMode = (value: unknown): value is SupportedMixedMode =>
+  value === LANDMARK_MODE || value === GEOPOLITICS_MODE;
 
 const isLngLat = (value: unknown): value is LngLat =>
   isRecord(value) &&
@@ -59,7 +65,7 @@ mixedGamesRouter.use(optionalAuth);
 
 mixedGamesRouter.post("/", async (req, res, next) => {
   const { slug } = isRecord(req.body) ? req.body : {};
-  if (slug !== LANDMARK_MODE) {
+  if (!isSupportedMixedMode(slug)) {
     return res.status(400).json({ error: "Neveljaven način mešane igre" });
   }
 
@@ -69,16 +75,15 @@ mixedGamesRouter.post("/", async (req, res, next) => {
       .from(gameModes)
       .where(
         and(
-          eq(gameModes.slug, LANDMARK_MODE),
+          eq(gameModes.slug, slug),
           eq(gameModes.kind, "mixed"),
           eq(gameModes.active, true),
         ),
       )
       .limit(1);
-    if (!mode || !mode.category) {
+    if (!mode || mode.category !== slug) {
       return res.status(404).json({ error: "Način igre ni na voljo" });
     }
-    const category = mode.category;
 
     const result = await db.transaction(async (tx) => {
       const selectedQuestions = await tx
@@ -87,12 +92,13 @@ mixedGamesRouter.post("/", async (req, res, next) => {
           prompt: questions.prompt,
           hint: questions.hint,
           answerType: questions.answerType,
+          country: questions.country,
         })
         .from(questions)
         .where(
           and(
-            eq(questions.category, category),
-            inArray(questions.answerType, ["point", "text"]),
+            eq(questions.category, slug),
+            inArray(questions.answerType, ["point", "country", "text"]),
           ),
         )
         .orderBy(sql`random()`)
@@ -128,7 +134,11 @@ mixedGamesRouter.post("/", async (req, res, next) => {
           questions: selectedQuestions.map((question) => ({
             id: String(question.id),
             categoryId: mode.id,
-            format: question.answerType === "point" ? "map" : "text",
+            format:
+              question.answerType === "point" ||
+              question.answerType === "country"
+                ? "map"
+                : "text",
             prompt: question.prompt,
             hint: question.hint,
           })),
@@ -166,9 +176,10 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         .from(gameSessions)
         .where(eq(gameSessions.id, id))
         .for("update");
-      if (!session || session.gameMode !== LANDMARK_MODE) {
+      if (!session || !isSupportedMixedMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
+      const mode = session.gameMode;
       if (session.finishedAt) {
         return { status: 409, body: { error: "Igralna seja je že zaključena" } };
       }
@@ -197,7 +208,7 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         .where(
           and(
             eq(questions.id, questionId),
-            eq(questions.category, LANDMARK_MODE),
+            eq(questions.category, mode),
           ),
         )
         .limit(1);
@@ -205,10 +216,13 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
         return { status: 404, body: { error: "Vprašanje ne obstaja" } };
       }
       if (question.answer === null) {
-        throw new Error(`Historical landmark question ${questionId} has no canonical answer.`);
+        throw new Error(`Mixed-game question ${questionId} has no canonical answer.`);
       }
 
-      const expectedKind = question.answerType === "point" ? "map" : "text";
+      const expectedKind =
+        question.answerType === "point" || question.answerType === "country"
+          ? "map"
+          : "text";
       if (answer.kind !== expectedKind) {
         return { status: 400, body: { error: "Vrsta odgovora se ne ujema z vprašanjem" } };
       }
@@ -286,10 +300,20 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
       }
 
       const submittedPoint = answer.point;
-      const score = scoreHistoricalLandmarkLocation(submittedPoint, {
-        lng: question.lng,
-        lat: question.lat,
-      });
+      let score: ReturnType<typeof scoreHistoricalLandmarkLocation>;
+      if (question.answerType === "country") {
+        if (!question.country) {
+          throw new Error(
+            `Geopolitics question ${questionId} has no GeoJSON country name.`,
+          );
+        }
+        score = scoreGeopoliticsCountry(submittedPoint, question.country);
+      } else {
+        score = scoreHistoricalLandmarkLocation(submittedPoint, {
+          lng: question.lng,
+          lat: question.lat,
+        });
+      }
       await tx.insert(gameAnswers).values({
         gameId: id,
         questionId,
@@ -338,9 +362,10 @@ mixedGamesRouter.post("/:id/skip", async (req, res, next) => {
         .from(gameSessions)
         .where(eq(gameSessions.id, id))
         .for("update");
-      if (!session || session.gameMode !== LANDMARK_MODE) {
+      if (!session || !isSupportedMixedMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
+      const mode = session.gameMode;
       if (session.finishedAt) {
         return { status: 409, body: { error: "Igralna seja je že zaključena" } };
       }
@@ -368,7 +393,7 @@ mixedGamesRouter.post("/:id/skip", async (req, res, next) => {
         .where(
           and(
             eq(questions.id, questionId),
-            eq(questions.category, LANDMARK_MODE),
+            eq(questions.category, mode),
           ),
         )
         .limit(1);
@@ -376,7 +401,7 @@ mixedGamesRouter.post("/:id/skip", async (req, res, next) => {
         return { status: 404, body: { error: "Vprašanje ne obstaja" } };
       }
       if (question.answer === null) {
-        throw new Error(`Historical landmark question ${questionId} has no canonical answer.`);
+        throw new Error(`Mixed-game question ${questionId} has no canonical answer.`);
       }
 
       const [existingAnswer] = await tx
@@ -434,7 +459,7 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
         .from(gameSessions)
         .where(eq(gameSessions.id, id))
         .for("update");
-      if (!session || session.gameMode !== LANDMARK_MODE) {
+      if (!session || !isSupportedMixedMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
       if (session.finishedAt) {
@@ -464,7 +489,7 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
 
       const roundsWithCorrectNames = rounds.map((round) => {
         if (round.correctName === null) {
-          throw new Error(`Historical landmark game ${id} contains a question without an answer.`);
+          throw new Error(`Mixed game ${id} contains a question without an answer.`);
         }
         return { ...round, correctName: round.correctName };
       });
