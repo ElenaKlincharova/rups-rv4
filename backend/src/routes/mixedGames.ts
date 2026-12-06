@@ -12,6 +12,7 @@ import {
   dailyChallengeQuestions,
   dailyChallengeAttempts,
   challenges,
+  users,
 } from "../db/schema.js";
 import {
   normalizeMixedAnswer,
@@ -24,6 +25,7 @@ import { getDailyDateKey, selectDailyQuestions } from "../dailyChallenge.js";
 import { scoreAnswer } from "../scoring.js";
 import { continentFilterError, noQuestionsForContinentError, parseContinentFilter } from "../continents.js";
 import { awardGameXp } from "../xp.js";
+import { checkAchievements } from "../achievements.js";
 
 const QUESTIONS_PER_GAME = 10;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -538,6 +540,15 @@ mixedGamesRouter.post("/:id/answer", async (req, res, next) => {
       if (!session || !isSupportedSessionMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
+      if (
+        session.userId &&
+        session.userId !== (res.locals.userId ?? null)
+      ) {
+        return {
+          status: 403,
+          body: { error: "Nimaš dovoljenja za to igralno sejo." },
+        };
+      }
       const mode = session.gameMode;
       const isDailyGame = mode === "daily";
       if (session.finishedAt) {
@@ -747,6 +758,15 @@ mixedGamesRouter.post("/:id/skip", async (req, res, next) => {
       if (!session || !isSupportedSessionMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
+      if (
+        session.userId &&
+        session.userId !== (res.locals.userId ?? null)
+      ) {
+        return {
+          status: 403,
+          body: { error: "Nimaš dovoljenja za to igralno sejo." },
+        };
+      }
       const mode = session.gameMode;
       const isDailyGame = mode === "daily";
       if (session.finishedAt) {
@@ -846,6 +866,15 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
       if (!session || !isSupportedSessionMode(session.gameMode)) {
         return { status: 404, body: { error: "Igralna seja ne obstaja" } };
       }
+      if (
+        session.userId &&
+        session.userId !== (res.locals.userId ?? null)
+      ) {
+        return {
+          status: 403,
+          body: { error: "Nimaš dovoljenja za to igralno sejo." },
+        };
+      }
       if (session.finishedAt) {
         return { status: 409, body: { error: "Igralna seja je že zaključena" } };
       }
@@ -897,8 +926,12 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
         .set({ finishedAt, totalPoints, correctAnswers })
         .where(eq(gameSessions.id, id));
       
+      let friendChallengeFinished = false;
+      let friendChallengeWinnerId: string | null = null;  
+      let friendChallenge: typeof challenges.$inferSelect | undefined;  
+
       // Posodobimo rezultat igralca, če je igra del prijateljskega izziva
-      const [friendChallenge] = await tx
+      [friendChallenge] = await tx
         .select()
         .from(challenges)
         .where(
@@ -934,6 +967,9 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
             winnerId = friendChallenge.opponentId;
           }
         }
+
+        friendChallengeFinished = bothFinished;
+        friendChallengeWinnerId = winnerId;
 
         await tx
           .update(challenges)
@@ -971,6 +1007,30 @@ mixedGamesRouter.post("/:id/finish", async (req, res, next) => {
         correctAnswers,
         partialAnswers,
       );
+
+      // Preverimo dosežke zmagovalca prijateljskega izziva
+      if (friendChallengeFinished && friendChallengeWinnerId) {
+        const [winner] = await tx
+          .select({
+            level: users.level,
+          })
+          .from(users)
+          .where(eq(users.id, friendChallengeWinnerId))
+          .limit(1);
+
+        if (winner) {
+          const unlockedWinnerAchievements = await checkAchievements(
+            tx,
+            friendChallengeWinnerId,
+            winner.level,
+            getDailyDateKey(),
+          );
+
+          if (xp && friendChallengeWinnerId === session.userId) {
+            xp.unlockedAchievements.push(...unlockedWinnerAchievements);
+          }
+        }
+      }
 
       return {
         status: 200,
