@@ -6,6 +6,7 @@ import { countryGuessRouter } from "./routes/countryGuess.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
 import { gameModesRouter } from "./routes/gameModes.js";
 import { gamesRouter } from "./routes/games.js";
+import { mixedGamesRouter } from "./routes/mixedGames.js";
 import { questionsRouter } from "./routes/questions.js";
 import { meRouter } from "./routes/me.js";
 
@@ -19,6 +20,7 @@ app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/questions", questionsRouter);
 app.use("/api/games", gamesRouter);
+app.use("/api/mixed-games", mixedGamesRouter);
 app.use("/api/game-modes", gameModesRouter);
 app.use("/api/leaderboard", leaderboardRouter);
 app.use("/api/country-guess", countryGuessRouter);

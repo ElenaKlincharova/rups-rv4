@@ -1,6 +1,7 @@
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { Router } from "express";
-import { optionalAuth } from "../auth.js";
+import { optionalAuth, requireAuth } from "../auth.js";
+import { claimCompletedGame } from "../gameClaims.js";
 import { db } from "../db/index.js";
 import { countryGuessGames, countryGuessRounds, guessCountries } from "../db/schema.js";
 import { isAcceptedCountryName } from "../countryGuess.js";
@@ -107,6 +108,43 @@ const endRound = async (
 
 export const countryGuessRouter = Router();
 countryGuessRouter.use(optionalAuth);
+
+// Prevzame zaključeno guest igro Guess the Country
+countryGuessRouter.post("/games/:gameId/claim", requireAuth, async (req, res) => {
+  const gameIdParam = req.params.gameId;
+  const gameId = Array.isArray(gameIdParam) ? gameIdParam[0] : gameIdParam;
+  const userId = res.locals.userId as string;
+
+  if (
+    typeof gameId !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(gameId)
+  ) {
+    res.status(400).json({ error: "Neveljaven ID igre" });
+    return;
+  }
+
+  const result = await db.transaction(async (tx) => {
+    // Zaklenemo igro pred preverjanjem lastništva
+    const [game] = await tx
+      .select({
+        id: countryGuessGames.id,
+        userId: countryGuessGames.userId,
+        finishedAt: countryGuessGames.finishedAt,
+      })
+      .from(countryGuessGames)
+      .where(eq(countryGuessGames.id, gameId))
+      .for("update");
+
+    return claimCompletedGame(game, userId, async () => {
+      await tx
+        .update(countryGuessGames)
+        .set({ userId })
+        .where(eq(countryGuessGames.id, gameId));
+    });
+  });
+
+  res.status(result.status).json(result.body);
+});
 
 // Generira novo igro z naključnimi državami. Imena za odgovor ne pošlje, mapCountries pa frontend rabi za označevanje.
 countryGuessRouter.post("/games", async (_req, res) => {

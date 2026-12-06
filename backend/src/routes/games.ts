@@ -1,9 +1,10 @@
 import { eq, sql } from "drizzle-orm";
 import { Router } from "express";
 import { db } from "../db/index.js";
-import { optionalAuth } from "../auth.js";
+import { optionalAuth, requireAuth } from "../auth.js";
 import { gameSessionQuestions, gameSessions, questions, gameAnswers } from "../db/schema.js";
 import { findMapGameMode } from "../gameModes.js";
+import { claimCompletedGame } from "../gameClaims.js";
 
 const QUESTIONS_PER_GAME = 10;
 
@@ -148,4 +149,42 @@ gamesRouter.post("/:id/finish", async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+
+// Prevzame zaključeno guest igro in jo poveže s prijavljenim uporabnikom
+gamesRouter.post("/:id/claim", requireAuth, async (req, res) => {
+  const idParam = req.params.id;
+  const id = Array.isArray(idParam) ? idParam[0] : idParam;
+  const userId = res.locals.userId as string;
+
+  if (
+    typeof id !== "string" ||
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)
+  ) {
+    res.status(400).json({ error: "Neveljaven ID igralne seje" });
+    return;
+  }
+
+  const result = await db.transaction(async (tx) => {
+    // Zaklenemo igro, da dva uporabnika ne moreta hkrati prevzeti iste igre
+    const [session] = await tx
+      .select({
+        id: gameSessions.id,
+        userId: gameSessions.userId,
+        finishedAt: gameSessions.finishedAt,
+      })
+      .from(gameSessions)
+      .where(eq(gameSessions.id, id))
+      .for("update");
+
+    return claimCompletedGame(session, userId, async () => {
+      await tx
+        .update(gameSessions)
+        .set({ userId })
+        .where(eq(gameSessions.id, id));
+    });
+  });
+
+  res.status(result.status).json(result.body);
 });

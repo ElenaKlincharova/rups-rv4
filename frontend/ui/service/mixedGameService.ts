@@ -5,6 +5,12 @@ import {
   finishMockMixedGame,
   skipMockMixedQuestion,
 } from '../api/mockMixedGame';
+import {
+  checkApiMixedAnswer,
+  createApiMixedGame,
+  finishApiMixedGame,
+  skipApiMixedQuestion,
+} from '../api/apiMixedGameService';
 import type {
   CheckMixedAnswer,
   MixedAnswerFeedback,
@@ -12,17 +18,22 @@ import type {
   MixedGameResult,
 } from '../api/mixedTypes';
 
-// Strežnik za mešane vrste vprašanj (zemljevid, vpis, slika) še ne obstaja,
-// zato vse teče na mock podatkih. Ko bo API pripravljen, se tukaj zamenja
-// implementacija po vzoru questionsService.ts; ostali del aplikacije se ne spremeni.
-export const createMixedGame = (categoryId: number): Promise<MixedGame> => createMockMixedGame(categoryId);
+const HISTORICAL_LANDMARK_CATEGORY_ID = 4;
+const isApiGame = (gameId: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(gameId);
+
+export const createMixedGame = (categoryId: number): Promise<MixedGame> =>
+  categoryId === HISTORICAL_LANDMARK_CATEGORY_ID
+    ? createApiMixedGame('historical_landmarks')
+    : createMockMixedGame(categoryId);
 
 export const createDailyGame = (dateKey: string): Promise<MixedGame> => createMockDailyGame(dateKey);
 
 export const checkMixedAnswer = (answer: CheckMixedAnswer): Promise<MixedAnswerFeedback> =>
-  checkMockMixedAnswer(answer);
+  isApiGame(answer.gameId) ? checkApiMixedAnswer(answer) : checkMockMixedAnswer(answer);
 
 export const skipMixedQuestion = (round: { gameId: string; questionId: string }): Promise<MixedAnswerFeedback> =>
-  skipMockMixedQuestion(round);
+  isApiGame(round.gameId) ? skipApiMixedQuestion(round) : skipMockMixedQuestion(round);
 
-export const finishMixedGame = (gameId: string): Promise<MixedGameResult> => finishMockMixedGame(gameId);
+export const finishMixedGame = (gameId: string): Promise<MixedGameResult> =>
+  isApiGame(gameId) ? finishApiMixedGame(gameId) : finishMockMixedGame(gameId);

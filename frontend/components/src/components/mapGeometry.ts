@@ -12,7 +12,8 @@ const COUNTRY_NAME_ALIASES: Record<string, string | null> = {
   'Republic of Serbia': 'Serbia',
   'North Macedonia': 'Macedonia',
   'Bosnia and Herzegovina': 'Bosnia and Herz.',
-  'Northern Cyprus': 'N. Cyprus',
+  'Northern Cyprus': 'Turkish Republic of Northern Cyprus',
+  Czechia: 'Czech Republic',
   'Cyprus No Mans Area': null,
 };
 
