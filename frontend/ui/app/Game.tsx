@@ -676,6 +676,7 @@ function Game() {
             <div className={styles.startButton}>
               <GameButton
                 type="start"
+                ariaLabel={gameText.controls.start}
                 disabled={!isMapLoaded}
                 onClick={() => {
                   setIsHelpOpen(false);
