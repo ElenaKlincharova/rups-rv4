@@ -35,6 +35,7 @@ try {
           shape: sql`excluded.shape`,
           difficulty: sql`excluded.difficulty`,
           imageUrl: sql`excluded.image_url`,
+          imageAlt: sql`excluded.image_alt`,
         },
       });
 
