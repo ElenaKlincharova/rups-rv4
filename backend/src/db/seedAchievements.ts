@@ -1,0 +1,68 @@
+import type { NewAchievement } from "./schema.js";
+
+export const seedAchievements: NewAchievement[] = [
+  {
+    id: "geography_beginner",
+    name: "Geografski začetnik",
+    description: "Pravilno odgovori na 50 vprašanj.",
+    icon: "compass",
+    target: 50,
+    sortOrder: 1,
+  },
+  {
+    id: "world_expert",
+    name: "Poznavalec sveta",
+    description: "Pravilno odgovori na 100 vprašanj.",
+    icon: "compass",
+    target: 100,
+    sortOrder: 2,
+  },
+  {
+    id: "geography_master",
+    name: "Geografski mojster",
+    description: "Doseži vsaj 90-odstotno uspešnost pri najmanj 100 odgovorjenih vprašanjih.",
+    icon: "flag",
+    target: 90,
+    sortOrder: 3,
+  },
+  {
+    id: "loyal_explorer",
+    name: "Zvesti raziskovalec",
+    description: "Opravi 7 dnevnih izzivov.",
+    icon: "flame",
+    target: 7,
+    sortOrder: 4,
+  },
+  {
+    id: "competitor",
+    name: "Tekmovalec",
+    description: "Sodeluj v 10 prijateljskih izzivih.",
+    icon: "flag",
+    target: 10,
+    sortOrder: 5,
+  },
+  {
+    id: "continent_explorer",
+    name: "Raziskovalec celin",
+    description: "Uspešno zaključi igre na vseh celinah.",
+    icon: "compass",
+    target: 6,
+    sortOrder: 6,
+  },
+  {
+    id: "history_expert",
+    name: "Zgodovinski poznavalec",
+    description: "Pravilno odgovori na 25 vprašanj o zgodovinskih znamenitostih.",
+    icon: "drop",
+    target: 25,
+    sortOrder: 7,
+  },
+  {
+    id: "meridiani_master",
+    name: "Mojster Meridiani",
+    description: "Doseži 10. raven.",
+    icon: "flame",
+    target: 10,
+    sortOrder: 8,
+  },
+];
