@@ -188,6 +188,7 @@ mixedGamesRouter.post("/", async (req, res, next) => {
             answerType: questions.answerType,
             country: questions.country,
             imageUrl: questions.imageUrl,
+            imageAlt: questions.imageAlt
           })
           .from(dailyChallengeQuestions)
           .innerJoin(
