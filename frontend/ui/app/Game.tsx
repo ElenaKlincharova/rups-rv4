@@ -50,7 +50,7 @@ import {
 } from '@/service/mixedGameService';
 import type { MixedAnswerInput, MixedQuestion } from '@/api/mixedTypes';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
-import { DAILY_MODE, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import { DAILY_MODE, GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
 import { useGameModes } from './useGameModes';
 import { useAuth } from './AuthProvider';
 import { LEADERBOARD_CONTENT, leaderboardTabs, useLeaderboard } from './useLeaderboard';
@@ -119,6 +119,7 @@ function Game() {
   const checkingAnswer = useRef(false);
   const modeRequestId = useRef(0);
   const answerRequestId = useRef(0);
+  const profileLinkHandled = useRef(false);
   const [geojson] = useState(() => getBundledMapGeoData());
   const [isMapLoaded, setIsMapLoaded] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -632,6 +633,24 @@ function Game() {
     window.history.replaceState(null, '', window.location.pathname);
     if (!daily.record) void selectMode(DAILY_MODE);
   }, [daily.ready, daily.record]);
+
+  useEffect(() => {
+    if (profileLinkHandled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const linkedMode = GAME_MODES.find(({ id }) => String(id) === params.get('mode'));
+    const linkedContinent = CONTINENTS.find((option) => option === params.get('continent'));
+    if (!linkedMode && !linkedContinent) return;
+    profileLinkHandled.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (linkedMode) {
+      void selectMode(linkedMode);
+      return;
+    }
+    if (linkedContinent) {
+      setContinent(linkedContinent);
+      start();
+    }
+  }, []);
 
   useEffect(() => {
     mapRef.current?.highlightCountries(highlightedCountries);

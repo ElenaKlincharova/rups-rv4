@@ -208,3 +208,21 @@ export interface GameHistoryPage {
 
 export const CONTINENTS = ['europe', 'asia', 'africa', 'north-america', 'south-america', 'oceania'] as const;
 export type Continent = (typeof CONTINENTS)[number];
+
+export interface AreaToImprove {
+  id: string;
+  name: string;
+  accuracy: number;
+  questions: number;
+}
+
+export interface CategoryToImprove extends AreaToImprove {
+  gameModeId: number | null;
+}
+
+export interface AreasToImprove {
+  categories: CategoryToImprove[];
+  continents: AreaToImprove[];
+  minQuestions: number;
+  goodAccuracy: number;
+}

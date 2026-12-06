@@ -253,7 +253,7 @@ export const gameText = {
     },
     playFirstGame: 'Zaigraj prvo igro',
     jumpLabel: 'Razdelki profila',
-    jump: { level: 'Raven', history: 'Zgodovina', badges: 'Značke' },
+    jump: { level: 'Raven', improve: 'Izboljšave', history: 'Zgodovina', badges: 'Značke' },
     achievementEyebrow: 'NAPREDEK RAVNI IN ZNAČKA',
     achievement: (level: number, title: string, badge: string) =>
       `Raven ${level} (${title}) je dosežena, značka »${badge}« odklenjena!`,
@@ -281,6 +281,17 @@ export const gameText = {
     badgesTitle: 'Značke in dosežki',
     badgeUnlocked: 'Odklenjeno',
     badgeLocked: 'Zaklenjeno',
+    improveTitle: 'Kaj lahko izboljšaš',
+    improveCategories: 'Kategorije',
+    improveContinents: 'Celine',
+    improveEmpty: (minQuestions: number, goodAccuracy: number) =>
+      `Za zdaj ni predlogov. Prikažemo jih, ko imaš v kategoriji ali na celini vsaj ${minQuestions} vprašanj in uspešnost pod ${goodAccuracy} %.`,
+    improveQuestions: (count: number) =>
+      `${count} ${count % 100 === 1 ? 'vprašanje' : count % 100 === 2 ? 'vprašanji' : count % 100 === 3 || count % 100 === 4 ? 'vprašanja' : 'vprašanj'}`,
+    improvePlay: 'Vadi',
+    improvePlayLabel: (name: string) => `Vadi kategorijo ${name}`,
+    improveChoose: 'Izberi igro',
+    improveChooseLabel: (name: string) => `Izberi igro za celino ${name}`,
   },
   achievements: {
     levelUpEyebrow: 'NOVA RAVEN!',
