@@ -1,10 +1,17 @@
 import { useReducer } from "react";
 import type { QuestionFeedback } from "@meridiani/components";
 import { QuestionType, type CountryGuessQuestion, type LngLat, type Question } from "@/api/types";
-import { CATEGORY } from "@/api/mixedQuestionBank";
 import type { MixedQuestion } from "@/api/mixedTypes";
 import type { GameMapDisplay } from "@meridiani/components";
 import { gameText } from "./gameText";
+
+const CATEGORY = {
+  landmarks: 4,
+  geopolitics: 5,
+  pictures: 6,
+  rivers: 7,
+  mountains: 8,
+} as const;
 
 export const GAME_MODES = [
   {
@@ -116,7 +123,6 @@ export const GAME_MODES = [
   | { kind: "mixed"; categoryId: number }
 ))[];
 
-
 export const DAILY_MODE = {
   id: 100 as number,
   kind: "mixed",
@@ -125,7 +131,25 @@ export const DAILY_MODE = {
   display: { country: true },
 } satisfies { id: number; kind: "mixed"; categoryId: number; display: GameMapDisplay };
 
-export type GameMode = (typeof GAME_MODES)[number] | typeof DAILY_MODE;
+export const FRIEND_CHALLENGE_MODE = {
+  id: 101,
+  kind: "mixed",
+  categoryId: 0,
+  name: "Izziv med igralci",
+  description: "Isti nabor vprašanj kot tvoj nasprotnik.",
+  icon: "⚔️",
+  display: { country: true },
+} satisfies {
+  id: number;
+  kind: "mixed";
+  categoryId: number;
+  name: string;
+  description: string;
+  icon: string;
+  display: GameMapDisplay;
+};
+
+export type GameMode = (typeof GAME_MODES)[number] | typeof DAILY_MODE | typeof FRIEND_CHALLENGE_MODE;
 export type GamePhase = "ready" | "selecting" | "started" | "paused" | "completed";
 
 export type QuestionResult = {

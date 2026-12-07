@@ -58,8 +58,8 @@ export const formatLeaderboard = (
   }));
 };
 
-// Lestvica za Capital Cities in Countries and Regions
-const getMapLeaderboard = async (
+// Map and mixed-game scores are both stored in game_sessions.
+const getGameSessionLeaderboard = async (
   gameMode: string,
   period: LeaderboardPeriod,
   currentUserId?: string,
@@ -189,7 +189,7 @@ leaderboardRouter.get("/", async (req, res) => {
 
   switch (mode.kind) {
     case "map":
-      leaderboard = await getMapLeaderboard(
+      leaderboard = await getGameSessionLeaderboard(
         mode.slug,
         period,
         currentUserId,
@@ -203,10 +203,12 @@ leaderboardRouter.get("/", async (req, res) => {
       );
       break;
 
-    // Mešani načini še nimajo backend
-    // shranjevanja rezultatov, zato za zdaj vrnemo prazno lestvico
     case "mixed":
-      leaderboard = [];
+      leaderboard = await getGameSessionLeaderboard(
+        mode.slug,
+        period,
+        currentUserId,
+      );
       break;
   }
 

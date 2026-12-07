@@ -2,9 +2,19 @@ import { useEffect, useState } from 'react';
 import { getGameModes } from '@/service/gameModesService';
 import { GAME_MODES, type GameMode } from './useGame';
 
+type GameModesState = {
+  modes: GameMode[];
+  isLoading: boolean;
+  error: string | null;
+};
+
 // Katere načine igre aplikacija ponuja in v kakšnem vrstnem redu, določa backend.
-export function useGameModes(): GameMode[] {
-  const [modes, setModes] = useState<GameMode[]>(GAME_MODES);
+export function useGameModes(): GameModesState {
+  const [state, setState] = useState<GameModesState>({
+    modes: [],
+    isLoading: true,
+    error: null,
+  });
 
   useEffect(() => {
     let active = true;
@@ -12,16 +22,22 @@ export function useGameModes(): GameMode[] {
     void getGameModes()
       .then((available) => {
         if (!active) return;
-        setModes(
-          available.flatMap(({ id, kind }) => {
+        setState({
+          modes: available.flatMap(({ id, kind }) => {
             const mode = GAME_MODES.find((known) => known.id === id && known.kind === kind);
             return mode ? [mode] : [];
           }),
-        );
+          isLoading: false,
+          error: null,
+        });
       })
       .catch((error: unknown) => {
-        // Brez povezave z API-jem ostane seznam iz GAME_MODES, da se igra še vedno lahko začne
-        console.warn('Načinov igre ni bilo mogoče naložiti', error);
+        if (!active) return;
+        setState({
+          modes: [],
+          isLoading: false,
+          error: error instanceof Error ? error.message : 'Načinov igre ni bilo mogoče naložiti.',
+        });
       });
 
     return () => {
@@ -29,5 +45,5 @@ export function useGameModes(): GameMode[] {
     };
   }, []);
 
-  return modes;
+  return state;
 }

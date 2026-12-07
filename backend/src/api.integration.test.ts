@@ -42,8 +42,8 @@ describe.skipIf(!TEST_DATABASE_URL)("API: igra, odgovori, zaključek in lestvica
     return body.token as string;
   };
 
-  const createGame = async (token?: string) => {
-    const { status, body } = await request("POST", "/games", { type: "cities" }, token);
+  const createGame = async (token?: string, type = "cities") => {
+    const { status, body } = await request("POST", "/games", { type }, token);
     expect(status).toBe(201);
     return { id: body.id as string, questions: body.questions as MapQuestion[] };
   };
@@ -53,13 +53,13 @@ describe.skipIf(!TEST_DATABASE_URL)("API: igra, odgovori, zaključek in lestvica
     return { lng: Number(row.lng), lat: Number(row.lat) };
   };
 
-  const playGame = async (token: string | undefined, exact: number) => {
-    const game = await createGame(token);
+  const playGame = async (token: string | undefined, exact: number, type = "cities") => {
+    const game = await createGame(token, type);
     let expectedPoints = 0;
     for (const [index, question] of game.questions.entries()) {
       const location = await correctLocation(question.id);
       const answer = index < exact ? location : { lng: location.lng > 0 ? location.lng - 170 : location.lng + 170, lat: -location.lat };
-      const { status, body } = await request("POST", "/questions/check", { gameId: game.id, questionId: question.id, answer });
+      const { status, body } = await request("POST", "/questions/check", { gameId: game.id, questionId: question.id, answer }, token);
       expect(status).toBe(200);
       expectedPoints += body.points as number;
     }
@@ -116,6 +116,28 @@ describe.skipIf(!TEST_DATABASE_URL)("API: igra, odgovori, zaključek in lestvica
     it("zavrne neznan način igre", async () => {
       const { status } = await request("POST", "/games", { type: "ne-obstaja" });
       expect(status).toBe(400);
+    });
+
+    it("filters map questions by continent and rejects incomplete games", async () => {
+      const europeGame = await request("POST", "/games", {
+        type: "cities",
+        continent: "europe",
+      });
+      expect(europeGame.status).toBe(201);
+
+      const continents = await sql(
+        `SELECT DISTINCT q.continent FROM game_session_questions gsq
+         JOIN questions q ON q.id = gsq.question_id WHERE gsq.game_id = $1`,
+        [europeGame.body.id],
+      );
+      expect(continents).toEqual([{ continent: "europe" }]);
+
+      const tooSmall = await request("POST", "/games", {
+        type: "basins",
+        continent: "europe",
+      });
+      expect(tooSmall.status).toBe(404);
+      expect(tooSmall.body.error).toBe("Za izbrano celino v tem načinu igre še ni dovolj vprašanj");
     });
   });
 
@@ -192,6 +214,18 @@ describe.skipIf(!TEST_DATABASE_URL)("API: igra, odgovori, zaključek in lestvica
       expect(session.total_points).toBe(totalPoints);
       expect(session.correct_answers).toBe(3);
       expect(session.finished_at).not.toBeNull();
+    });
+
+    describe("statistika profila", () => {
+      it("does not multiply total points by the number of questions", async () => {
+        const token = await register("statistika_tocna");
+        await playGame(token, 10, "major_cities");
+
+        const { status, body } = await request("GET", "/me/stats", undefined, token);
+        expect(status).toBe(200);
+        expect((body.totals as Json).accuracy).toBe(100);
+        expect((body.totals as Json).totalPoints).toBe(10_000);
+      });
     });
 
     it("zaključene igre ni mogoče zaključiti ponovno ali vanjo odgovarjati", async () => {
@@ -272,6 +306,44 @@ describe.skipIf(!TEST_DATABASE_URL)("API: igra, odgovori, zaključek in lestvica
     it("zavrne neveljavno obdobje", async () => {
       const { status } = await request("GET", "/leaderboard?gameModeId=1&period=monthly");
       expect(status).toBe(400);
+    });
+
+    it("includes finished mixed-game results in their category leaderboard", async () => {
+      const token = await register("lestvica_znamenitosti");
+      const [mode] = await sql(
+        "SELECT id FROM game_modes WHERE slug = $1 AND kind = 'mixed'",
+        ["historical_landmarks"],
+      );
+      expect(mode).toBeDefined();
+
+      const game = await request(
+        "POST",
+        "/mixed-games",
+        { slug: "historical_landmarks" },
+        token,
+      );
+      expect(game.status).toBe(201);
+
+      const finish = await request(
+        "POST",
+        `/mixed-games/${game.body.id}/finish`,
+        undefined,
+        token,
+      );
+      expect(finish.status).toBe(200);
+
+      const leaderboard = await request(
+        "GET",
+        `/leaderboard?gameModeId=${mode.id}`,
+        undefined,
+        token,
+      );
+      expect(leaderboard.status).toBe(200);
+      expect(leaderboard.body).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ name: "lestvica_znamenitosti", score: 0 }),
+        ]),
+      );
     });
   });
 });

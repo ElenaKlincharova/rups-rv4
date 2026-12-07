@@ -1,9 +1,10 @@
 # Meridiani UI
 
 The Next.js app uses the shared `@meridiani/components` library for the map and
-game interface. Questions, answer checks, map data, and leaderboard entries are
-loaded through the services in `api/`. The MapLibre worker is copied from its
-package into `public/` automatically before development, build, and start.
+game interface. Questions, answer checks, profiles, rankings, and other
+dynamic data are loaded through the backend API. The world GeoJSON is a bundled
+static asset. The MapLibre worker is copied from its package into `public/`
+automatically before development, build, and start.
 
 ## Run locally
 
@@ -42,10 +43,6 @@ The source ZIP used has SHA-256
 `5FED433373581FA648920435F937D95F2D3C0200E067409C6478DCDF1B853139`.
 Keep country names compatible with the map-highlighting aliases in
 `components/src/components/mapGeometry.ts` when updating the dataset.
-The mock country-guess mode uses the same 242 map-feature names, Slovenian
-answers, and accepted aliases as the backend. Its translations are based on Unicode CLDR 49.0.0;
-the Unicode License V3 notice is in
-[UNICODE-CLDR-LICENSE.txt](../../UNICODE-CLDR-LICENSE.txt).
 
 Use `setGlobalApiHeaders` from `api/api.ts` to configure headers at runtime.
 They are merged into every API request; request-specific headers override
@@ -71,12 +68,10 @@ import { addAuthorization } from './api/api';
 addAuthorization(runtimeConfig.accessToken);
 ```
 
-To use built-in sample questions, answer checking, and leaderboard instead of
-the live gameplay API, set `NEXT_PUBLIC_USE_MOCK_QUESTIONS=true` in
-`frontend/ui/.env.local`. Restart the development server after changing it.
-Historical landmarks, geopolitics, image recognition, rivers, and mountains use the backend mixed-game API in
-`mixedGameService.ts`; other mixed categories and the daily game still use their
-mock implementation.
+All game content and results require the backend; there is no mock-data
+fallback. Empty API results are presented as empty states, while API failures
+are surfaced to the user. Configure `NEXT_PUBLIC_API_URL` in
+`frontend/ui/.env.local` if the API is not available at `/api`.
 
 ## Validate
 

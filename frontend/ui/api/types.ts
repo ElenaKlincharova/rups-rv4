@@ -38,7 +38,7 @@ export interface LeaderboardEntry {
   rank: number;
 }
 
-export type BadgeIcon = 'compass' | 'flame' | 'drop' | 'flag';
+export type BadgeIcon = 'compass' | 'flame' | 'drop' | 'flag' | 'trophy';
 
 export interface ProfileLevel {
   level: number;
@@ -98,7 +98,6 @@ export interface ProfileStats {
   trend: ProfileTrendPoint[];
   categories: ProfileMetric[];
   continents: ProfileMetric[];
-  history: ProfileHistoryEntry[];
   badges: ProfileBadge[];
   recentAchievement?: ProfileAchievement;
 }
