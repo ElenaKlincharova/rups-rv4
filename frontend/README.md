@@ -22,11 +22,10 @@ npm run ui
 
 .env.local
 ```bash
-NEXT_PUBLIC_USE_MOCK_QUESTIONS=false
 NEXT_PUBLIC_API_URL=http://localhost:8080/api
 ```
 
-Vprašanja pridejo iz API-ja, zato mora teči backend (navodila so v [backend/README.md](../backend/README.md)). Aplikacija uporablja vdelan zemljevid sveta iz `ui/api/world.geo.json`; endpoint `/geojson` ni potreben. Brez backenda nastavi `NEXT_PUBLIC_USE_MOCK_QUESTIONS=true`.
+Vprašanja, odgovori in drugi dinamični podatki pridejo iz API-ja, zato mora teči backend (navodila so v [backend/README.md](../backend/README.md)). Aplikacija uporablja vdelan zemljevid sveta iz `ui/api/world.geo.json`; endpoint `/geojson` ni potreben. Aplikacija ne uporablja nadomestnih mock podatkov, ko backend ni dosegljiv.
 
 Nato odpri [http://localhost:3000](http://localhost:3000).
 

@@ -53,7 +53,7 @@ const Y_TICKS = [60, 75, 90];
 const yPercent = (value: number) => ((Math.min(Y_MAX, Math.max(Y_MIN, value)) - Y_MIN) / (Y_MAX - Y_MIN)) * 100;
 
 export function TrendChart({ points }: { points: ProfileTrendPoint[] }) {
-  if (points.length < 2) return null;
+  if (points.length < 2) return <p className={styles.empty}>{text.trendEmpty}</p>;
   const last = points.length - 1;
   const xPercent = (index: number) => (index / last) * 100;
   const line = points.map(({ accuracy }, index) => `${xPercent(index)},${100 - yPercent(accuracy)}`).join(' ');
@@ -88,6 +88,8 @@ export function TrendChart({ points }: { points: ProfileTrendPoint[] }) {
 }
 
 export function BarList({ items }: { items: ProfileMetric[] }) {
+  if (items.length === 0) return <p className={styles.empty}>{text.categoriesEmpty}</p>;
+
   return (
     <ul className={styles.bars}>
       {items.map(({ id, name, accuracy }) => (
@@ -106,6 +108,8 @@ export function BarList({ items }: { items: ProfileMetric[] }) {
 }
 
 export function ContinentGrid({ items }: { items: ProfileMetric[] }) {
+  if (items.length === 0) return <p className={styles.empty}>{text.continentsEmpty}</p>;
+
   return (
     <ul className={styles.continents}>
       {items.map(({ id, name, accuracy }) => (
@@ -157,6 +161,8 @@ export function HistoryTable({ entries }: { entries: ProfileHistoryEntry[] }) {
 }
 
 export function BadgeGrid({ badges }: { badges: ProfileBadge[] }) {
+  if (badges.length === 0) return <p className={styles.empty}>{text.badgesEmpty}</p>;
+
   return (
     <ul className={styles.badges}>
       {badges.map(({ id, name, description, unlocked, icon, progress }) => (

@@ -231,8 +231,48 @@ challengesRouter.get("/", async (req, res, next) => {
       }
     }
 
+    const challengeIds = result.map((challenge) => challenge.id);
+    const participantIds = [
+      ...new Set(
+        result.flatMap((challenge) => [
+          challenge.challengerId,
+          challenge.opponentId,
+        ]),
+      ),
+    ];
+    const [participants, questionCounts] = challengeIds.length
+      ? await Promise.all([
+          db
+            .select({
+              id: users.id,
+              username: users.username,
+            })
+            .from(users)
+            .where(inArray(users.id, participantIds)),
+          db
+            .select({
+              challengeId: challengeQuestions.challengeId,
+              count: sql<number>`COUNT(*)::int`,
+            })
+            .from(challengeQuestions)
+            .where(inArray(challengeQuestions.challengeId, challengeIds))
+            .groupBy(challengeQuestions.challengeId),
+        ])
+      : [[], []];
+    const usernameById = new Map(
+      participants.map((participant) => [participant.id, participant.username]),
+    );
+    const questionCountById = new Map(
+      questionCounts.map((count) => [count.challengeId, Number(count.count)]),
+    );
+
     return res.json({
-      challenges: result,
+      challenges: result.map((challenge) => ({
+        ...challenge,
+        challengerUsername: usernameById.get(challenge.challengerId) ?? "",
+        opponentUsername: usernameById.get(challenge.opponentId) ?? "",
+        questionCount: questionCountById.get(challenge.id) ?? 0,
+      })),
     });
   } catch (error) {
     return next(error);

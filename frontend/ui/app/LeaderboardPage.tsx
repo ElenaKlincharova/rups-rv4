@@ -11,7 +11,7 @@ import styles from './pages.module.css';
 export default function LeaderboardPage() {
   const { user } = useAuth();
   const leaderboard = useLeaderboard(user?.id);
-  const gameModes = useGameModes();
+  const { modes: gameModes } = useGameModes();
 
   return (
     <div className={styles.leaderboardSlot}>

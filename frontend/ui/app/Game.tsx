@@ -48,9 +48,18 @@ import {
   finishMixedGame,
   skipMixedQuestion,
 } from '@/service/mixedGameService';
+import { startChallenge } from '@/service/challengeService';
 import type { MixedAnswerInput, MixedQuestion } from '@/api/mixedTypes';
 import { formatCoordinates, formatPlaceName, formatTime, gameText } from './gameText';
-import { DAILY_MODE, GAME_MODES, type GameMode, type GamePhase, type QuestionResult, useGame } from './useGame';
+import {
+  DAILY_MODE,
+  FRIEND_CHALLENGE_MODE,
+  GAME_MODES,
+  type GameMode,
+  type GamePhase,
+  type QuestionResult,
+  useGame,
+} from './useGame';
 import { useGameModes } from './useGameModes';
 import { useAuth } from './AuthProvider';
 import { LEADERBOARD_CONTENT, leaderboardTabs, useLeaderboard } from './useLeaderboard';
@@ -62,7 +71,6 @@ import { useAchievements } from './useAchievements';
 import GuestSavePrompt from './GuestSavePrompt';
 import QuestionStage from './QuestionStage';
 import DailyHomeCard from './DailyHomeCard';
-import { readDailyRecord, saveDailyRecord, todayKey } from './dailyStorage';
 import { useDailyStatus } from './useDailyStatus';
 import styles from './page.module.css';
 import { CONTINENTS, type Continent } from '@/api/types';
@@ -110,9 +118,11 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 function Game() {
   const [game, dispatch] = useGame();
   const auth = useAuth();
-  const daily = useDailyStatus();
+  const daily = useDailyStatus(auth.user?.id);
   const refreshDaily = daily.refresh;
   const dailyAutoStarted = useRef(false);
+  const challengeAutoStarted = useRef(false);
+  const challengeAuthPrompted = useRef(false);
   const currentPlayer = auth.user?.username ?? gameText.playerName;
   const mapRef = useRef<GameMapRefHandle>(null);
   const selectedMarker = useRef<Marker | null>(null);
@@ -128,7 +138,7 @@ function Game() {
   const leaderboard = useLeaderboard(auth.user?.id);
   const currentGameId = game.mixedGameId ?? game.mapGameId ?? game.countryGuessGameId;
   const achievements = useAchievements(auth.user?.id, currentGameId, game.phase);
-  const gameModes = useGameModes();
+  const { modes: gameModes, isLoading: isLoadingModes, error: modesError } = useGameModes();
   const gameState = game.phase;
   const display = game.activeMode?.display ?? DEFAULT_DISPLAY;
   const currentQuestion = game.questions[game.questionIndex];
@@ -158,7 +168,7 @@ function Game() {
           ? gameText.feedback.partialWithName
           : gameText.feedback.revealedName
       : undefined;
-  const notices = [leaderboard.error, game.error].filter(
+  const notices = [leaderboard.error, game.error, daily.error].filter(
     (notice): notice is string => notice !== null,
   );
 
@@ -222,7 +232,7 @@ function Game() {
       const mixedGame =
         mode.kind === 'mixed'
           ? mode.id === DAILY_MODE.id
-            ? await createDailyGame(todayKey())
+            ? await createDailyGame()
             : await createMixedGame(mode.categoryId, continent)
           : null;
       const questions = countryGuessGame?.questions ?? questionGame?.questions ?? mixedGame?.questions ?? [];
@@ -613,16 +623,8 @@ function Game() {
   }, [isCountryGuessRunning, dispatch]);
 
   useEffect(() => {
-    if (!isQuizComplete || game.activeMode?.id !== DAILY_MODE.id) return;
-    const dateKey = todayKey();
-    if (readDailyRecord(dateKey)) return;
-    saveDailyRecord(dateKey, {
-      points: game.points,
-      correct: game.correctAnswers,
-      total: game.questions.length,
-    });
-    refreshDaily();
-  }, [isQuizComplete, game.activeMode, game.points, game.correctAnswers, game.questions.length, refreshDaily]);
+    if (isQuizComplete && game.activeMode?.id === DAILY_MODE.id) refreshDaily();
+  }, [isQuizComplete, game.activeMode, refreshDaily]);
 
   // Povezava /?daily=1 s strani dnevnega izziva takoj zažene današnji izziv
   useEffect(() => {
@@ -631,8 +633,53 @@ function Game() {
     if (!params.has('daily')) return;
     dailyAutoStarted.current = true;
     window.history.replaceState(null, '', window.location.pathname);
-    if (!daily.record) void selectMode(DAILY_MODE);
-  }, [daily.ready, daily.record]);
+    if (!daily.alreadyPlayed) void selectMode(DAILY_MODE);
+  }, [daily.ready, daily.alreadyPlayed]);
+
+  useEffect(() => {
+    if (challengeAutoStarted.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const challengeId = params.get('challenge');
+    if (!challengeId) return;
+
+    if (!auth.user) {
+      if (!challengeAuthPrompted.current) {
+        challengeAuthPrompted.current = true;
+        auth.openAuthDialog();
+      }
+      return;
+    }
+
+    challengeAutoStarted.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    const requestId = ++modeRequestId.current;
+    dispatch({ type: 'reset', phase: 'selecting' });
+    dispatch({ type: 'loading', modeId: FRIEND_CHALLENGE_MODE.id });
+
+    void startChallenge(challengeId)
+      .then((challengeGame) => {
+        if (requestId !== modeRequestId.current) return;
+        dispatch({
+          type: 'modeLoaded',
+          mode: FRIEND_CHALLENGE_MODE,
+          questions: challengeGame.questions,
+          mixedGameId: challengeGame.id,
+        });
+      })
+      .catch((error: unknown) => {
+        if (requestId === modeRequestId.current) {
+          dispatch({
+            type: 'error',
+            message: gameText.errors.loadQuestions(errorMessage(error)),
+          });
+        }
+      })
+      .finally(() => {
+        if (requestId === modeRequestId.current) {
+          dispatch({ type: 'loading', modeId: null });
+        }
+      });
+  }, [auth.user, auth.openAuthDialog, dispatch]);
 
   useEffect(() => {
     if (profileLinkHandled.current) return;
@@ -755,6 +802,7 @@ function Game() {
           <DailyHomeCard
             dateKey={daily.dateKey}
             record={daily.record}
+            alreadyPlayed={daily.alreadyPlayed}
             remainingMs={daily.remainingMs}
             isLoading={game.loadingModeId === DAILY_MODE.id}
             onStart={() => void selectMode(DAILY_MODE)}
@@ -865,9 +913,20 @@ function Game() {
             <GameButton type="back" label={gameText.resultsNav.backToMap} hover onClick={back} />
           </FloatingPanel>
           <FloatingPanel position="top-right" priority="high">
-            <Link href={game.activeMode?.id === DAILY_MODE.id ? '/daily' : '/leaderboard'} className={styles.pillLink}>
+            <Link
+              href={
+                game.activeMode?.id === DAILY_MODE.id || game.activeMode?.id === FRIEND_CHALLENGE_MODE.id
+                  ? '/daily'
+                  : '/leaderboard'
+              }
+              className={styles.pillLink}
+            >
               <LeaderboardIcon />
-              {game.activeMode?.id === DAILY_MODE.id ? gameText.resultsNav.dailyRanking : gameText.resultsNav.classLeaderboard}
+              {game.activeMode?.id === DAILY_MODE.id
+                ? gameText.resultsNav.dailyRanking
+                : game.activeMode?.id === FRIEND_CHALLENGE_MODE.id
+                  ? gameText.dailyPage.duels.title
+                  : gameText.resultsNav.classLeaderboard}
             </Link>
           </FloatingPanel>
         </>
@@ -926,6 +985,17 @@ function Game() {
           <p className={styles.menuNotice} role="alert">
             {game.error}
           </p>
+        )}
+        {!game.activeMode && modesError && (
+          <p className={styles.menuNotice} role="alert">
+            {modesError}
+          </p>
+        )}
+        {!game.activeMode && isLoadingModes && (
+          <AppLoadingSpinner label={gameText.modes.loadingAction} />
+        )}
+        {!game.activeMode && !isLoadingModes && !modesError && gameModes.length === 0 && (
+          <p className={styles.menuNotice}>{gameText.modes.emptyState}</p>
         )}
         
         {!game.activeMode &&

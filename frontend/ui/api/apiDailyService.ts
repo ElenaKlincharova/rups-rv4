@@ -1,23 +1,77 @@
 import { requestJson } from './api';
 import type { DailyRanking } from './types';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null;
+export interface DailyChallengeStatus {
+  date: string;
+  alreadyPlayed: boolean;
+  attempt: {
+    score: number | null;
+    correctAnswers: number | null;
+    finishedAt: string | null;
+  } | null;
+  questionCount: number;
+}
 
-const isEntry = (value: unknown) =>
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isNullableNumber = (value: unknown): value is number | null =>
+  value === null || isNumber(value);
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+type DailyAttempt = DailyChallengeStatus['attempt'];
+
+const isDailyAttempt = (value: unknown): value is NonNullable<DailyAttempt> =>
   isRecord(value) &&
-  typeof value.rank === 'number' &&
+  isNullableNumber(value.score) &&
+  isNullableNumber(value.correctAnswers) &&
+  (typeof value.finishedAt === 'string' || value.finishedAt === null);
+
+export const getDailyChallengeStatus = async (): Promise<DailyChallengeStatus> => {
+  const data = await requestJson('/mixed-games/daily');
+
+  if (
+    !isRecord(data) ||
+    typeof data.date !== 'string' ||
+    typeof data.alreadyPlayed !== 'boolean' ||
+    !Array.isArray(data.questions) ||
+    !data.questions.every(
+      (question) =>
+        isRecord(question) &&
+        typeof question.id === 'string' &&
+        typeof question.prompt === 'string' &&
+        typeof question.hint === 'string',
+    ) ||
+    !(data.attempt === null || isDailyAttempt(data.attempt))
+  ) {
+    throw new TypeError('Invalid daily challenge status returned by the API');
+  }
+
+  const attempt = data.attempt === null ? null : data.attempt;
+  return {
+    date: data.date,
+    alreadyPlayed: data.alreadyPlayed,
+    attempt,
+    questionCount: data.questions.length,
+  };
+};
+
+const isEntry = (value: unknown): value is DailyRanking['entries'][number] =>
+  isRecord(value) &&
+  isNumber(value.rank) &&
   typeof value.username === 'string' &&
-  typeof value.score === 'number' &&
-  typeof value.correctAnswers === 'number' &&
+  isNumber(value.score) &&
+  isNumber(value.correctAnswers) &&
   typeof value.isMe === 'boolean';
 
-const isMe = (value: unknown) =>
+const isMe = (value: unknown): value is DailyRanking['me'] =>
   value === null ||
   (isRecord(value) &&
-    typeof value.rank === 'number' &&
-    typeof value.score === 'number' &&
-    typeof value.correctAnswers === 'number');
+    isNumber(value.rank) &&
+    isNumber(value.score) &&
+    isNumber(value.correctAnswers));
 
 export const getDailyRanking = async (): Promise<DailyRanking> => {
   const data = await requestJson('/daily/ranking');
@@ -25,8 +79,8 @@ export const getDailyRanking = async (): Promise<DailyRanking> => {
   if (
     !isRecord(data) ||
     typeof data.date !== 'string' ||
-    typeof data.questionCount !== 'number' ||
-    typeof data.participants !== 'number' ||
+    !isNumber(data.questionCount) ||
+    !isNumber(data.participants) ||
     !Array.isArray(data.entries) ||
     !data.entries.every(isEntry) ||
     !isMe(data.me)
@@ -34,5 +88,11 @@ export const getDailyRanking = async (): Promise<DailyRanking> => {
     throw new TypeError('Invalid daily ranking returned by the API');
   }
 
-  return data as unknown as DailyRanking;
+  return {
+    date: data.date,
+    questionCount: data.questionCount,
+    participants: data.participants,
+    entries: data.entries,
+    me: data.me,
+  };
 };

@@ -1,18 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
-import { getDailyClassOverview, getDailyRanking } from '@/service/dailyService';
-import type {
-  DailyClassOverview,
-  FinishedChallenge,
-  ReceivedChallenge,
-  SentChallenge,
-} from '@/api/mockDaily';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import { getDailyRanking } from '@/service/dailyService';
+import type { ChallengeSummary } from '@/api/apiChallengeService';
+import {
+  acceptChallenge,
+  createChallenge,
+  declineChallenge,
+  getChallenges,
+} from '@/service/challengeService';
 import { challengeNumber } from './dailyStorage';
-import { formatAgo, formatCountdown, formatPoints, gameText } from './gameText';
+import { formatCountdown, formatPoints, gameText } from './gameText';
 import { useDailyStatus } from './useDailyStatus';
-import { GAME_MODES } from './useGame';
 import styles from './DailyChallenge.module.css';
 import type { DailyRanking, DailyRankingEntry } from '@/api/types';
 import { useAuth } from './AuthProvider';
@@ -28,33 +29,62 @@ const SwordsIcon = () => (
 
 export default function DailyChallenge() {
   const text = gameText.dailyPage;
-  const daily = useDailyStatus();
   const auth = useAuth();
-  const [overview, setOverview] = useState<DailyClassOverview | null>(null);
-  const [received, setReceived] = useState<ReceivedChallenge[]>([]);
-  const [sent, setSent] = useState<SentChallenge[]>([]);
-  const [finished, setFinished] = useState<FinishedChallenge[]>([]);
-  const [acceptedIds, setAcceptedIds] = useState<string[]>([]);
+  const userId = auth.user?.id;
+  const daily = useDailyStatus(userId);
+  const [challenges, setChallenges] = useState<ChallengeSummary[]>([]);
+  const [challengesLoading, setChallengesLoading] = useState(true);
+  const [challengeError, setChallengeError] = useState<string | null>(null);
+  const [busyChallengeId, setBusyChallengeId] = useState<string | null>(null);
+  const [isSubmittingChallenge, setIsSubmittingChallenge] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [opponent, setOpponent] = useState('');
-  const [category, setCategory] = useState<string>(GAME_MODES[0].name);
   const [ranking, setRanking] = useState<DailyRanking | null>(null);
   const [rankingError, setRankingError] = useState<string | null>(null);
 
+  const loadChallenges = useCallback(async () => {
+    if (!userId) {
+      setChallenges([]);
+      setChallengesLoading(false);
+      setChallengeError(null);
+      return;
+    }
+
+    setChallengesLoading(true);
+    try {
+      setChallenges(await getChallenges());
+      setChallengeError(null);
+    } catch (error) {
+      setChallengeError(error instanceof Error ? error.message : gameText.errors.unknown);
+    } finally {
+      setChallengesLoading(false);
+    }
+  }, [userId]);
+
   useEffect(() => {
-    let isCurrent = true;
-    void getDailyClassOverview().then((data) => {
-      if (!isCurrent) return;
-      setOverview(data);
-      setReceived(data.received);
-      setSent(data.sent);
-      setFinished(data.finished);
-      setOpponent(data.results[0]?.name ?? '');
-    });
+    if (!userId) return;
+    let active = true;
+
+    getChallenges()
+      .then((data) => {
+        if (active) {
+          setChallenges(data);
+          setChallengeError(null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setChallengeError(error instanceof Error ? error.message : gameText.errors.unknown);
+        }
+      })
+      .finally(() => {
+        if (active) setChallengesLoading(false);
+      });
+
     return () => {
-      isCurrent = false;
+      active = false;
     };
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -84,14 +114,56 @@ export default function DailyChallenge() {
     return [...ranking.entries, { ...me, username: auth.user.username, isMe: true }];
   }, [ranking, auth.user]);
 
-  const sendChallenge = () => {
-    if (!opponent) return;
-    setSent((current) => [
-      { id: `s${Date.now()}`, to: opponent, category, myPoints: null },
-      ...current,
-    ]);
-    setIsFormOpen(false);
+  const received = useMemo(
+    () => challenges.filter((challenge) => challenge.opponentId === userId && (challenge.status === 'pending' || challenge.status === 'accepted')),
+    [challenges, userId],
+  );
+  const sent = useMemo(
+    () => challenges.filter((challenge) => challenge.challengerId === userId && (challenge.status === 'pending' || challenge.status === 'accepted')),
+    [challenges, userId],
+  );
+  const finished = useMemo(
+    () => challenges.filter((challenge) => challenge.status === 'finished'),
+    [challenges],
+  );
+
+  const submitChallenge = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const username = opponent.trim();
+    if (!username || !userId) return;
+
+    setIsSubmittingChallenge(true);
+    setChallengeError(null);
+    try {
+      await createChallenge(username);
+      setOpponent('');
+      setIsFormOpen(false);
+      await loadChallenges();
+    } catch (error) {
+      setChallengeError(error instanceof Error ? error.message : gameText.errors.unknown);
+    } finally {
+      setIsSubmittingChallenge(false);
+    }
   };
+
+  const respondToChallenge = async (
+    challengeId: string,
+    action: typeof acceptChallenge | typeof declineChallenge,
+  ) => {
+    setBusyChallengeId(challengeId);
+    setChallengeError(null);
+    try {
+      await action(challengeId);
+      await loadChallenges();
+    } catch (error) {
+      setChallengeError(error instanceof Error ? error.message : gameText.errors.unknown);
+    } finally {
+      setBusyChallengeId(null);
+    }
+  };
+
+  const createdAtLabel = (createdAt: string) =>
+    new Date(createdAt).toLocaleString('sl-SI', { dateStyle: 'medium', timeStyle: 'short' });
 
   const duels = text.duels;
   const countdown = daily.remainingMs === null ? '--:--:--' : formatCountdown(daily.remainingMs);
@@ -105,8 +177,8 @@ export default function DailyChallenge() {
               {daily.ready ? text.numberLabel(challengeNumber(daily.dateKey)) : text.eyebrow}
             </span>
             {daily.ready && (
-              <span className={record ? styles.badgeSuccess : styles.badgeInfo}>
-                {record ? text.playedBadge : text.availableBadge}
+              <span className={daily.alreadyPlayed ? styles.badgeSuccess : styles.badgeInfo}>
+                {daily.alreadyPlayed ? text.playedBadge : text.availableBadge}
               </span>
             )}
           </p>
@@ -121,13 +193,14 @@ export default function DailyChallenge() {
           </div>
           <div className={styles.scoreMain}>
             <span className={styles.bigScore}>
-              {record ? formatPoints(record.points) : text.unplayedSummary(QUESTIONS_PER_DAY)}
+              {record ? formatPoints(record.points) : daily.alreadyPlayed ? '—' : text.unplayedSummary(QUESTIONS_PER_DAY)}
             </span>
             {record && ranking?.me && (
               <span className={styles.rank}>{text.rankOf(ranking.me.rank, ranking.participants)}</span>
             )}
           </div>
-          {!record && daily.ready && (
+          {!record && daily.alreadyPlayed && <p className={styles.placeholder}>{text.alreadyPlayed}</p>}
+          {!record && daily.ready && !daily.alreadyPlayed && (
             <Link href="/?daily=1" className={styles.primaryLink}>
               {text.startAction}
             </Link>
@@ -140,6 +213,7 @@ export default function DailyChallenge() {
           </div>
         </div>
       </section>
+      {daily.error && <p className={styles.placeholder} role="alert">{daily.error}</p>}
 
       <section aria-labelledby="daily-comparison">
         <div className={styles.sectionHead}>
@@ -204,39 +278,37 @@ export default function DailyChallenge() {
             type="button"
             className={styles.sendButton}
             aria-expanded={isFormOpen}
-            onClick={() => setIsFormOpen((open) => !open)}
+            onClick={() => {
+              if (!userId) {
+                auth.openAuthDialog();
+                return;
+              }
+              setIsFormOpen((open) => !open);
+            }}
           >
             <SwordsIcon />
             {duels.sendAction}
           </button>
         </div>
 
-        {isFormOpen && overview && (
-          <form
-            className={styles.form}
-            onSubmit={(event) => {
-              event.preventDefault();
-              sendChallenge();
-            }}
-          >
+        {challengeError && <p className={styles.placeholder} role="alert">{challengeError}</p>}
+        {!userId && <p className={styles.placeholder}>{duels.loginToChallenge}</p>}
+        {isFormOpen && userId && (
+          <form className={styles.form} onSubmit={(event) => void submitChallenge(event)}>
             <label className={styles.field}>
               <span>{duels.opponentLabel}</span>
-              <select value={opponent} onChange={(event) => setOpponent(event.target.value)}>
-                {overview.results.map(({ name }) => (
-                  <option key={name} value={name}>{name}</option>
-                ))}
-              </select>
-            </label>
-            <label className={styles.field}>
-              <span>{duels.categoryLabel}</span>
-              <select value={category} onChange={(event) => setCategory(event.target.value)}>
-                {GAME_MODES.map(({ id, name }) => (
-                  <option key={id} value={name}>{name}</option>
-                ))}
-              </select>
+              <input
+                autoComplete="off"
+                required
+                maxLength={50}
+                value={opponent}
+                onChange={(event) => setOpponent(event.target.value)}
+              />
             </label>
             <div className={styles.formActions}>
-              <button type="submit" className={styles.primaryButton}>{duels.send}</button>
+              <button type="submit" className={styles.primaryButton} disabled={isSubmittingChallenge}>
+                {isSubmittingChallenge ? text.loadingAction : duels.send}
+              </button>
               <button type="button" className={styles.secondaryButton} onClick={() => setIsFormOpen(false)}>
                 {duels.cancel}
               </button>
@@ -248,34 +320,42 @@ export default function DailyChallenge() {
           <div>
             <h3 className={styles.columnTitle}>{duels.received(received.length)}</h3>
             <div className={styles.stack}>
-              {received.length === 0 && <p className={styles.empty}>{duels.emptyReceived}</p>}
+              {challengesLoading && userId ? (
+                <p className={styles.empty}>{text.loading}</p>
+              ) : received.length === 0 ? (
+                <p className={styles.empty}>{duels.emptyReceived}</p>
+              ) : null}
               {received.map((item) => {
-                const isAccepted = acceptedIds.includes(item.id);
+                const isAccepted = item.status === 'accepted';
                 return (
-                  <article key={item.id} className={`${styles.duel} ${!isAccepted ? styles.duelNew : ''}`}>
+                  <article key={item.id} className={`${styles.duel} ${item.status === 'pending' ? styles.duelNew : ''}`}>
                     <p className={`${styles.duelMeta} ${styles.accent}`}>
-                      {duels.questionsMeta(item.category.toUpperCase(), item.questionCount)}
+                      {duels.questionsMeta('IZZIV', item.questionCount)}
                     </p>
-                    <h4 className={styles.duelTitle}>{duels.challengesYou(item.from)}</h4>
-                    <p className={styles.duelNote}>{duels.receivedAgo(formatAgo(item.minutesAgo))}</p>
+                    <h4 className={styles.duelTitle}>{duels.challengesYou(item.challengerUsername)}</h4>
+                    <p className={styles.duelNote}>{duels.createdAt(createdAtLabel(item.createdAt))}</p>
                     {isAccepted ? (
                       <div className={styles.duelActions}>
                         <span className={styles.badgeSuccess}>{duels.accepted}</span>
-                        <Link href="/" className={styles.linkAction}>{duels.playNow}</Link>
+                        <Link href={`/?challenge=${encodeURIComponent(item.id)}`} className={styles.linkAction}>
+                          {duels.playNow}
+                        </Link>
                       </div>
                     ) : (
                       <div className={styles.duelActions}>
                         <button
                           type="button"
                           className={styles.primaryButton}
-                          onClick={() => setAcceptedIds((ids) => [...ids, item.id])}
+                          disabled={busyChallengeId === item.id}
+                          onClick={() => void respondToChallenge(item.id, acceptChallenge)}
                         >
                           {duels.accept}
                         </button>
                         <button
                           type="button"
                           className={styles.secondaryButton}
-                          onClick={() => setReceived((list) => list.filter(({ id }) => id !== item.id))}
+                          disabled={busyChallengeId === item.id}
+                          onClick={() => void respondToChallenge(item.id, declineChallenge)}
                         >
                           {duels.decline}
                         </button>
@@ -290,44 +370,57 @@ export default function DailyChallenge() {
           <div>
             <h3 className={styles.columnTitle}>{duels.sent(sent.length)}</h3>
             <div className={styles.stack}>
-              {sent.length === 0 && <p className={styles.empty}>{duels.emptySent}</p>}
-              {sent.map((item) => (
-                <article key={item.id} className={styles.duel}>
-                  <p className={styles.duelMetaRow}>
-                    <span className={styles.duelMeta}>{item.category.toUpperCase()}</span>
-                    <span className={styles.badgeWarning}>{duels.waiting}</span>
-                  </p>
-                  <h4 className={styles.duelTitle}>{duels.challengeFor(item.to)}</h4>
-                  <p className={styles.duelNote}>
-                    {item.myPoints !== null && (
-                      <>
-                        {duels.yourResult} <span className={`${styles.mono} ${styles.accent}`}>{formatPoints(item.myPoints)}</span>
-                        {' · '}
-                      </>
+              {challengesLoading && userId ? (
+                <p className={styles.empty}>{text.loading}</p>
+              ) : sent.length === 0 ? (
+                <p className={styles.empty}>{duels.emptySent}</p>
+              ) : null}
+              {sent.map((item) => {
+                const isAccepted = item.status === 'accepted';
+                return (
+                  <article key={item.id} className={styles.duel}>
+                    <p className={styles.duelMetaRow}>
+                      <span className={styles.duelMeta}>{duels.questionsMeta('IZZIV', item.questionCount)}</span>
+                      <span className={isAccepted ? styles.badgeSuccess : styles.badgeWarning}>
+                        {isAccepted ? duels.accepted : duels.waiting}
+                      </span>
+                    </p>
+                    <h4 className={styles.duelTitle}>{duels.challengeFor(item.opponentUsername)}</h4>
+                    {isAccepted && (
+                      <Link href={`/?challenge=${encodeURIComponent(item.id)}`} className={styles.linkAction}>
+                        {duels.playNow}
+                      </Link>
                     )}
-                    {duels.sentToday}
-                  </p>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           </div>
 
           <div>
             <h3 className={styles.columnTitle}>{duels.finished(finished.length)}</h3>
             <div className={styles.stack}>
-              {finished.length === 0 && <p className={styles.empty}>{duels.emptyFinished}</p>}
+              {challengesLoading && userId ? (
+                <p className={styles.empty}>{text.loading}</p>
+              ) : finished.length === 0 ? (
+                <p className={styles.empty}>{duels.emptyFinished}</p>
+              ) : null}
               {finished.map((item) => {
-                const outcome = item.myPoints > item.theirPoints ? 'win' : item.myPoints < item.theirPoints ? 'loss' : 'draw';
+                const isChallenger = item.challengerId === userId;
+                const myScore = isChallenger ? item.challengerScore : item.opponentScore;
+                const theirScore = isChallenger ? item.opponentScore : item.challengerScore;
+                const opponentName = isChallenger ? item.opponentUsername : item.challengerUsername;
+                const outcome = item.winnerId === null ? 'draw' : item.winnerId === userId ? 'win' : 'loss';
                 const badge = { win: styles.badgeSuccess, loss: styles.badgeError, draw: styles.badgeWarning }[outcome];
                 return (
                   <article key={item.id} className={styles.duel}>
                     <p className={styles.duelMetaRow}>
-                      <span className={styles.duelMeta}>{item.category.toUpperCase()}</span>
+                      <span className={styles.duelMeta}>{duels.questionsMeta('IZZIV', item.questionCount)}</span>
                       <span className={badge}>{duels[outcome]}</span>
                     </p>
-                    <h4 className={styles.duelTitle}>{duels.versus(item.opponent)}</h4>
+                    <h4 className={styles.duelTitle}>{duels.versus(opponentName)}</h4>
                     <p className={`${styles.duelNote} ${styles.mono}`}>
-                      {formatPoints(item.myPoints)} : {formatPoints(item.theirPoints)}
+                      {formatPoints(myScore ?? 0)} : {formatPoints(theirScore ?? 0)}
                     </p>
                   </article>
                 );

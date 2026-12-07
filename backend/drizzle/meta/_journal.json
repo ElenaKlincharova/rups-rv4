@@ -134,6 +134,13 @@
       "when": 1797195600006,
       "tag": "0018_friend_challenges",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797195600007,
+      "tag": "0019_repair_daily_challenge_tables",
+      "breakpoints": true
     }
   ]
 }

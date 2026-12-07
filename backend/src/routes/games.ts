@@ -49,12 +49,15 @@ gamesRouter.post("/", async (req, res) => {
       .orderBy(sql`random()`)
       .limit(QUESTIONS_PER_GAME);
 
-    if (selectedQuestions.length === 0 && continent) {
-      throw Object.assign(new Error(noQuestionsForContinentError), { status: 404 });
-    }
-
-    if (selectedQuestions.length === 0) {
-      const error = Object.assign(new Error(`Za način igre '${mode.slug}' ni vprašanj v podatkovni bazi`), { status: 503 });
+    if (selectedQuestions.length < QUESTIONS_PER_GAME) {
+      const error = Object.assign(
+        new Error(
+          continent
+            ? noQuestionsForContinentError
+            : `Za način igre '${mode.slug}' ni dovolj vprašanj v podatkovni bazi`,
+        ),
+        { status: continent ? 404 : 503 },
+      );
       throw error;
     }
 

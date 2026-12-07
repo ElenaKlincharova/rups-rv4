@@ -8,12 +8,6 @@ type MapFeature = { properties: { country: string } };
 const worldMap = JSON.parse(
   readFileSync(new URL("../../frontend/ui/api/world.geo.json", import.meta.url), "utf8"),
 ) as { features: MapFeature[] };
-const mockCountries = JSON.parse(
-  readFileSync(
-    new URL("../../frontend/ui/api/mockCountryGuessCountries.json", import.meta.url),
-    "utf8",
-  ),
-);
 const normalize = (name: string) =>
   name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
 const getCountryByMapName = (mapName: string) => {
@@ -25,7 +19,7 @@ const getCountryByMapName = (mapName: string) => {
 };
 
 describe("country guess data", () => {
-  it("covers every world-map feature exactly once and matches the mock dataset", () => {
+  it("covers every world-map feature exactly once", () => {
     const mapCountries = seedGuessCountries.flatMap(({ mapCountries }) => mapCountries);
 
     expect(seedGuessCountries).toHaveLength(242);
@@ -39,7 +33,6 @@ describe("country guess data", () => {
     expect([...mapCountries].sort()).toEqual(
       worldMap.features.map(({ properties }) => properties.country).sort(),
     );
-    expect(mockCountries).toEqual(seedGuessCountries);
   });
 
   it("keeps all accepted names unambiguous after answer normalization", () => {

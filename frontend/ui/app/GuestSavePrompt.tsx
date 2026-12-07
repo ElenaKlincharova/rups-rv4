@@ -1,15 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { AuthUser } from '@/api/types';
 import { getLeaderboard } from '@/service/questionsService';
 import { gameText } from './gameText';
-import { recordGuestGame, type GuestGameRecord } from './guestStats';
 import styles from './GuestSavePrompt.module.css';
 
 const text = gameText.guestPrompt;
-const REPEAT_NUDGE_FROM_GAMES = 3;
-
 type GuestSavePromptProps = {
   modeId: number;
   points: number;
@@ -31,19 +28,11 @@ function GuestSavePrompt({
   onRegister,
   onLogin,
 }: GuestSavePromptProps) {
-  const startedAsGuestAtStart = useRef(startedAsGuest);
-  const hasRecorded = useRef(false);
-  const [record, setRecord] = useState<GuestGameRecord | null>(null);
   const [rank, setRank] = useState<Rank | null>(null);
+  const [rankError, setRankError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!startedAsGuestAtStart.current || hasRecorded.current) return;
-    hasRecorded.current = true;
-    setRecord(recordGuestGame(modeId, points));
-  }, [modeId, points]);
-
-  useEffect(() => {
-    if (!startedAsGuestAtStart.current || !hasLeaderboard) return;
+    if (!startedAsGuest || !hasLeaderboard) return;
     let isCurrent = true;
     void getLeaderboard(modeId)
       .then((entries) => {
@@ -51,14 +40,18 @@ function GuestSavePrompt({
         const better = entries.filter((entry) => entry.score > points).length;
         setRank({ position: better + 1, total: entries.length });
       })
-      .catch(() => undefined);
+      .catch((error: unknown) => {
+        if (isCurrent) {
+          setRankError(error instanceof Error ? error.message : gameText.errors.unknown);
+        }
+      });
     return () => {
       isCurrent = false;
     };
-  }, [modeId, points, hasLeaderboard]);
+  }, [modeId, points, hasLeaderboard, startedAsGuest]);
 
   if (user) {
-    if (!startedAsGuestAtStart.current) return null;
+    if (!startedAsGuest) return null;
     return (
       <aside className={styles.prompt} role="status">
         <strong className={styles.title}>{text.loggedInTitle(user.username)}</strong>
@@ -67,35 +60,27 @@ function GuestSavePrompt({
     );
   }
 
-  const nudgeGames = record && record.games >= REPEAT_NUDGE_FROM_GAMES ? record.games : null;
+  if (!startedAsGuest) return null;
 
   return (
     <aside className={styles.prompt} aria-label={text.badge}>
       <span className={styles.badge}>{text.badge}</span>
       <strong className={styles.title}>{text.title}</strong>
-      <p className={styles.description}>{nudgeGames !== null ? text.repeatNudge(nudgeGames) : text.description}</p>
+      <p className={styles.description}>{text.description}</p>
 
-      {record && (
-        <dl className={styles.stats}>
+      <dl className={styles.stats}>
+        <div className={styles.stat}>
+          <dt>{text.scoreLabel}</dt>
+          <dd>{points.toLocaleString('sl-SI')}</dd>
+        </div>
+        {rank && (
           <div className={styles.stat}>
-            <dt>{text.gamesLabel}</dt>
-            <dd>{record.games}</dd>
+            <dt>{text.rankLabel}</dt>
+            <dd>{rank.total === 0 ? text.emptyLeaderboard : text.rank(rank.position)}</dd>
           </div>
-          <div className={styles.stat}>
-            <dt>{text.bestLabel}</dt>
-            <dd>
-              {record.best}
-              {record.isNewRecord && <span className={styles.record}>{text.newRecord}</span>}
-            </dd>
-          </div>
-          {rank && (
-            <div className={styles.stat}>
-              <dt>{text.rankLabel}</dt>
-              <dd>{rank.total === 0 ? text.emptyLeaderboard : text.rank(rank.position)}</dd>
-            </div>
-          )}
-        </dl>
-      )}
+        )}
+      </dl>
+      {rankError && <p role="alert">{rankError}</p>}
 
       <div className={styles.actions}>
         <button type="button" className={styles.primary} onClick={onRegister}>

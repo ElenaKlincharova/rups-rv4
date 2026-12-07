@@ -8,6 +8,7 @@ import styles from './DailyHomeCard.module.css';
 type DailyHomeCardProps = {
   dateKey: string;
   record: DailyRecord | null;
+  alreadyPlayed: boolean;
   remainingMs: number | null;
   isLoading: boolean;
   onStart: () => void;
@@ -20,9 +21,10 @@ const CalendarIcon = () => (
   </svg>
 );
 
-export default function DailyHomeCard({ dateKey, record, remainingMs, isLoading, onStart }: DailyHomeCardProps) {
+export default function DailyHomeCard({ dateKey, record, alreadyPlayed, remainingMs, isLoading, onStart }: DailyHomeCardProps) {
   const text = gameText.dailyPage;
   const countdown = remainingMs === null ? '--:--:--' : formatCountdown(remainingMs);
+  const hasPlayed = record !== null || alreadyPlayed;
 
   return (
     <section className={styles.card} aria-label={text.title}>
@@ -32,25 +34,27 @@ export default function DailyHomeCard({ dateKey, record, remainingMs, isLoading,
       <div className={styles.body}>
         <p className={styles.meta}>
           <span>{text.numberLabel(challengeNumber(dateKey))}</span>
-          {record && <span className={styles.badge}>{text.playedBadge}</span>}
+          {hasPlayed && <span className={styles.badge}>{text.playedBadge}</span>}
         </p>
-        <p className={styles.title}>{record ? text.homeCard.playedTitle : text.homeCard.pendingTitle}</p>
+        <p className={styles.title}>{hasPlayed ? text.homeCard.playedTitle : text.homeCard.pendingTitle}</p>
         <p className={styles.note}>
           {record
             ? text.resultSummary(record.points, record.correct, record.total).replace(
                 String(record.points),
                 formatPoints(record.points),
               )
-            : text.unplayedSummary(10)}
+            : hasPlayed
+              ? text.alreadyPlayed
+              : text.unplayedSummary(10)}
         </p>
         <p className={styles.countdownRow}>
-          <span>{record ? text.countdownLabel : text.endsInLabel}</span>
+          <span>{hasPlayed ? text.countdownLabel : text.endsInLabel}</span>
           <span className={styles.countdown} role="timer" aria-live="off">
             {countdown}
           </span>
         </p>
       </div>
-      {record ? (
+      {hasPlayed ? (
         <Link href="/daily" className={styles.action}>
           {text.viewResults}
         </Link>

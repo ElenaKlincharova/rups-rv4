@@ -7,11 +7,14 @@ import {
   countryGuessGames,
   countryGuessRounds,
   dailyChallengeAttempts,
+  achievements,
   gameAnswers,
   gameModes,
   gameSessionQuestions,
   gameSessions,
   questions,
+  userAchievements,
+  users,
 } from "../db/schema.js";
 import { calculateDailyChallengeStreak, getDailyDateKey } from "../dailyChallenge.js";
 import { GOOD_ACCURACY, MIN_QUESTIONS, pickWeakAreas } from "../areasToImprove.js";
@@ -68,6 +71,8 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
     categoryStats,
     continentStats,
     dailyAttempts,
+    [profileUser],
+    badgeRows,
   ] = await Promise.all([
     // Število zaključenih običajnih iger
     db
@@ -99,7 +104,7 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
     db
       .select({
         totalPoints: sql<number>`
-          COALESCE(SUM(${gameSessions.totalPoints}), 0)::int
+          COALESCE(SUM(${gameAnswers.points}), 0)::int
         `,
         totalQuestions: sql<number>`COUNT(${gameSessionQuestions.questionId})::int`,
         answered: sql<number>`
@@ -238,7 +243,39 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
           isNotNull(dailyChallengeAttempts.finishedAt),
         ),
       ),
+
+    db
+      .select({
+        level: users.level,
+        xp: users.xp,
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1),
+
+    db
+      .select({
+        id: achievements.id,
+        name: achievements.name,
+        description: achievements.description,
+        icon: achievements.icon,
+        unlockedAt: userAchievements.unlockedAt,
+      })
+      .from(achievements)
+      .leftJoin(
+        userAchievements,
+        and(
+          eq(userAchievements.achievementId, achievements.id),
+          eq(userAchievements.userId, userId),
+        ),
+      )
+      .orderBy(achievements.sortOrder),
   ]);
+
+  if (!profileUser) {
+    res.status(401).json({ error: "Prijava je potrebna" });
+    return;
+  }
 
   const completedMapGames = Number(mapGames[0].count);
   const completedCountryGames = Number(countryGames[0].count);
@@ -311,6 +348,10 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
   );
 
   res.json({
+    level: {
+      level: profileUser.level,
+      xp: profileUser.xp,
+    },
     totals: {
       gamesPlayed,
       questionsAnswered,
@@ -319,6 +360,13 @@ meRouter.get("/stats", requireAuth, async (_req, res) => {
     },
     categories,
     continents,
+    badges: badgeRows.map((badge) => ({
+      id: badge.id,
+      name: badge.name,
+      description: badge.description,
+      icon: badge.icon,
+      unlocked: badge.unlockedAt !== null,
+    })),
     dailyChallengeStreak: dailyStreak.currentStreak,
     longestDailyChallengeStreak: dailyStreak.longestStreak,
   });
